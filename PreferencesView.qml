@@ -5,6 +5,7 @@ Flickable {
     id: view
     required property var plugin
     required property int limit
+    readonly property bool menuOpen: page.menuOpen
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     contentWidth: width

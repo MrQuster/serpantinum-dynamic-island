@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.sdk
+import qs as Shell
 import "NativeNotes.js" as Native
 import "Planner.js" as Planner
 
@@ -23,6 +24,22 @@ ColumnLayout {
     }
     property bool confirming: false
     function u(n) { return Math.round(api.s(n)); }
+    function focusInput() {
+        if (book.editing) {
+            reading = false;
+            editor.forceActiveFocus();
+        } else {
+            search.forceInputFocus();
+        }
+    }
+    function timestamp(value) {
+        if (!value) return "";
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime())) return "";
+        const locale = notes.m.dateLocale();
+        return date.toLocaleDateString(locale, Locale.ShortFormat) + "  "
+            + date.toLocaleTimeString(locale, Shell.DateTime.timeFormat);
+    }
     function format(mark) {
         const start = editor.selectionStart;
         const end = editor.selectionEnd;
@@ -46,32 +63,30 @@ ColumnLayout {
         function onNoteChanged() { notes.sync(); }
         function onTitleChanged() { notes.sync(); }
     }
-    component Field: TextField {
+    component Field: PluginInput {
+        plugin: notes.api
         Layout.fillWidth: true
         Layout.minimumWidth: 0
-        implicitHeight: notes.u(33)
-        leftPadding: notes.u(11)
-        rightPadding: leftPadding
-        selectByMouse: true
-        color: notes.api.theme.text
-        placeholderTextColor: notes.api.theme.subtext0
-        selectionColor: notes.m.accent
-        selectedTextColor: notes.api.theme.crust
-        font.family: notes.api.theme.fontFamily
-        font.pixelSize: notes.u(13)
-        background: Rectangle { color: notes.api.theme.surface0; radius: notes.u(11) }
+        baseColor: notes.api.theme.surface0
+        accentColor: notes.m.accent
+        activeFocusOnTab: true
+        Accessible.name: placeholderText
     }
     RowLayout {
         visible: !notes.book.editing
         Layout.fillWidth: true
         Field {
             id: search
-            placeholderText: notes.api.t("notesSearch")
-            onAccepted: if (notes.matches.length && !notes.book.dirty) notes.book.select(notes.matches[0])
+            placeholderText: notes.m.tr("notesSearch")
+            onAccepted: {
+                if (!notes.matches.length || notes.book.dirty) return;
+                notes.book.select(notes.matches[0]);
+                notes.focusInput();
+            }
         }
         PluginButton {
             icon: "󰐕"
-            text: notes.api.t("addNote")
+            text: notes.m.tr("addNote")
             horizontalPadding: notes.u(11)
             enabled: notes.book.ready && !notes.book.dirty
             accentColor: notes.m.accent
@@ -79,7 +94,7 @@ ColumnLayout {
             onClicked: {
                 search.clear();
                 notes.book.select(null);
-                titleField.forceActiveFocus();
+                titleField.forceInputFocus();
             }
         }
     }
@@ -87,7 +102,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: !notes.book.editing && (notes.book.dirty || notes.book.legacy.length > 0)
         enabled: notes.book.ready || notes.book.dirty
-        text: notes.book.dirty ? notes.api.t("notesDraft") : notes.api.t("notesImport").arg(notes.book.legacy.length)
+        text: notes.book.dirty ? notes.m.tr("notesDraft") : notes.m.tr("notesImport").arg(notes.book.legacy.length)
         textColor: notes.api.theme.text
         accentColor: notes.api.theme.surface0
         onClicked: {
@@ -129,7 +144,7 @@ ColumnLayout {
                 PluginText {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: entry.modelData.title || notes.api.t("note")
+                    text: entry.modelData.title || notes.m.tr("note")
                     textFormat: Text.PlainText
                     maximumLineCount: 1
                     elide: Text.ElideRight
@@ -137,7 +152,10 @@ ColumnLayout {
                 }
                 PluginText {
                     visible: list.width > notes.u(250)
-                    text: entry.modelData.updatedAt ? Qt.formatDateTime(new Date(entry.modelData.updatedAt), "dd.MM  hh:mm") : ""
+                    Layout.maximumWidth: list.width * 0.47
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: notes.timestamp(entry.modelData.updatedAt)
                     color: notes.api.theme.subtext0
                     font.pixelSize: notes.u(11)
                 }
@@ -151,7 +169,7 @@ ColumnLayout {
         topPadding: notes.u(20)
         bottomPadding: topPadding
         horizontalAlignment: Text.AlignHCenter
-        text: notes.api.t(search.text.trim() ? "notesNoMatches" : "notesEmpty")
+        text: notes.m.tr(search.text.trim() ? "notesNoMatches" : "notesEmpty")
         color: notes.m.secondary
     }
     RowLayout {
@@ -159,26 +177,26 @@ ColumnLayout {
         Layout.fillWidth: true
         IconAction {
             plugin: notes.api
-            label: notes.api.t("backSettings")
+            label: notes.m.tr("backSettings")
             icon: "󰅁"
             onClicked: notes.book.leave()
         }
         Field {
             id: titleField
-            placeholderText: notes.api.t("notesTitle")
-            onTextEdited: notes.book.modify("title", text)
+            placeholderText: notes.m.tr("notesTitle")
+            onTextEdited: newText => notes.book.modify("title", newText)
             onAccepted: editor.forceActiveFocus()
         }
         IconAction {
             plugin: notes.api
-            label: notes.api.t(notes.book.pinned ? "unpin" : "pin")
+            label: notes.m.tr(notes.book.pinned ? "unpin" : "pin")
             icon: "󰐃"
             primary: notes.book.pinned
             onClicked: notes.book.modify("pinned", !notes.book.pinned)
         }
         IconAction {
             plugin: notes.api
-            label: notes.api.t(notes.reading ? "edit" : "preview")
+            label: notes.m.tr(notes.reading ? "edit" : "preview")
             icon: notes.reading ? "󰏫" : "󰈈"
             primary: notes.reading
             onClicked: notes.reading = !notes.reading
@@ -199,7 +217,8 @@ ColumnLayout {
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             TextArea {
                 id: editor
-                placeholderText: notes.api.t("noteHint")
+                placeholderText: notes.m.tr("noteHint")
+                Accessible.name: placeholderText
                 textFormat: TextEdit.PlainText
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
@@ -264,8 +283,8 @@ ColumnLayout {
         }
         PluginText {
             Layout.fillWidth: true
-            text: notes.book.issue ? "" : notes.book.dirty ? notes.api.t("saving") :
-                (notes.book.original ? notes.api.t("saved") + " · " : "") + editor.length
+            text: notes.book.issue ? "" : notes.book.dirty ? notes.m.tr("saving") :
+                (notes.book.original ? notes.m.tr("saved") + " · " : "") + editor.length
             color: notes.m.secondary
             font.pixelSize: notes.u(11)
             elide: Text.ElideRight
@@ -273,7 +292,7 @@ ColumnLayout {
         }
         PluginButton {
             visible: !!notes.book.original && notes.book.issue !== "notesConflict"
-            text: notes.api.t(notes.confirming ? "deleteYes" : "delete")
+            text: notes.m.tr(notes.confirming ? "deleteYes" : "delete")
             horizontalPadding: notes.u(10)
             accentColor: notes.confirming ? notes.api.theme.red : notes.api.theme.surface0
             textColor: notes.confirming ? notes.api.theme.crust : notes.api.theme.text
@@ -295,7 +314,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         color: notes.m.foreground
         font.pixelSize: notes.u(12)
-        text: visible ? notes.api.t(notes.book.issue) : ""
+        text: visible ? notes.m.tr(notes.book.issue) : ""
     }
     RowLayout {
         Layout.fillWidth: true
@@ -304,7 +323,7 @@ ColumnLayout {
             id: discardButton
             property bool ask: false
             visible: notes.book.editing && notes.book.dirty
-            text: notes.api.t(ask ? "notesDiscardYes" : "notesDiscard")
+            text: notes.m.tr(ask ? "notesDiscardYes" : "notesDiscard")
             accentColor: ask ? notes.api.theme.red : notes.api.theme.surface0
             textColor: ask ? notes.api.theme.crust : notes.api.theme.text
             onVisibleChanged: ask = false
@@ -318,7 +337,7 @@ ColumnLayout {
         PluginButton {
             readonly property bool copyDraft: notes.book.issue === "notesConflict" && notes.book.dirty
             visible: notes.book.issue !== "notesBlank" && (!notes.book.dirty || notes.book.editing)
-            text: notes.api.t(copyDraft ? "notesCopy" : "notesRetry")
+            text: notes.m.tr(copyDraft ? "notesCopy" : "notesRetry")
             horizontalPadding: notes.u(9)
             accentColor: notes.m.accent
             textColor: notes.api.theme.crust

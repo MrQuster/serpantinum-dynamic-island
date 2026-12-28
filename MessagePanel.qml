@@ -40,7 +40,7 @@ ColumnLayout {
         font.weight: Font.DemiBold
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        text: message.sent ? message.api.t("replySent") : !message.live ? message.api.t("expired")
+        text: message.sent ? message.m.tr("replySent") : !message.live ? message.m.tr("expired")
             : [message.entry.appName, message.entry.summary].filter(s => !!s).join(" · ")
     }
     Flickable {
@@ -63,26 +63,21 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: message.replyAllowed && !message.sent
-        TextField {
+        PluginInput {
             id: reply
+            plugin: message.api
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            implicitHeight: message.u(34)
-            leftPadding: message.u(12)
-            rightPadding: leftPadding
-            placeholderText: message.api.t("reply")
-            color: message.api.theme.text
-            placeholderTextColor: message.api.theme.subtext0
-            selectionColor: message.m.accent
-            selectedTextColor: message.api.theme.crust
-            font.family: message.api.theme.fontFamily
-            font.pixelSize: message.u(13)
-            background: Rectangle { radius: message.u(12); color: message.api.theme.surface0 }
+            placeholderText: message.m.tr("reply")
+            baseColor: message.api.theme.surface0
+            accentColor: message.m.accent
+            activeFocusOnTab: true
+            Accessible.name: placeholderText
             onAccepted: message.answer()
         }
         IconAction {
             id: replyAction
-            label: message.api.t("reply")
+            label: message.m.tr("reply")
             plugin: message.api
             icon: "󰁝"
             primary: true
@@ -92,7 +87,7 @@ ColumnLayout {
     }
     PluginButton {
         visible: !!message.defaultAction && !message.sent
-        text: message.api.t("openInApp")
+        text: message.m.tr("openInApp")
         accentColor: message.api.theme.surface0
         textColor: message.api.theme.text
         onClicked: {

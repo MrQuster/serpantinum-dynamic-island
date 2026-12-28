@@ -23,7 +23,7 @@ ListView {
         readonly property bool selected: sources.m.selected === bus
         width: sources.width - (sources.count > 3 ? sources.u(10) : 0)
         height: sources.u(46)
-        text: modelData ? Players.name(modelData) : sources.plugin.t("auto")
+        text: modelData ? Players.name(modelData) : sources.m.tr("auto")
         hoverEnabled: true
         onClicked: {
             sources.m.selected = bus;

@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import qs.sdk
 
 ColumnLayout {
@@ -17,6 +16,19 @@ ColumnLayout {
     required property bool configuring
     readonly property bool tools: !configuring && m.page !== "player"
     property bool choosing: false
+    readonly property PreferencesView settingsView: settingsLoader.item as PreferencesView
+    readonly property ChatPanel chatPanel: toolLoader.item as ChatPanel
+    readonly property NotesPanel notesPanel: toolLoader.item as NotesPanel
+    readonly property bool menuOpen: {
+        if (configuring) return !!settingsView && settingsView.menuOpen;
+        if (tools) return !!chatPanel && chatPanel.picking;
+        return showTrack && choosing;
+    }
+    function focusInput() {
+        if (!panelExpanded || configuring || !m.keyboardRequest) return;
+        if (chatPanel) chatPanel.focusInput();
+        else if (notesPanel) notesPanel.focusInput();
+    }
     signal reveal()
     signal pageMoved()
     function u(n) { return Math.round(plugin.s(n)); }
@@ -50,7 +62,7 @@ ColumnLayout {
         PluginButton {
             id: expandArea
             visible: root.configuring
-            text: root.plugin.t("settings")
+            text: root.m.tr("settings")
             icon: "󰅁"
             accentColor: root.plugin.theme.surface0
             textColor: root.plugin.theme.text
@@ -69,7 +81,7 @@ ColumnLayout {
                 visible: !root.configuring && (modelData.key !== "player" || root.showTrack)
                     && (modelData.key !== "notice" || selected)
                     && (modelData.key !== "phone" || root.m.shelfEnabled || selected)
-                text: selected && modelData.key !== "notice" && root.width >= root.u(420) ? root.plugin.t(modelData.key) : ""
+                text: selected && modelData.key !== "notice" && root.width >= root.u(420) ? root.m.tr(modelData.key) : ""
                 maxTextWidth: root.u(86)
                 // Move adjacent tabs smoothly as the active label changes.
                 clip: true
@@ -84,7 +96,7 @@ ColumnLayout {
                 accentColor: selected ? root.m.accent : root.plugin.theme.surface0
                 textColor: selected ? root.plugin.theme.crust : root.plugin.theme.text
                 Accessible.role: Accessible.PageTab
-                Accessible.name: root.plugin.t(modelData.key)
+                Accessible.name: root.m.tr(modelData.key)
                 Accessible.selected: selected
                 Accessible.onPressAction: clicked()
                 onClicked: {
@@ -104,7 +116,7 @@ ColumnLayout {
             id: settingsButton
             visible: !root.configuring
             plugin: root.plugin
-            label: root.plugin.t("settings")
+            label: root.m.tr("settings")
             icon: "󰒓"
             size: root.u(28)
             onClicked: root.m.preferencesOpen = true
@@ -112,7 +124,7 @@ ColumnLayout {
         IconAction {
             id: expandButton
             plugin: root.plugin
-            label: root.plugin.t("collapse")
+            label: root.m.tr("collapse")
             icon: "󰅀"
             rotation: root.m.expanded !== root.atBottom ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: root.ms; easing.type: Easing.OutCubic } }
@@ -122,7 +134,7 @@ ColumnLayout {
         IconAction {
             id: closeButton
             plugin: root.plugin
-            label: root.plugin.t("close")
+            label: root.m.tr("close")
             icon: "󰅖"
             size: root.u(28)
             onClicked: root.m.hide()
@@ -143,6 +155,8 @@ ColumnLayout {
             onPositionChanged: root.pageMoved()
         }
         Loader {
+            id: settingsLoader
+            objectName: "islandSettingsLoader"
             Layout.fillWidth: true
             active: root.configuring
             visible: active
@@ -156,6 +170,7 @@ ColumnLayout {
             // IslandLayer owns the entrance. Destroy private views as soon as
             // their screen closes instead of retaining a second animated copy.
             id: toolLoader
+            onLoaded: if (root.m.keyboardRequest) Qt.callLater(root.focusInput)
             objectName: "islandToolLoader"
             Layout.fillWidth: true
             active: root.tools && root.panelExpanded
@@ -215,7 +230,7 @@ ColumnLayout {
                         maximumLineCount: 2
                         elide: Text.ElideRight
                         wrapMode: Text.Wrap
-                        text: root.m.subtitle || root.plugin.t(root.m.playing ? "playing" : "paused")
+                        text: root.m.subtitle || root.m.tr(root.m.playing ? "playing" : "paused")
                     }
                 }
                 SpectrumBars {
@@ -233,8 +248,8 @@ ColumnLayout {
                 accentColor: root.plugin.theme.surface0
                 textColor: root.plugin.theme.text
                 icon: root.choosing ? "󰅃" : "󰅀"
-                text: (root.m.selected ? "" : root.plugin.t("auto") + " · ") + root.m.sourceName
-                Accessible.name: root.plugin.t("source") + " " + text
+                text: (root.m.selected ? "" : root.m.tr("auto") + " · ") + root.m.sourceName
+                Accessible.name: root.m.tr("source") + " " + text
                 Accessible.role: Accessible.Button
                 Accessible.onPressAction: clicked()
                 onClicked: root.choosing = !root.choosing

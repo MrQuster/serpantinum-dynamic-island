@@ -2,12 +2,13 @@
 
 const pages = [
     { key: "appearance", fields: [
+        { key: "language", initial: "systemLanguage", choices: ["systemLanguage", "en", "ru", "ua", "de"] },
         { key: "accent", initial: "blue", swatches: ["blue", "mauve", "teal", "peach", "green", "pink"] },
         { key: "placement", initial: "topCenter", choices: ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
         { key: "islandWidth", initial: 324, min: 280, max: 500, step: 2, unit: "px" },
         { key: "topGap", initial: 10, min: 0, max: 150, step: 2, unit: "px" },
         { key: "shape", initial: "round", choices: ["round", "theme", "soft"] },
-        { key: "background", initial: "black", choices: ["black", "base", "mantle", "crust", "surface0"] },
+        { key: "background", initial: "base", choices: ["base", "mantle", "crust", "surface0"] },
         { key: "motion", initial: "smooth", choices: ["off", "quick", "smooth", "relaxed"] },
         { key: "idleHandle", initial: true, hint: "idleDesc" },
         { key: "idleClock", initial: true, when: "idleHandle" },
@@ -34,7 +35,7 @@ const pages = [
         { key: "showFileIcon", initial: true, when: "shelfEnabled" }
     ] },
     { key: "signals", fields: [
-        { key: "volumeHud", initial: true, hint: "volumeDesc" },
+        { key: "volumeHud", initial: false, hint: "volumeDesc" },
         { key: "capsHud", initial: true },
         { key: "notices", initial: false, hint: "noticesDesc" },
         { key: "noticePreview", initial: false, hint: "previewDesc", when: "notices" },
@@ -43,7 +44,7 @@ const pages = [
     ] },
     { key: "assistants", fields: [
         { key: "provider", initial: "codex", choices: ["codex","claude","opencode","antigravity","gemini","ollama"] },
-        { key: "aiWatch", initial: true, hint: "watchDesc" },
+        { key: "aiWatch", initial: false, hint: "watchDesc" },
         { key: "aiIndicator", initial: true, hint: "indicatorDesc" },
         { key: "enterSends", initial: true, hint: "enterDesc" }
     ] }

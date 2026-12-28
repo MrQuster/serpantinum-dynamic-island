@@ -26,6 +26,7 @@ TestCase {
     property var ai: controller
     function s(n) { return n; }
     function t(key) { return key; }
+    function tr(key) { return key; }
     property var settings: ({})
     signal unloading()
     function has(key) { return key === "network" ? networkOk : execOk; }

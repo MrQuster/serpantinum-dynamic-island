@@ -22,10 +22,10 @@ ColumnLayout {
     }
     readonly property string savedModel: currentModel()
     readonly property var choices: {
-        const rows = [{id: "", label: api.t("autoModel")}];
+        const rows = [{id: "", label: picker.m.tr("autoModel")}];
         if (chosen !== ai.catalogProvider) return rows;
         if (savedModel && chosen !== "antigravity" && !ai.catalog.some(row => row.id === savedModel))
-            rows.push({id: savedModel, label: savedModel + " · " + api.t("modelSaved")});
+            rows.push({id: savedModel, label: savedModel + " · " + picker.m.tr("modelSaved")});
         return rows.concat(ai.catalog);
     }
     readonly property string hint: {
@@ -90,7 +90,7 @@ ColumnLayout {
                 implicitHeight: picker.u(50)
                 hoverEnabled: true
                 padding: picker.u(9)
-                Accessible.name: Chat.names[modelData] + " · " + picker.api.t(activity)
+                Accessible.name: Chat.names[modelData] + " · " + picker.m.tr(activity)
                 Accessible.checked: current
                 onClicked: picker.browse(modelData)
                 background: Rectangle {
@@ -121,7 +121,7 @@ ColumnLayout {
                         }
                         PluginText {
                             Layout.fillWidth: true
-                            text: picker.api.t(clientButton.activity)
+                            text: picker.m.tr(clientButton.activity)
                             color: clientButton.current ? picker.api.theme.crust : picker.api.theme.subtext0
                             font.pixelSize: picker.u(11)
                             elide: Text.ElideRight
@@ -144,7 +144,7 @@ ColumnLayout {
         Layout.fillWidth: true
         maxTextWidth: Math.max(picker.u(64), width - picker.u(55))
         icon: "󰅂"
-        text: picker.api.t("model") + "  ·  " + (picker.savedModel || picker.api.t("autoModel"))
+        text: picker.m.tr("model") + "  ·  " + (picker.savedModel || picker.m.tr("autoModel"))
         textColor: picker.m.tint
         accentColor: picker.api.theme.surface0
         onClicked: picker.browse(picker.chosen)
@@ -156,12 +156,12 @@ ColumnLayout {
         IconAction {
             plugin: picker.api
             icon: "󰅁"
-            label: picker.api.t("backSettings")
+            label: picker.m.tr("backSettings")
             onClicked: picker.listing = false
         }
         PluginText {
             Layout.fillWidth: true
-            text: Chat.names[picker.chosen] + "  ·  " + picker.api.t("model")
+            text: Chat.names[picker.chosen] + "  ·  " + picker.m.tr("model")
             textFormat: Text.PlainText
             color: picker.m.foreground
             font.pixelSize: picker.u(13)
@@ -170,7 +170,7 @@ ColumnLayout {
         }
         IconAction {
             plugin: picker.api
-            label: picker.api.t("refresh")
+            label: picker.m.tr("refresh")
             enabled: picker.ai.allowed && picker.ai.catalogState !== "loading"
             icon: "󰑐"
             onClicked: picker.ai.loadModels(picker.chosen)
@@ -244,7 +244,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         maximumLineCount: 2
         elide: Text.ElideRight
-        text: picker.api.t(picker.hint)
+        text: picker.m.tr(picker.hint)
         font.pixelSize: picker.u(11)
         color: picker.m.secondary
     }

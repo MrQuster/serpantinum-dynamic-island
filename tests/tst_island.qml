@@ -38,6 +38,18 @@ TestCase {
                 compare(Options.read(null, field.key), field.initial);
     }
 
+    function test_shellDefaultsAndOptIn() {
+        settings = {background: "black", language: "../invalid"};
+        compare(Options.read(fixture, "background"), "base");
+        compare(Options.read(fixture, "language"), "systemLanguage");
+        compare(Options.read(fixture, "aiWatch"), false);
+        compare(Options.read(fixture, "volumeHud"), false);
+        settings = {language: "ua", aiWatch: true, volumeHud: true};
+        compare(Options.read(fixture, "language"), "ua");
+        compare(Options.read(fixture, "aiWatch"), true);
+        compare(Options.read(fixture, "volumeHud"), true);
+    }
+
     function test_playerPriority() {
         const a = {dbusName: "a", isPlaying: true};
         const b = {dbusName: "b", isPlaying: true};

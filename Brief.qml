@@ -35,7 +35,7 @@ RowLayout {
         Layout.fillWidth: true
         implicitHeight: brief.u(6)
         radius: height / 2
-        color: brief.m.black ? "#353538" : brief.plugin.theme.surface1
+        color: brief.plugin.theme.surface1
         Rectangle {
             height: parent.height
             radius: parent.radius
@@ -49,7 +49,7 @@ RowLayout {
         textFormat: Text.PlainText
         elide: brief.kind === "download" ? Text.ElideMiddle : Text.ElideRight
         text: !brief.volume ? brief.message :
-            brief.m.muted ? brief.plugin.t("muted") : brief.m.volumePercent + "%"
+            brief.m.muted ? brief.m.tr("muted") : brief.m.volumePercent + "%"
         color: brief.m.foreground
         font.pixelSize: brief.u(12)
         font.weight: Font.DemiBold

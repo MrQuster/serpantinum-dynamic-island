@@ -24,11 +24,15 @@ PluginMain {
     property string page: "player"
     function option(key) { return Options.read(plugin, key); }
     readonly property color accent: plugin ? plugin.theme[option("accent")] : "transparent"
-    readonly property bool black: option("background") === "black"
-    readonly property color background: !plugin ? "transparent" : black ? "#050506" : plugin.theme[option("background")]
-    readonly property color foreground: !plugin ? "transparent" : black ? "#f5f5f7" : plugin.theme.text
-    readonly property color secondary: !plugin ? "transparent" : black ? "#aaaab3" : plugin.theme.subtext0
-    readonly property color tint: black && accent.hslLightness < 0.58 ? Qt.tint(accent, "#66ffffff") : accent
+    readonly property color background: plugin ? plugin.theme[option("background")] : "transparent"
+    readonly property color foreground: plugin ? plugin.theme.text : "transparent"
+    readonly property color secondary: plugin ? plugin.theme.subtext0 : "transparent"
+    readonly property color tint: accent
+    Language { id: strings; plugin: root.plugin }
+    function tr(key) { return strings.t(key); }
+    function dateLocale() {
+        return Qt.locale(option("language") === "systemLanguage" ? Shell.I18n.qtLocaleName : tr("languageCode"));
+    }
     readonly property int motionMs: Options.motionMs(plugin)
     readonly property int seekStep: option("seekStep")
     readonly property bool shelfEnabled: option("shelfEnabled")
@@ -256,7 +260,12 @@ PluginMain {
     }
     Timer { id: dismissNotice; interval: root.preview ? 5500 : 3500; onTriggered: root.clearNotice() }
 
-    onExpandedChanged: if (!expanded) preferencesOpen = false
+    property bool keyboardRequest: false
+    property int commandSerial: 0
+    onExpandedChanged: if (!expanded) {
+        keyboardRequest = false;
+        preferencesOpen = false;
+    }
     readonly property bool sessionLocked: !!(plugin && Shell.ShellRouter.sessionLocked)
     onSessionLockedChanged: {
         if (!sessionLocked) return;
@@ -311,45 +320,49 @@ PluginMain {
         sync();
     }
     onUnloading: ready = false
-    function showPage(name) {
+    function showPage(name, fromCommand) {
         if (sessionLocked) return;
+        keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
         hidden = false;
         page = name;
         preferencesOpen = false;
         expanded = true;
+        if (fromCommand) ++commandSerial;
         sync();
     }
-    function showChat() {
+    function showChat(fromCommand) {
         if (ai.feedback || ai.requestKey) ai.choose(ai.feedback ? ai.feedbackKey : ai.requestKey);
-        showPage("chat");
+        showPage("chat", fromCommand);
     }
-    function show() {
-        if (visiblePlayer || resumePlayer) showPage("player");
-        else showChat();
+    function show(fromCommand) {
+        if (visiblePlayer || resumePlayer) showPage("player", fromCommand);
+        else showChat(fromCommand);
     }
     function hide() { preferencesOpen = false; hidden = true; volumeVisible = false; clearNotice(); expanded = false; sync(); }
-    function togglePanel() {
-        if (!open || !expanded) show();
+    function togglePanel(fromCommand) {
+        if (!open || !expanded) show(fromCommand);
         else expanded = false;
     }
 
     Ipc {
         plugin: root.plugin
-        function toggle() { root.togglePanel(); return "ok"; }
-        function open() { root.show(); return "ok"; }
+        function toggle() { root.togglePanel(true); return "ok"; }
+        function open() { root.show(true); return "ok"; }
         function close() { root.hide(); return "ok"; }
         function playPause() { root.togglePlayback(); return "ok"; }
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
-        function phone() { root.showPage("phone"); return "ok"; }
-        function notes() { root.showPage("notes"); return "ok"; }
-        function calendar() { root.showPage("calendar"); return "ok"; }
-        function chat() { root.showPage("chat"); return "ok"; }
+        function phone() { root.showPage("phone", true); return "ok"; }
+        function notes() { root.showPage("notes", true); return "ok"; }
+        function calendar() { root.showPage("calendar", true); return "ok"; }
+        function chat() { root.showPage("chat", true); return "ok"; }
         function settings() {
             if (root.sessionLocked) return "locked";
             root.hidden = false;
+            root.keyboardRequest = false;
             root.preferencesOpen = true;
             root.expanded = true;
+            ++root.commandSerial;
             root.sync();
             return "ok";
         }

@@ -191,7 +191,7 @@ Item {
             issue = "notesBusy";
             return false;
         }
-        const draft = remove ? null : {title: title.trim() || host.plugin.t("note"), content: note, pinned: pinned};
+        const draft = remove ? null : {title: title.trim() || host.tr("note"), content: note, pinned: pinned};
         const next = Native.change(rows, before, draft, Date.now());
         if (!commit(next)) return false;
         dirty = false;
@@ -205,7 +205,7 @@ Item {
         let next = rows;
         for (const text of legacy.slice().reverse()) {
             if (next.some(row => row.content === text)) continue;
-            const draft = {title: host.plugin.t("note") + " " + (legacy.indexOf(text) + 1), content: text, pinned: false};
+            const draft = {title: host.tr("note") + " " + (legacy.indexOf(text) + 1), content: text, pinned: false};
             next = Native.change(next, null, draft, Date.now());
         }
         if (next !== rows && !commit(next)) return;

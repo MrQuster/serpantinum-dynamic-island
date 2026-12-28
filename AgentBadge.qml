@@ -14,9 +14,9 @@ AbstractButton {
     property bool full: false
     readonly property string app: ai.feedback ? ai.feedbackKey : ai.primary
     readonly property bool working: !ai.feedback && app !== "" && ai.clientState(app) === "busy"
-    readonly property string statusText: ai.feedback ? api.t("ai_" + ai.feedback) :
-        working ? api.t("busy") : api.t("recent")
-    readonly property string title: (Chat.shortNames[app] || api.t("chat")) +
+    readonly property string statusText: ai.feedback ? badge.m.tr("ai_" + ai.feedback) :
+        working ? badge.m.tr("busy") : badge.m.tr("recent")
+    readonly property string title: (Chat.shortNames[app] || badge.m.tr("chat")) +
         (!ai.feedback && ai.activity.length > 1 ? " +" + (ai.activity.length - 1) : "")
     function u(n) { return Math.round(api.s(n)); }
     hoverEnabled: true

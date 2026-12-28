@@ -91,7 +91,6 @@
   "lingerMs": "Close delay",
   "maxRows": "Visible rows",
   "showFileIcon": "File icons",
-  "black": "Black",
   "compactStyle": "Compact style",
   "minimal": "Pill",
   "controls": "With buttons",
@@ -218,7 +217,7 @@
   "modelsCached": "Models from the local Codex catalog. Availability depends on your account.",
   "modelsRecent": "Favorite and recent OpenCode models.",
   "autoCollapse": "Auto-collapse",
-  "autoCollapseHint": "Collapse after the pointer leaves. Typing and dragging pause the timer.",
+  "autoCollapseHint": "Collapse after the pointer leaves. Open menus, typing and dragging pause the timer.",
   "collapseDelay": "Collapse delay",
   "needsAgy": "Requires agy",
   "ai_needsAgy": "Install Antigravity CLI (agy) and sign in with agy login.",
@@ -239,5 +238,7 @@
   "notesDiscard": "Discard",
   "notesDiscardYes": "Discard edits?",
   "notesRetry": "Retry",
-  "notesInit": "Create the first note in the Serpantinum sidebar or allow commands to initialize a private file."
+  "notesInit": "Create the first note in the Serpantinum sidebar or allow commands to initialize a private file.",
+  "language": "Language",
+  "systemLanguage": "Follow Serpantinum"
 }

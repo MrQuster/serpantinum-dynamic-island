@@ -31,7 +31,7 @@ ColumnLayout {
             }
             PluginText {
                 anchors.verticalCenter: parent.verticalCenter
-                text: shelf.plugin.t(shelf.receiving ? "drop" : "addFiles")
+                text: shelf.m.tr(shelf.receiving ? "drop" : "addFiles")
                 color: shelf.receiving ? shelf.plugin.theme.crust : shelf.plugin.theme.text
                 font.pixelSize: shelf.u(12)
                 font.weight: Font.DemiBold
@@ -47,8 +47,8 @@ ColumnLayout {
             Layout.fillWidth: true
             leftPadding: shelf.u(6)
             elide: Text.ElideRight
-            text: shelf.receiving ? shelf.plugin.t("drop") : shelf.plugin.t("files") + "  ·  " + shelf.m.files.length + "    " +
-                shelf.plugin.t(shelf.m.moveFiles ? "moveLabel" : "copyLabel")
+            text: shelf.receiving ? shelf.m.tr("drop") : shelf.m.tr("files") + "  ·  " + shelf.m.files.length + "    " +
+                shelf.m.tr(shelf.m.moveFiles ? "moveLabel" : "copyLabel")
             color: shelf.receiving ? shelf.m.tint : shelf.m.moveFiles ? shelf.plugin.theme.peach : shelf.m.secondary
             font.pixelSize: shelf.u(12)
             font.weight: Font.DemiBold
@@ -60,7 +60,7 @@ ColumnLayout {
             urls: shelf.m.files
             implicitWidth: batchLabel.implicitWidth + shelf.u(22)
             implicitHeight: shelf.u(27)
-            Accessible.name: shelf.plugin.t("dragAll")
+            Accessible.name: shelf.m.tr("dragAll")
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
@@ -72,7 +72,7 @@ ColumnLayout {
                 spacing: shelf.u(4)
                 PluginIcon { text: "󰍜"; font.pixelSize: shelf.u(13); anchors.verticalCenter: parent.verticalCenter }
                 PluginText {
-                    text: shelf.plugin.t("dragAll")
+                    text: shelf.m.tr("dragAll")
                     font.pixelSize: shelf.u(11)
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -116,7 +116,7 @@ ColumnLayout {
                         Layout.fillHeight: true
                         urls: [fileRow.modelData]
                         manager: shelf.m
-                        Accessible.name: shelf.plugin.t("dragOne") + " " + fileName.text
+                        Accessible.name: shelf.m.tr("dragOne") + " " + fileName.text
                         RowLayout {
                             anchors.fill: parent
                             spacing: shelf.u(7)
@@ -139,7 +139,7 @@ ColumnLayout {
                     IconAction {
                         id: pinButton
                         plugin: shelf.plugin
-                        label: shelf.plugin.t(fileRow.pinned ? "unpin" : "pin")
+                        label: shelf.m.tr(fileRow.pinned ? "unpin" : "pin")
                         size: shelf.u(28)
                         icon: fileRow.pinned ? "󰐃" : "󰐄"
                         textColor: fileRow.pinned ? shelf.m.accent : shelf.plugin.theme.subtext0
@@ -148,7 +148,7 @@ ColumnLayout {
                     IconAction {
                         id: removeButton
                         plugin: shelf.plugin
-                        label: shelf.plugin.t("remove")
+                        label: shelf.m.tr("remove")
                         size: shelf.u(28)
                         icon: "󰅖"
                         onClicked: shelf.m.removeFile(fileRow.modelData)

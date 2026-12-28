@@ -15,7 +15,7 @@ ColumnLayout {
     readonly property var upcoming: Planner.eventsFor(book.events, book.day)
     readonly property var days: Planner.days(selected.getFullYear(), selected.getMonth())
     readonly property int cell: Math.max(u(19), Math.min(u(30), Math.floor((limit - u(175)) / 6)))
-    readonly property var locale: Qt.locale(api.t("languageCode"))
+    readonly property var locale: agenda.m.dateLocale()
     property string deleting: ""
     property bool invalid: false
     function u(n) { return Math.round(api.s(n)); }
@@ -33,7 +33,7 @@ ColumnLayout {
         IconAction {
             id: prevMonth
             plugin: agenda.api
-            label: agenda.api.t("previousMonth")
+            label: agenda.m.tr("previousMonth")
             icon: "󰅁"
             size: agenda.u(28)
             onClicked: agenda.offset(-1)
@@ -49,14 +49,14 @@ ColumnLayout {
         IconAction {
             id: nextMonth
             plugin: agenda.api
-            label: agenda.api.t("nextMonth")
+            label: agenda.m.tr("nextMonth")
             icon: "󰅂"
             size: agenda.u(28)
             onClicked: agenda.offset(1)
         }
         PluginButton {
             id: today
-            text: agenda.api.t("today")
+            text: agenda.m.tr("today")
             implicitHeight: agenda.u(28)
             accentColor: agenda.api.theme.surface0
             textColor: agenda.api.theme.text
@@ -133,9 +133,9 @@ ColumnLayout {
         }
     }
     PluginText {
-        text: agenda.invalid ? agenda.api.t("timeHint") :
+        text: agenda.invalid ? agenda.m.tr("timeHint") :
             agenda.locale.toString(agenda.selected, "d MMMM") + " · " +
-            (agenda.upcoming.length ? agenda.api.t("events") + " " + agenda.upcoming.length : agenda.api.t("freeDay"))
+            (agenda.upcoming.length ? agenda.m.tr("events") + " " + agenda.upcoming.length : agenda.m.tr("freeDay"))
         font.pixelSize: agenda.u(12)
         color: agenda.invalid ? agenda.api.theme.red : agenda.m.secondary
     }
@@ -171,7 +171,7 @@ ColumnLayout {
                 plugin: agenda.api
                 size: agenda.u(25)
                 icon: confirming ? "󰄬" : "󰅖"
-                label: agenda.api.t(confirming ? "deleteYes" : "delete")
+                label: agenda.m.tr(confirming ? "deleteYes" : "delete")
                 textColor: confirming ? agenda.api.theme.red : agenda.api.theme.text
                 onClicked: {
                     if (confirming) agenda.book.removeEvent(eventRow.modelData.id);
@@ -181,18 +181,12 @@ ColumnLayout {
         }
     }
     Timer { id: confirmTimer; interval: 3000; onTriggered: agenda.deleting = "" }
-    component Field: TextField {
-        implicitHeight: agenda.u(34)
-        leftPadding: agenda.u(10)
-        rightPadding: leftPadding
-        color: agenda.api.theme.text
-        placeholderTextColor: agenda.api.theme.subtext0
-        selectionColor: agenda.m.accent
-        selectedTextColor: agenda.api.theme.crust
-        font.family: agenda.api.theme.fontFamily
-        font.pixelSize: agenda.u(12)
-        selectByMouse: true
-        background: Rectangle { radius: agenda.u(12); color: agenda.api.theme.surface0 }
+    component Field: PluginInput {
+        plugin: agenda.api
+        baseColor: agenda.api.theme.surface0
+        accentColor: agenda.m.accent
+        activeFocusOnTab: true
+        Accessible.name: placeholderText
         onAccepted: agenda.create()
         onTextEdited: agenda.invalid = false
     }
@@ -203,22 +197,23 @@ ColumnLayout {
             Layout.preferredWidth: agenda.u(70)
             maximumLength: 5
             placeholderText: "12:00"
+            Accessible.name: agenda.m.tr("timeHint")
             Component.onCompleted: text = agenda.book.eventTime
-            onTextChanged: if (activeFocus) agenda.book.eventTime = text
+            onTextChanged: if (hasFocus) agenda.book.eventTime = text
         }
         Field {
             id: title
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            placeholderText: agenda.api.t("newEvent")
+            placeholderText: agenda.m.tr("newEvent")
             maximumLength: 200
             Component.onCompleted: text = agenda.book.eventDraft
-            onTextChanged: if (activeFocus) agenda.book.eventDraft = text
+            onTextChanged: if (hasFocus) agenda.book.eventDraft = text
         }
         IconAction {
             id: addEvent
             plugin: agenda.api
-            label: agenda.api.t("newEvent")
+            label: agenda.m.tr("newEvent")
             enabled: !!title.text.trim()
             icon: "󰐕"
             primary: true

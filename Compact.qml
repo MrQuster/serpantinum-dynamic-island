@@ -27,7 +27,7 @@ RowLayout {
         Layout.minimumWidth: 0
         implicitHeight: row.u(row.controls ? 38 : 34)
         Accessible.role: Accessible.Button
-        Accessible.name: row.plugin.t(row.showTrack || row.m.resumePlayer ? "expand" : "chat") + " · " + compactTitle.text
+        Accessible.name: row.m.tr(row.showTrack || row.m.resumePlayer ? "expand" : "chat") + " · " + compactTitle.text
         Accessible.onPressAction: { row.m.panelOutput = row.outputName; row.m.show(); }
         RowLayout {
             anchors.fill: parent
@@ -83,7 +83,7 @@ RowLayout {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: -row.u(2)
             radius: height / 2
-            color: row.m.black ? "#39393d" : row.plugin.theme.surface1
+            color: row.plugin.theme.surface1
             Rectangle {
                 height: parent.height
                 radius: parent.radius
@@ -121,7 +121,7 @@ RowLayout {
         readonly property bool meter: row.showMeter && !hovered && !pressed
         hoverEnabled: true
         visible: row.showTrack && row.m.canToggle
-        Accessible.name: row.plugin.t(row.m.playing ? "pause" : "play")
+        Accessible.name: row.m.tr(row.m.playing ? "pause" : "play")
         implicitWidth: row.u(row.controls ? 32 : Math.max(36, row.showMeter ? row.m.option("barsCount") * 5 + 6 : 36))
         implicitHeight: row.u(32)
         padding: 0
@@ -156,7 +156,7 @@ RowLayout {
         id: idleGear
         plugin: row.plugin
         visible: !row.showTrack
-        label: row.plugin.t("settings")
+        label: row.m.tr("settings")
         icon: "󰒓"
         size: row.u(28)
         onClicked: {
@@ -169,7 +169,7 @@ RowLayout {
         id: compactArrow
         visible: (row.controls && !row.crowded && row.width >= row.u(270)) || !row.showTrack
         plugin: row.plugin
-        label: row.plugin.t(row.showTrack || row.m.resumePlayer ? "expand" : "chat")
+        label: row.m.tr(row.showTrack || row.m.resumePlayer ? "expand" : "chat")
         icon: !row.showTrack && !row.m.resumePlayer ? "󰚩" : row.atBottom ? "󰅃" : "󰅀"
         size: row.u(28)
         onClicked: { row.m.panelOutput = row.outputName; row.m.show(); }

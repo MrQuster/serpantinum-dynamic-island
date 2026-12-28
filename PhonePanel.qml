@@ -25,7 +25,7 @@ ColumnLayout {
             id: refreshDevices
             enabled: transfer.allowed && !transfer.busy
             icon: "󰑐"
-            text: phone.api.t("refresh")
+            text: phone.m.tr("refresh")
             accentColor: phone.api.theme.surface0
             textColor: phone.api.theme.text
             onClicked: transfer.refresh()
@@ -34,7 +34,7 @@ ColumnLayout {
     PluginText {
         visible: !transfer.allowed || !!transfer.info
         Layout.fillWidth: true
-        text: !transfer.allowed ? phone.api.t("phoneOff") : transfer.info ? phone.api.t(transfer.info) : ""
+        text: !transfer.allowed ? phone.m.tr("phoneOff") : transfer.info ? phone.m.tr(transfer.info) : ""
         color: phone.m.secondary
         font.pixelSize: phone.u(12)
         wrapMode: Text.Wrap
@@ -44,12 +44,14 @@ ColumnLayout {
         visible: count > 0
         Layout.fillWidth: true
         clip: true
-        implicitHeight: phone.u(36) * Math.min(2, count)
+        spacing: phone.u(6)
+        implicitHeight: phone.u(32) * Math.min(2, count) + (count > 1 ? spacing : 0)
         model: transfer.devices
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         delegate: PluginButton {
             id: device
+            height: phone.u(32)
             required property var modelData
             readonly property bool selected: transfer.target === modelData.id
             enabled: !transfer.busy
@@ -64,7 +66,7 @@ ColumnLayout {
     }
     PluginText {
         Layout.fillWidth: true
-        text: phone.api.t(phone.m.files.length ? "personalCopy" : "phoneHint")
+        text: phone.m.tr(phone.m.files.length ? "personalCopy" : "phoneHint")
         wrapMode: Text.Wrap
         color: phone.m.secondary
         font.pixelSize: phone.u(12)
@@ -108,7 +110,7 @@ ColumnLayout {
         Layout.fillWidth: true
         enabled: transfer.canSend
         icon: "󰒊"
-        text: phone.api.t("sendFile")
+        text: phone.m.tr("sendFile")
         accentColor: enabled ? phone.m.accent : phone.api.theme.surface0
         textColor: enabled ? phone.api.theme.crust : phone.api.theme.subtext0
         onClicked: transfer.send()

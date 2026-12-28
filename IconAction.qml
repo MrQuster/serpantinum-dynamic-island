@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import qs.sdk
 
 FocusScope {
@@ -15,50 +14,37 @@ FocusScope {
     property color textColor: primary ? plugin.theme.crust : plugin.theme.text
     readonly property bool pressed: control.pressed
     signal clicked()
-    function activateKey(event) {
-        if (!enabled) return;
-        event.accepted = true;
-        // Holding the key must not confirm a handoff or cancel a new request.
-        if (!event.isAutoRepeat) clicked();
-    }
+
     implicitWidth: size
     implicitHeight: size
     activeFocusOnTab: enabled
     Accessible.role: Accessible.Button
     Accessible.name: label
     Accessible.onPressAction: if (enabled) clicked()
-    AbstractButton {
+
+    // Keep keyboard focus here. A held key must not confirm a handoff or
+    // cancel a new request through the SDK button's repeat handling.
+    function activateKey(event) {
+        if (!enabled) return;
+        event.accepted = true;
+        if (!event.isAutoRepeat) clicked();
+    }
+    Keys.onSpacePressed: event => activateKey(event)
+    Keys.onReturnPressed: event => activateKey(event)
+    Keys.onEnterPressed: event => activateKey(event)
+
+    PluginIconButton {
         id: control
         anchors.fill: parent
-        focus: true
         activeFocusOnTab: false
         Accessible.ignored: true
-        hoverEnabled: true
-        padding: 0
+        size: button.size
+        cornerRadius: button.cornerRadius
+        icon: button.icon
+        iconFontSize: button.iconFontSize
+        accentColor: button.accentColor
+        textColor: button.textColor
+        action_highlight: button.activeFocus
         onClicked: button.clicked()
-        Keys.onReturnPressed: event => button.activateKey(event)
-        Keys.onEnterPressed: event => button.activateKey(event)
-        scale: pressed && button.plugin.main.motionMs > 0 ? 0.94 : 1
-        Behavior on scale {
-            enabled: button.plugin.main.motionMs > 0
-            NumberAnimation { duration: Math.round(button.plugin.main.motionMs * 0.45); easing.type: Easing.OutQuad }
-        }
-        background: Rectangle {
-            radius: button.cornerRadius
-            color: control.hovered && control.enabled ? Qt.lighter(button.accentColor, 1.12) : button.accentColor
-            opacity: control.enabled ? 1 : 0.55
-            border.width: control.activeFocus ? Math.max(1, Math.round(button.plugin.s(1))) : 0
-            border.color: button.plugin.main.accent
-        }
-        contentItem: Item {
-            PluginIcon {
-                anchors.centerIn: parent
-                text: button.icon
-                font.pixelSize: button.iconFontSize
-                color: button.textColor
-                opacity: control.enabled ? 1 : 0.55
-            }
-        }
-        HoverHandler { cursorShape: control.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
     }
 }

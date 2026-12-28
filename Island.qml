@@ -4,8 +4,9 @@ import QtQuick.Controls
 import "IslandMetrics.js" as Metrics
 import Quickshell
 import qs.sdk
+import qs as Shell
 
-PluginWindow {
+IslandWindow {
     id: root
     readonly property var m: plugin.main
     readonly property string outputName: screen ? screen.name : ""
@@ -52,11 +53,13 @@ PluginWindow {
     readonly property bool animated: ms > 0
     property bool mounted: false
     property bool revealed: false
-    // The expanded output alone owns the countdown. A keyboard/IPC open or
-    // a fast exit during the opening animation can miss the first hover event.
+    // Arm on the first visit to this output. A shortcut may open the island
+    // with the pointer on another screen, including during an earlier timer.
+    property bool visited: false
+    onExpandedChanged: visited = expanded && hover.hovered
     readonly property var editorFocus: expanded && shell.Window.window ? shell.Window.window.activeFocusItem : null
-    readonly property bool canCollapse: expanded && !!m.option("autoCollapse") && !hover.hovered
-        && !press.active && !incoming && !m.dragging && !m.sessionLocked
+    readonly property bool canCollapse: expanded && visited && !!m.option("autoCollapse") && !hover.hovered
+        && !playerPanel.menuOpen && !press.active && !incoming && !m.dragging && !m.sessionLocked
         && !(editorFocus && editorFocus.inputMethodComposing)
     Timer {
         id: fold
@@ -93,7 +96,8 @@ PluginWindow {
         else linger.restart();
     }
 
-    layer: "overlay"
+    layer: expanded ? "overlay" : "top"
+    shortcutFocus: expanded && !configuring && !!m.keyboardRequest && (m.page === "chat" || m.page === "notes")
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
@@ -187,6 +191,11 @@ PluginWindow {
     }
     Connections {
         target: root.m
+        function onCommandSerialChanged() {
+            if (!root.expanded) return;
+            root.visited = hover.hovered;
+            if (root.shortcutFocus) Qt.callLater(playerPanel.focusInput);
+        }
         function onDraggingChanged() {
             // Native Wayland drags can consume the final pointer leave.
             if (!root.m.dragging) {
@@ -195,12 +204,6 @@ PluginWindow {
             }
         }
         function onShelfEnabledChanged() { root.revealed = false; }
-    }
-
-    SystemClock {
-        id: idleClock
-        precision: SystemClock.Minutes
-        enabled: root.clockEnabled && root.small
     }
 
     Rectangle {
@@ -228,6 +231,7 @@ PluginWindow {
             id: hover
             onHoveredChanged: {
                 if (hovered) {
+                    if (root.expanded) root.visited = true;
                     linger.stop();
                     reveal.restart();
                 }
@@ -245,7 +249,7 @@ PluginWindow {
             width: Math.max(1, Math.min(root.targetWidth - 2, root.u(root.m.hasFiles ? 118 : 96)))
             Accessible.role: Accessible.Button
             Accessible.name: (root.clockEnabled ? clockText.text + " · " : "")
-                + root.plugin.t(root.m.resumePlayer ? "expand" : "chat")
+                + root.m.tr(root.m.resumePlayer ? "expand" : "chat")
             Accessible.onPressAction: { root.m.panelOutput = root.outputName; root.m.show(); }
             Row {
                 anchors.centerIn: parent
@@ -255,7 +259,7 @@ PluginWindow {
                     objectName: "idleClock"
                     visible: root.clockEnabled
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatTime(idleClock.date, "HH:mm")
+                    text: Shell.DateTime.timeShort
                     color: root.m.foreground
                     font.pixelSize: root.u(15)
                     font.weight: Font.DemiBold
@@ -318,7 +322,7 @@ PluginWindow {
             IconAction {
                 id: activityGear
                 plugin: root.plugin
-                label: root.plugin.t("settings")
+                label: root.m.tr("settings")
                 icon: "󰒓"
                 size: root.u(28)
                 anchors.right: parent.right
@@ -372,6 +376,7 @@ PluginWindow {
                 ScrollBar.vertical: ScrollBar { policy: panelScroll.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
                 PlayerPanel {
                     id: playerPanel
+                    onEnabledChanged: if (enabled && root.shortcutFocus) Qt.callLater(focusInput)
                     onPageMoved: {
                         panelScroll.cancelFlick();
                         panelScroll.contentY = 0;

@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: countLabel.implicitWidth + Math.round(plugin.s(compact ? 4 : 14))
     radius: height / 2
     color: compact ? "transparent" : plugin.theme.surface0
-    Accessible.name: plugin.t("files") + " " + plugin.main.files.length
+    Accessible.name: plugin.main.tr("files") + " " + plugin.main.files.length
     Accessible.role: Accessible.Button
     Accessible.onPressAction: showShelf()
     Connections {

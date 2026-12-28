@@ -3,16 +3,28 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.sdk
+import qs.reusables
 import "Options.js" as Options
 
 SettingsPage {
     id: prefs
     property int section: 0
+    // The SDK popup lives in the window overlay, outside the capsule's hover area.
+    // Keep the actual control so closing, filtering and unloading all update us.
+    property PluginDropdown activeDropdown: null
+    readonly property bool menuOpen: !!activeDropdown && activeDropdown.visible
+        && (activeDropdown.isOpen || activeDropdown.isEditing)
     readonly property var current: Options.pages[section]
     readonly property color accent: plugin.theme[Options.read(plugin, "accent")]
     spacing: u(10)
     function u(n) { return Math.round(plugin.s(n)); }
-    function tr(key) { return plugin.t(key); }
+    Language { id: strings; plugin: prefs.plugin }
+    function tr(key) { return strings.t(key); }
+    function choiceLabel(field, key) {
+        if (field === "language" && key !== "systemLanguage")
+            return ({en: "English", ru: "Русский", ua: "Українська", de: "Deutsch"})[key];
+        return tr(key);
+    }
     function fieldVisible(field) { return !field.when || Options.read(plugin, field.when); }
 
     RowLayout {
@@ -55,35 +67,16 @@ SettingsPage {
         }
         Repeater {
             model: prefs.current.fields
-            delegate: RowLayout {
+            delegate: SettingsRow {
                 id: fieldRow
                 required property var modelData
                 readonly property var field: modelData
-                Layout.fillWidth: true
-                spacing: prefs.u(10)
+                title: prefs.tr(field.key)
+                description: field.hint ? prefs.tr(field.hint) : ""
                 visible: prefs.fieldVisible(field)
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    spacing: prefs.u(2)
-                    PluginText {
-                        Layout.fillWidth: true
-                        text: prefs.tr(fieldRow.field.key)
-                        wrapMode: Text.Wrap
-                        textFormat: Text.PlainText
-                        font.pixelSize: prefs.u(13)
-                    }
-                    PluginText {
-                        visible: !!fieldRow.field.hint
-                        Layout.fillWidth: true
-                        text: fieldRow.field.hint ? prefs.tr(fieldRow.field.hint) : ""
-                        wrapMode: Text.Wrap
-                        textFormat: Text.PlainText
-                        font.pixelSize: prefs.u(11)
-                        color: prefs.plugin.theme.subtext0
-                    }
-                }
+                wrapText: true
+                stackBelowWidth: 364
+                searchable: false
 
                 Loader {
                     id: control
@@ -127,10 +120,20 @@ SettingsPage {
                 Component {
                     id: choiceControl
                     PluginDropdown {
+                        id: choice
+                        onIsOpenChanged: if (isOpen) prefs.activeDropdown = choice
+                        onIsEditingChanged: if (isEditing) prefs.activeDropdown = choice
                         plugin: prefs.plugin
                         settingKey: fieldRow.field.key
                         values: fieldRow.field.choices
-                        options: values.map(key => prefs.tr(key))
+                        // Relabel after the SDK finishes the click. Replacing its
+                        // list synchronously destroys the delegate before it closes.
+                        Binding {
+                            target: choice
+                            property: "options"
+                            value: choice.values.map(key => prefs.choiceLabel(choice.settingKey, key))
+                            delayed: true
+                        }
                         defaultValue: fieldRow.field.initial
                         implicitWidth: prefs.u(162)
                         accentColor: prefs.accent

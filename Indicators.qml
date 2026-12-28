@@ -22,7 +22,7 @@ Item {
         kind === "notice" ? host.notice : kind === "download" ? download : ""
     onCapsChanged: {
         if (Policy.announceCaps(previousCaps, caps, suppressed)) {
-            lockMessage = api.t(caps ? "capsOn" : "capsOff");
+            lockMessage = host.tr(caps ? "capsOn" : "capsOff");
             hideLock.restart();
         }
         previousCaps = caps;
@@ -44,9 +44,9 @@ Item {
         if (!watchDownloads || suppressed || !info || typeof info.name !== "string") return;
         finished = !!info.done;
         const suffix = info.count > 1 ? " +" + (info.count - 1) : "";
-        const label = host.option("downloadNames") ? info.name : api.t("download");
-        download = label + suffix + " · " + (finished ? api.t("complete") :
-            size(info.bytes) + " · " + size(info.speed) + "/" + api.t("sec"));
+        const label = host.option("downloadNames") ? info.name : host.tr("download");
+        download = label + suffix + " · " + (finished ? host.tr("complete") :
+            size(info.bytes) + " · " + size(info.speed) + "/" + host.tr("sec"));
         hideDownload.restart();
     }
     Timer { id: hideLock; interval: 1650; onTriggered: hud.lockMessage = "" }

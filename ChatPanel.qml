@@ -20,6 +20,10 @@ ColumnLayout {
     property bool confirming: false
     property bool argvConfirmed: false
     function u(n) { return Math.round(api.s(n)); }
+    function focusInput() {
+        picking = false;
+        input.forceActiveFocus();
+    }
     function send() {
         if (!ai.canSend || !input.text.trim() || input.length > 8000) return;
         if (handoff && !argvConfirmed) {
@@ -64,7 +68,7 @@ ColumnLayout {
             enabled: !chat.ai.busy
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: (chat.ai.model ? Chat.shortNames[chat.ai.provider] : Chat.names[chat.ai.provider]) + " · " + (chat.ai.model || chat.api.t("autoModel"))
+            text: (chat.ai.model ? Chat.shortNames[chat.ai.provider] : Chat.names[chat.ai.provider]) + " · " + (chat.ai.model || chat.m.tr("autoModel"))
             maxTextWidth: Math.max(chat.u(80), width - chat.u(56))
             icon: chat.picking ? "󰅃" : "󰅀"
             accentColor: chat.api.theme.surface0
@@ -76,7 +80,7 @@ ColumnLayout {
             visible: !chat.picking && !chat.ai.current
             enabled: !!(chat.ai.rows.length || chat.ai.draft)
             icon: chat.confirming ? "󰄬" : "󰐕"
-            text: chat.api.t(chat.confirming ? "clearChat" : "newChat")
+            text: chat.m.tr(chat.confirming ? "clearChat" : "newChat")
             horizontalPadding: chat.u(10)
             accentColor: chat.confirming ? chat.api.theme.red : chat.api.theme.surface0
             textColor: chat.confirming ? chat.api.theme.crust : chat.api.theme.text
@@ -113,7 +117,7 @@ ColumnLayout {
             visible: !chat.picking && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
             readonly property string other: chat.ai.activity.find(key => key !== chat.ai.provider) || ""
             icon: "󰚩"
-            text: other ? Chat.names[other] + " · " + chat.api.t(chat.ai.clientState(other)) : ""
+            text: other ? Chat.names[other] + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
             Layout.fillWidth: true
             accentColor: chat.api.theme.surface0
             textColor: chat.m.accent
@@ -148,7 +152,7 @@ ColumnLayout {
                 }
                 PluginText {
                     Layout.fillWidth: true
-                    text: Chat.names[chat.ai.provider] + " · " + chat.api.t(chat.ai.clientState(chat.ai.provider))
+                    text: Chat.names[chat.ai.provider] + " · " + chat.m.tr(chat.ai.clientState(chat.ai.provider))
                     horizontalAlignment: Text.AlignHCenter
                     font.weight: Font.DemiBold
                     color: chat.m.foreground
@@ -157,7 +161,7 @@ ColumnLayout {
                 }
                 PluginText {
                     Layout.fillWidth: true
-                    text: chat.api.t(chat.issue || (chat.handoff ? "handoffHint" : chat.ai.provider === "ollama" ? "ollamaHint" : "aiHint"))
+                    text: chat.m.tr(chat.issue || (chat.handoff ? "handoffHint" : chat.ai.provider === "ollama" ? "ollamaHint" : "aiHint"))
                     color: chat.m.secondary
                     font.pixelSize: chat.u(12)
                     horizontalAlignment: Text.AlignHCenter
@@ -194,7 +198,7 @@ ColumnLayout {
                             selectByMouse: true
                             wrapMode: TextEdit.Wrap
                             textFormat: TextEdit.PlainText
-                            text: bubble.status ? chat.api.t("ai_" + bubble.modelData.text) : bubble.modelData.text
+                            text: bubble.status ? chat.m.tr("ai_" + bubble.modelData.text) : bubble.modelData.text
                             font.family: chat.api.theme.fontFamily
                             font.pixelSize: chat.u(bubble.status ? 12 : 13)
                             color: bubble.own ? chat.api.theme.text : bubble.status ? chat.m.tint : chat.m.foreground
@@ -216,7 +220,7 @@ ColumnLayout {
                     visible: chat.ai.current
                     spacing: chat.u(7)
                     PluginText {
-                        text: chat.api.t(chat.ai.cancelled ? "stopping" : "busy")
+                        text: chat.m.tr(chat.ai.cancelled ? "stopping" : "busy")
                         color: chat.m.secondary
                         font.pixelSize: chat.u(12)
                     }
@@ -245,7 +249,7 @@ ColumnLayout {
         }
         PluginText {
             visible: !chat.picking && (chat.argvConfirmed || !!chat.issue && chat.ai.rows.length > 0 || input.length > 8000 || chat.handoff && chat.ai.rows.length > 0)
-            text: chat.api.t(chat.argvConfirmed ? "confirmArgvHint" : input.length > 8000 ? "ai_invalid" : chat.issue || "handoffHint")
+            text: chat.m.tr(chat.argvConfirmed ? "confirmArgvHint" : input.length > 8000 ? "ai_invalid" : chat.issue || "handoffHint")
             wrapMode: Text.Wrap
             color: chat.m.secondary
             font.pixelSize: chat.u(11)
@@ -284,7 +288,7 @@ ColumnLayout {
                     selectByMouse: true
                     wrapMode: TextEdit.Wrap
                     textFormat: TextEdit.PlainText
-                    placeholderText: chat.api.t(chat.handoff ? "askAgent" : "ask")
+                    placeholderText: chat.m.tr(chat.handoff ? "askAgent" : "ask")
                     Accessible.name: placeholderText
                     Component.onCompleted: text = chat.ai.draft
                     onTextChanged: { chat.argvConfirmed = false; if (activeFocus) chat.ai.saveDraft(text); }
@@ -307,7 +311,7 @@ ColumnLayout {
                 plugin: chat.api
                 primary: true
                 icon: chat.ai.busy ? "󰓛" : chat.handoff ? "󰏌" : "󰁝"
-                label: chat.api.t(chat.ai.busy ? "stop" : chat.argvConfirmed ? "confirmArgv" : chat.handoff ? "sendTask" : "send")
+                label: chat.m.tr(chat.ai.busy ? "stop" : chat.argvConfirmed ? "confirmArgv" : chat.handoff ? "sendTask" : "send")
                 enabled: chat.ai.busy ? !chat.ai.cancelled : chat.ai.canSend && !!input.text.trim() && input.length <= 8000
                 onClicked: if (chat.ai.busy) chat.ai.cancel(); else chat.send()
             }
