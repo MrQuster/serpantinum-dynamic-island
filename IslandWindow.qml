@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.sdk
+import qs as Shell
 
 // PluginWindow normally requests OnDemand focus. A keyboard shortcut has
 // no pointer press, so reserve the keyboard for that editor until it closes.
@@ -15,6 +16,7 @@ PluginWindow {
     // after promoting it. Map the surface again with the new layer.
     function remap() { visible = true; }
     onLayerChanged: {
+        if (!Shell.Compositor.isFullscreenOn(window.screen)) return;
         visible = false;
         Qt.callLater(remap);
     }

@@ -58,7 +58,7 @@ ColumnLayout {
                 target: timeline
                 property: "value"
                 value: Players.position(panel.m.position, panel.m.duration)
-                when: !timeline.isDragging
+                when: timeline.visible && !timeline.isDragging
                 restoreMode: Binding.RestoreNone
             }
             // MouseArea emits the first moved before pressedChanged.
