@@ -412,6 +412,20 @@ def working_directory(request):
         with tempfile.TemporaryDirectory(prefix="dynamic-island-") as cwd:
             yield cwd
         return
+    chosen = request.get("workspace", "")
+    if not isinstance(chosen, str) or len(chosen) > 4096 or BAD_TEXT.search(chosen):
+        raise RequestError("workspace")
+    if chosen:
+        try:
+            folder = Path(chosen).expanduser()
+            if (not folder.is_absolute() or not folder.is_dir() or folder.is_symlink()
+                    or folder.stat().st_uid != os.getuid() or folder.stat().st_mode & 0o022):
+                raise RequestError("workspace")
+            yield_path = str(folder.resolve(strict=True))
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise RequestError("workspace") from exc
+        yield yield_path
+        return
     # Only fixed names from the validated choices. Never run the client from
     # the plugin source, the home directory or a path supplied in a message.
     folder = Path.home()

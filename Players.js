@@ -35,7 +35,8 @@ function time(seconds) {
 }
 
 // MPRIS track identity prevents a pending seek from applying to a different
-// track with the same title. Fall back to independent metadata when no ID.
+// track with the same title. Firefox updates length while buffering, even
+// during a drag. Keep duration out of both identity and artwork invalidation.
 function trackKey(player) {
     if (!player) return "";
     const metadata = player.metadata || {};
@@ -43,7 +44,7 @@ function trackKey(player) {
     const trackId = String(raw.path || raw);
     return JSON.stringify([String(player.dbusName || ""), trackId,
         String(player.trackTitle || ""), String(player.trackArtist || ""),
-        String(player.trackAlbum || ""), duration(player.length)]);
+        String(player.trackAlbum || "")]);
 }
 
 // Only positively identified media output. A bare stream title without

@@ -2,7 +2,7 @@
   "schema": 1,
   "api": 1,
   "id": "mrquster.dynamic-island",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "name": "Dynamic Island",
   "description": "@description",
   "authors": [
@@ -33,6 +33,10 @@
         "id": "island",
         "file": "Island.qml",
         "perScreen": true
+      },
+      {
+        "id": "studio",
+        "file": "StudioWindow.qml"
       }
     ],
     "menuItems": [
@@ -42,6 +46,14 @@
         "icon": "󰎆",
         "action": {
           "ipc": "toggle"
+        }
+      },
+      {
+        "id": "studio",
+        "name": "@studio",
+        "icon": "󰒓",
+        "action": {
+          "ipc": "studio"
         }
       }
     ],

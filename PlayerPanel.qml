@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.sdk
+import "Studio.js" as Design
 
 ColumnLayout {
     id: root
@@ -56,6 +57,13 @@ ColumnLayout {
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentWidth > width
+            function followTab() {
+                if (!interactive) {contentX=0;return;}
+                const item=navRow.children.find(c=>c.visible && c.selected);
+                if (item) contentX=Math.max(0,Math.min(contentWidth-width,item.x+item.width/2-width/2));
+            }
+            onContentWidthChanged: Qt.callLater(followTab)
+            Connections { target: root.m; function onPageChanged(){ Qt.callLater(headerNav.followTab); } }
             Row {
                 id: navRow
                 spacing: root.u(3)
@@ -69,20 +77,16 @@ ColumnLayout {
             onClicked: root.m.back()
         }
         Repeater {
-            model: [
-                {key:"player", icon:"󰎆"}, {key:"chat", icon:"󰚩"},
-                {key:"timer", icon:"󰔟"}, {key:"translate", icon:"󰗊"},
-                {key:"notes", icon:"󰏫"}, {key:"calendar", icon:"󰃭"},
-                {key:"phone", icon:"󰏲"}, {key:"notice", icon:"󰂚"}
-            ]
+            model: root.m.design.tabs.concat(root.m.shortcuts)
             PluginButton {
                 id: pageButton
                 required property var modelData
                 readonly property bool selected: root.m.page === modelData.key
-                visible: !root.configuring && (modelData.key !== "player" || root.showTrack)
-                    && (modelData.key !== "notice" || selected)
-                    && (modelData.key !== "phone" || root.m.shelfEnabled || selected)
-                text: selected && !root.m.hasFiles && modelData.key !== "notice" && root.width >= root.u(420) ? root.m.tr(modelData.key) : ""
+                readonly property string label: modelData.name || root.m.tr(modelData.key)
+                visible: !root.configuring && (modelData.key === "shortcut" ||
+                    Design.visibleTab(modelData,root.showTrack,root.m.shelfEnabled,!!root.m.notification,root.m.page))
+                text: root.m.design.labels === "always" || (root.m.design.labels === "smart" && selected
+                    && !root.m.hasFiles && root.width >= root.u(420)) ? label : ""
                 maxTextWidth: root.u(86)
                 // Move adjacent tabs smoothly as the active label changes.
                 clip: true
@@ -90,28 +94,49 @@ ColumnLayout {
                     enabled: root.panelExpanded && root.ms > 0
                     NumberAnimation { duration: Math.round(root.ms * 0.72); easing.type: Easing.OutCubic }
                 }
-                icon: modelData.icon
+                icon: modelData.icon || Design.icons[modelData.key]
+                iconFontSize: root.u(root.m.design.iconSize)
+                textFontSize: root.u(root.m.design.fontSize - 1)
                 implicitHeight: root.u(30)
                 cornerRadius: root.plugin.theme.borderRadius
                 horizontalPadding: root.u(6)
-                accentColor: selected ? root.m.accent : root.plugin.theme.surface0
-                textColor: selected ? root.plugin.theme.crust : root.plugin.theme.text
+                accentColor: selected ? root.m.accent : root.m.buttonColor
+                textColor: selected ? root.plugin.theme.crust : root.m.foreground
                 Accessible.role: Accessible.PageTab
-                Accessible.name: root.m.tr(modelData.key)
+                Accessible.name: label
                 Accessible.selected: selected
                 Accessible.onPressAction: clicked()
                 onClicked: {
                     root.choosing = false;
-                    root.m.showPage(modelData.key);
+                    if (modelData.key==="shortcut") root.m.launch(modelData);
+                    else root.m.showPage(modelData.key);
                 }
             }
         }
             }
         }
+        IconAction {
+            visible: headerNav.interactive
+            plugin: root.plugin
+            size: root.u(22)
+            icon: headerNav.atXEnd ? "󰅁" : "󰅂"
+            label: root.m.tr("moreTabs")
+            onClicked: headerNav.contentX=headerNav.atXEnd ? 0 : Math.min(headerNav.contentWidth-headerNav.width,headerNav.contentX+headerNav.width*0.75)
+        }
         FileBadge {
             plugin: root.plugin
             visible: root.m.hasFiles && !root.configuring
             onShowShelf: root.reveal()
+        }
+        PluginButton {
+            visible: root.configuring
+            text: root.width >= root.u(350) ? root.m.tr("builder") : ""
+            icon: "󰙀"
+            horizontalPadding: root.u(10)
+            accentColor: root.plugin.theme.surface0
+            textColor: root.plugin.theme.text
+            Accessible.name: root.m.tr("studio")
+            onClicked: root.m.studio()
         }
         IconAction {
             id: settingsButton
@@ -120,7 +145,7 @@ ColumnLayout {
             label: root.m.tr("settings")
             icon: "󰒓"
             size: root.u(28)
-            onClicked: root.m.preferencesOpen = true
+            onClicked: root.m.showSettings(false)
         }
         IconAction {
             id: expandButton
@@ -188,6 +213,13 @@ ColumnLayout {
         Component { id: noteView; NotesPanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: agendaView; AgendaPanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: chatView; ChatPanel { m: root.m; limit: root.available - root.u(70) } }
+        PluginText {
+            visible: !root.configuring && !root.tools && !root.showTrack
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: root.m.tr("silentPlayer")
+            color: root.m.secondary
+        }
         ColumnLayout {
             id: detail
             Layout.fillWidth: true

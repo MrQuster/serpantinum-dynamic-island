@@ -18,21 +18,32 @@ ColumnLayout {
     readonly property bool handoff: ai.handoff
     property bool picking: false
     property string accessStage: ""
-    property bool fullNext: false
+    property string grantClient: ""
     property string pendingText: ""
     readonly property bool choosingAccess: accessStage !== ""
-    readonly property string mode: fullNext ? "full" : ai.access
+    readonly property string mode: ai.access
     function dismissAccess() {
         accessStage = "";
         pendingText = "";
-        fullNext = false;
+        grantClient = "";
     }
     function chooseAccess(choice) {
         if (!ai.supportsAccess || ai.busy) return;
         if (accessStage === "settings") {
+            if (choice === "full" && mode !== "full") {
+                grantClient = ai.provider;
+                accessStage = "remember";
+                return;
+            }
             dismissAccess();
-            if (choice === "full") fullNext = true;
-            else ai.preferAccess(choice);
+            ai.preferAccess(choice);
+            input.forceActiveFocus();
+            return;
+        }
+        if (accessStage === "remember") {
+            if (choice === "approve" && grantClient === ai.provider)
+                ai.setAccess(ai.provider, "full", grantClient);
+            dismissAccess();
             input.forceActiveFocus();
             return;
         }
@@ -58,9 +69,9 @@ ColumnLayout {
             argvConfirmed = true;
             return;
         }
-        if (mode === "ask" || mode === "full") {
+        if (mode === "ask") {
             pendingText = input.text;
-            accessStage = mode === "ask" ? "ask" : "confirm";
+            accessStage = "ask";
             return;
         }
         submit(mode);
@@ -349,12 +360,12 @@ ColumnLayout {
                 icon: "󰒃"
                 horizontalPadding: chat.u(9)
                 accentColor: chat.api.theme.surface0
-                textColor: chat.fullNext ? chat.api.theme.red : chat.m.foreground
+                textColor: chat.mode === "full" ? chat.api.theme.red : chat.m.foreground
                 onClicked: { chat.confirming = false; chat.accessStage = "settings"; }
             }
             PluginText {
                 Layout.fillWidth: true
-                text: chat.mode === "auto" || chat.mode === "full" ? "~/Dynamic Island/" + chat.ai.provider + "/" + chat.mode
+                text: chat.mode === "auto" || chat.mode === "full" ? (chat.ai.folder(chat.ai.provider) || "~/Dynamic Island/" + chat.ai.provider + "/" + chat.mode)
                       : chat.m.tr(chat.mode === "ask" ? "accessOnce" : "accessTitle")
                 font.pixelSize: chat.u(11)
                 color: chat.m.secondary

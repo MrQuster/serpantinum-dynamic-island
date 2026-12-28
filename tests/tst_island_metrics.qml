@@ -20,6 +20,22 @@ TestCase {
         compare(Metrics.panelOutput([a],"HDMI-A-1"),"DP-1");
         compare(Metrics.panelOutput([],"DP-1"),"");
     }
+    function test_seekWhileBuffering() {
+        for (const metadata of [{}, {"mpris:trackid":{path:"/first"}}]) {
+            const p = {dbusName:"org.mpris.MediaPlayer2.firefox", trackTitle:"Song",
+                       trackArtist:"Artist", trackAlbum:"Album", metadata:metadata, length:0};
+            const key = Players.trackKey(p);
+            for (const seconds of [45, 56.75, 90, 180, 180.01]) {
+                p.length = seconds;
+                compare(Players.trackKey(p), key);
+            }
+            p.trackTitle = "Another song";
+            verify(Players.trackKey(p) !== key);
+            p.trackTitle = "Song";
+            p.dbusName = "org.mpris.MediaPlayer2.other";
+            verify(Players.trackKey(p) !== key);
+        }
+    }
     function test_seekTrackIdentityAndClamp() {
         const p={dbusName:"player",trackTitle:"Same title",trackArtist:"Artist",length:200,metadata:{"mpris:trackid":"/first"}};
         const first=Players.trackKey(p);p.metadata={"mpris:trackid":"/second"};

@@ -1,0 +1,147 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.sdk
+import "Studio.js" as Design
+
+ColumnLayout {
+    id: list
+    required property var studio
+    readonly property bool tabs: studio.section === "tabs"
+    readonly property string kind: tabs ? "tabs" : "parts"
+    readonly property var rows: studio.draft[kind]
+    function u(n) {
+        return studio.u(n);
+    }
+    spacing: u(6)
+    StudioFields {
+        Layout.fillWidth: true
+        studio: list.studio
+        subset: list.tabs ? ["home", "labels"] : ["designed"]
+    }
+    PluginText {
+        Layout.fillWidth: true
+        text: list.studio.t(list.tabs ? "dragTabs" : "dragParts")
+        color: list.studio.theme.subtext0
+        wrapMode: Text.Wrap
+    }
+    Repeater {
+        model: list.rows.length
+        delegate: Rectangle {
+            id: row
+            required property int index
+            readonly property var entry: list.rows[index] || {}
+            readonly property string key: entry.key || ""
+            readonly property real stride: height + list.spacing
+            function edit(key, v) {
+                list.studio.editRow(list.kind, index, key, v);
+            }
+            Layout.fillWidth: true
+            implicitHeight: list.u(38)
+            radius: list.u(12)
+            z: grip.pressed ? 2 : 0
+            color: grip.pressed ? list.studio.theme.surface1 : "transparent"
+            transform: Translate {
+                id: shift
+            }
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: list.u(9)
+                anchors.rightMargin: list.u(9)
+                spacing: list.u(7)
+                PluginIcon {
+                    text: "󰇝"
+                    color: list.studio.theme.subtext0
+                    font.pixelSize: list.u(20)
+                    MouseArea {
+                        id: grip
+                        anchors.fill: parent
+                        anchors.margins: -list.u(6)
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        preventStealing: true
+                        property real start
+                        onPressed: ev => start = mapToItem(list, 0, ev.y).y
+                        onPositionChanged: ev => {
+                            if (pressed)
+                                shift.y = mapToItem(list, 0, ev.y).y - start;
+                        }
+                        onCanceled: shift.y = 0
+                        onReleased: {
+                            const dest = Design.clamp(row.index + shift.y / row.stride, 0, list.rows.length - 1);
+                            shift.y = 0;
+                            list.studio.move(list.kind, row.index, dest);
+                        }
+                    }
+                }
+                PluginIcon {
+                    text: row.entry.icon || Design.icons[row.key] || ""
+                    font.pixelSize: list.u(18)
+                    color: row.entry.mode === "off" ? list.studio.theme.subtext0 : list.studio.accent
+                }
+                PluginText {
+                    Layout.fillWidth: true
+                    visible: !list.tabs || !list.studio.narrow
+                    text: list.studio.t(row.key)
+                    elide: Text.ElideRight
+                }
+                PluginInput {
+                    id: caption
+                    visible: list.tabs
+                    Layout.fillWidth: list.studio.narrow
+                    implicitWidth: list.u(162)
+                    maximumLength: 26
+                    placeholderText: list.studio.t(row.key)
+                    Binding on text {
+                        value: row.entry.name || ""
+                        when: !caption.hasFocus
+                        restoreMode: Binding.RestoreNone
+                    }
+                    onTextEdited: v => row.edit("name", v)
+                    onCleared: row.edit("name", "")
+                }
+                PluginInput {
+                    id: glyph
+                    visible: list.tabs
+                    implicitWidth: list.u(78)
+                    maximumLength: 6
+                    placeholderText: Design.icons[row.key] || ""
+                    Binding on text {
+                        value: row.entry.icon || ""
+                        when: !glyph.hasFocus
+                        restoreMode: Binding.RestoreNone
+                    }
+                    onTextEdited: v => row.edit("icon", v)
+                    onCleared: row.edit("icon", "")
+                }
+                PluginDropdown {
+                    visible: !list.tabs
+                    implicitWidth: list.u(list.studio.narrow ? 114 : 174)
+                    options: Design.groups.map(k => list.studio.t(k))
+                    Binding on currentIndex {
+                        value: Math.max(0, Design.groups.indexOf(row.entry.group))
+                    }
+                    onValueChanged: i => row.edit("group", Design.groups[i])
+                }
+                PluginDropdown {
+                    implicitWidth: list.u(list.studio.narrow ? 105 : 142)
+                    options: Design.modes.map(k => list.studio.t(k === "auto" ? "access_auto" : k))
+                    Binding on currentIndex {
+                        value: Math.max(0, Design.modes.indexOf(row.entry.mode))
+                    }
+                    onValueChanged: i => row.edit("mode", Design.modes[i])
+                }
+                Repeater {
+                    model: [-1, 1]
+                    delegate: IconAction {
+                        required property int modelData
+                        plugin: list.studio.plugin
+                        label: list.studio.t(modelData < 0 ? "moveUp" : "moveDown")
+                        icon: modelData < 0 ? "󰅃" : "󰅀"
+                        enabled: row.index + modelData >= 0 && row.index + modelData < list.rows.length
+                        onClicked: list.studio.move(list.kind, row.index, row.index + modelData)
+                    }
+                }
+            }
+        }
+    }
+}

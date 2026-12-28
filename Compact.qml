@@ -24,47 +24,6 @@ RowLayout {
     function u(n) { return Math.round(plugin.s(n)); }
     spacing: u(8)
 
-    WheelStepper {
-        id: volumeSteps
-        onStepped: delta => {
-            if (!row.m.audioAllowed || !row.plugin.audio) return;
-            const audio = row.plugin.audio;
-            const limit = Math.max(1, audio.volume);
-            audio.setVolume(Math.max(0, Math.min(limit, audio.volume + delta * 0.05)));
-        }
-    }
-    WheelStepper {
-        id: trackSteps
-        onStepped: delta => {
-            if (trackDelay.running) return;
-            if (delta < 0) row.m.nextTrack();
-            else row.m.previousTrack();
-            trackDelay.restart();
-        }
-    }
-    WheelHandler {
-        enabled: row.visible && row.showTrack && row.m.option("gestures")
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        orientation: Qt.Vertical | Qt.Horizontal
-        onWheel: event => {
-            // The folded layer has no keyboard focus. Use the dominant axis
-            // so that a diagonal swipe never adjusts both music and volume.
-            const delta = event.angleDelta;
-            if (Math.abs(delta.x) > Math.abs(delta.y)) {
-                volumeSteps.reset();
-                trackSteps.feed(delta.x);
-            } else {
-                trackSteps.reset();
-                volumeSteps.feed(delta.y);
-            }
-        }
-    }
-    Timer { id: trackDelay; interval: 300 }
-    TapHandler {
-        enabled: row.visible && row.showTrack && row.m.option("gestures")
-        acceptedButtons: Qt.MiddleButton
-        onTapped: row.m.togglePlayback()
-    }
     Item {
         id: titleArea
         Layout.fillWidth: true
@@ -98,7 +57,7 @@ RowLayout {
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                     text: row.showTrack ? row.m.title || row.m.sourceName : "Dynamic Island"
-                    onTextChanged: if (visible && row.ms) trackFlip.restart()
+                    onTextChanged: if (visible && row.ms && row.m.design.trackFlip) trackFlip.restart()
                     ParallelAnimation {
                         id: trackFlip
                         NumberAnimation { target: compactTitle; property: "opacity"; from: 0.25; to: 1; duration: row.ms; easing.type: Easing.OutQuad }
@@ -139,14 +98,8 @@ RowLayout {
             id: compactExpand
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (!row.showTrack) row.idleClick(false);
-                else {
-                    row.m.panelOutput = row.outputName;
-                    row.m.show();
-                }
-            }
-            onDoubleClicked: if (!row.showTrack) row.idleClick(true)
+            onClicked: row.idleClick(false)
+            onDoubleClicked: row.idleClick(true)
         }
     }
 
@@ -212,8 +165,7 @@ RowLayout {
         size: row.u(28)
         onClicked: {
             row.m.panelOutput = row.outputName;
-            row.m.preferencesOpen = true;
-            row.m.expanded = true;
+            row.m.showSettings(false);
         }
     }
     IconAction {

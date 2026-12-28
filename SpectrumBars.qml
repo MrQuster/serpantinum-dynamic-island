@@ -6,6 +6,8 @@ Row {
     id: bars
     required property var plugin
     required property bool active
+    property bool demo: false
+    property color tint: plugin.main.tint
     readonly property int count: plugin.main.option("barsCount")
     spacing: Math.max(1, Math.round(plugin.s(2)))
     property bool subscribed: false
@@ -24,6 +26,7 @@ Row {
         Rectangle {
             required property int index
             readonly property real energy: {
+                if (bars.demo) return [0.35,0.65,1,0.48,0.8,0.62,0.24][index%7];
                 if (!bars.active) return 0;
                 const levels = Shell.Spectrum.barLevels || [];
                 if (!levels.length) return 0;
@@ -35,7 +38,7 @@ Row {
             height: Math.max(width, Math.round(bars.height * energy))
             anchors.verticalCenter: parent.verticalCenter
             radius: width / 2
-            color: bars.plugin.main.tint
+            color: bars.tint
         }
     }
 }

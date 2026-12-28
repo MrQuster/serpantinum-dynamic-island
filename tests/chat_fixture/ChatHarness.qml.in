@@ -48,7 +48,7 @@ TestCase {
         if (proc.running) finishProc(proc);
     }
     function init() {
-        panel.picking=false; panel.dismissAccess(); ai.accessChoices={}; queries=[]; ai.clearModels();
+        panel.picking=false; panel.dismissAccess(); queries=[]; ai.clearModels();
         expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled();
     }
     function finishProc(proc) { proc.running=false; proc.exited(0,0); }
@@ -233,11 +233,32 @@ TestCase {
         frames(proc,req.requestId,[{event:"replace",text:"ok"},{event:"done"}]);
         finishProc(proc);
         compare(ai.access,"ask");
-        verify(!panel.fullNext);
+        compare(panel.grantClient, "");
         input.text="new";
         panel.send();
         compare(panel.accessStage,"ask");
         verify(!proc.running);
+    }
+    function test_rememberedFullAccess() {
+        const proc=findChild(ai,"chat");
+        panel.accessStage="settings";
+        panel.chooseAccess("full");
+        compare(ai.access,"chat");
+        panel.chooseAccess("approve");
+        compare(ai.access,"full");
+        const saved = JSON.parse(JSON.stringify(settings));
+        settings={}; compare(ai.access,"chat");
+        settings=saved; compare(ai.access,"full");
+        ai.choose("claude"); compare(ai.access,"chat");
+        ai.choose("codex"); compare(ai.access,"full");
+        setSetting("aiModels",{codex:"different"}); compare(ai.access,"full");
+        verify(ai.send("test"));
+        proc.started();
+        verify(JSON.parse(proc.input).confirmedFull);
+        frames(proc,ai.requestSerial,[{event:"done"}]); finishProc(proc);
+        compare(ai.access,"full");
+        ai.resetAccess(); compare(ai.access,"chat");
+        ai.setAccess("codex","full","claude"); compare(ai.access,"chat");
     }
     function test_accessIsScopedToClient() {
         ai.preferAccess("auto");
@@ -249,9 +270,9 @@ TestCase {
         compare(ai.access,"auto");
         panel.accessStage="settings";
         panel.chooseAccess("full");
-        verify(panel.fullNext);
+        compare(panel.accessStage, "remember");
         ai.choose("ollama");
-        verify(!panel.fullNext && !ai.supportsAccess);
+        verify(!panel.grantClient && !ai.supportsAccess);
         verify(!ai.send("invalid",false,"full",true));
         ai.choose("antigravity");
         verify(ai.handoff && !ai.supportsAccess);

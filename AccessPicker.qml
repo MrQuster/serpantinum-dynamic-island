@@ -13,7 +13,7 @@ ColumnLayout {
     signal choose(string mode)
     signal dismiss()
     readonly property var theme: m.plugin.theme
-    readonly property bool warning: stage === "confirm"
+    readonly property bool warning: stage === "confirm" || stage === "remember"
     function u(n) { return Math.round(m.plugin.s(n)); }
     spacing: u(6)
     RowLayout {
@@ -35,7 +35,7 @@ ColumnLayout {
     }
     Flickable {
         Layout.fillWidth: true
-        visible: picker.stage !== "settings"
+        visible: picker.stage !== "settings" && picker.stage !== "remember"
         implicitHeight: Math.min(picker.u(94), taskText.implicitHeight)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -68,7 +68,7 @@ ColumnLayout {
     }
     PluginText {
         Layout.fillWidth: true
-        text: picker.m.tr(picker.warning ? "accessWarn" : "accessHint")
+        text: (picker.stage === "remember" ? picker.m.ai.provider + " · " : "") + picker.m.tr(picker.stage === "remember" ? "persistWarn" : picker.warning ? "accessWarn" : "accessHint")
         color: picker.warning ? picker.m.foreground : picker.m.secondary
         font.pixelSize: picker.u(12)
         wrapMode: Text.Wrap
@@ -77,7 +77,7 @@ ColumnLayout {
         objectName: "accessApprove"
         Layout.fillWidth: true
         visible: picker.warning
-        text: picker.m.tr("accessApprove")
+        text: picker.m.tr(picker.stage === "remember" ? "persistYes" : "accessApprove")
         accentColor: picker.theme.red
         textColor: picker.theme.crust
         onClicked: picker.choose("approve")

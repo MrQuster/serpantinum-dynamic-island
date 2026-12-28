@@ -1,0 +1,162 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.sdk
+import qs.reusables
+import "Studio.js" as Design
+
+ColumnLayout {
+    id: fields
+    required property var studio
+    readonly property var d: studio.draft
+    readonly property var theme: studio.theme
+    property var subset: []
+    readonly property var keys: subset.length ? subset : studio.section === "paint" ? ["bg", "fg", "highlight", "button", "opacity", "frost", "customCorners", "radius", "fontSize", "iconSize", "spacing"] : studio.section === "display" ? ["moveEnabled", "anchor", "offsetX", "offsetY", "customSize", "compactWidth", "compactHeight", "panelWidth", "panelHeight", "leftX", "leftY", "rightX", "rightY"] : ["click", "doubleClick", "rightClick", "middleClick", "wheel", "sideways", "customMotion", "speed", "smoothness", "bounce", "trackFlip", "animatePods"]
+    function u(n) {
+        return studio.u(n);
+    }
+    spacing: u(10)
+    RowLayout {
+        visible: !fields.subset.length && fields.studio.section === "display"
+        Layout.fillWidth: true
+        PluginDropdown {
+            id: outputs
+            readonly property var names: [""].concat(fields.studio.screenNames)
+            options: [fields.studio.t("allScreens")].concat(names.slice(1))
+            currentIndex: Math.max(0, names.indexOf(fields.studio.output))
+            enabled: !fields.studio.dirty
+            onValueChanged: index => fields.studio.loadOutput(names[index])
+        }
+        PluginButton {
+            enabled: !!fields.studio.output && !fields.studio.dirty
+            text: fields.studio.t("inherit")
+            onClicked: {
+                fields.studio.m.saveDesign(fields.studio.output, null);
+                Qt.callLater(() => fields.studio.loadOutput(fields.studio.output));
+            }
+        }
+    }
+    Repeater {
+        model: fields.keys
+        delegate: SettingsRow {
+            id: row
+            required property string modelData
+            readonly property string key: modelData
+            readonly property var value: fields.d[key]
+            readonly property var limits: Design.ranges[key]
+            title: fields.studio.t(row.key)
+            wrapText: true
+            stackBelowWidth: 364
+            searchable: false
+            Loader {
+                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                sourceComponent: row.limits ? number : Design.enums[row.key] ? choice : Design.colors.includes(row.key) ? colorsPanel : toggle
+            }
+            Component {
+                id: toggle
+                PluginSwitch {
+                    accentColor: fields.studio.accent
+                    Binding on checked {
+                        value: !!row.value
+                    }
+                    onToggled: state => fields.studio.change(row.key, state)
+                }
+            }
+            Component {
+                id: choice
+                PluginDropdown {
+                    id: combo
+                    implicitWidth: fields.u(fields.studio.narrow ? 155 : 219)
+                    options: Design.enums[row.key].map(key => fields.studio.t(key))
+                    Binding on currentIndex {
+                        value: Design.enums[row.key].indexOf(row.value)
+                    }
+                    onValueChanged: idx => fields.studio.change(row.key, Design.enums[row.key][idx])
+                }
+            }
+            Component {
+                id: number
+                RowLayout {
+                    spacing: fields.u(16)
+                    PluginSlider {
+                        id: slider
+                        visible: !fields.studio.narrow
+                        implicitWidth: fields.u(174)
+                        from: row.limits[0]
+                        to: row.limits[1]
+                        accentColor: fields.studio.accent
+                        Binding on value {
+                            value: row.value
+                            when: !slider.isDragging
+                            restoreMode: Binding.RestoreNone
+                        }
+                        onMoved: val => fields.studio.change(row.key, Math.round(val))
+                    }
+                    PluginNumber {
+                        id: num
+                        from: row.limits[0]
+                        to: row.limits[1]
+                        stepSize: 1
+                        suffix: ["opacity", "frost", "bounce", "smoothness"].includes(row.key) ? " %" : row.key === "speed" ? " ms" : " px"
+                        implicitWidth: fields.u(142)
+                        Binding on value {
+                            value: row.value
+                            when: !num.isEditing
+                            restoreMode: Binding.RestoreNone
+                        }
+                        onTriggered: fields.studio.change(row.key, value)
+                    }
+                }
+            }
+            Component {
+                id: colorsPanel
+                RowLayout {
+                    spacing: fields.u(6)
+                    Repeater {
+                        model: ["#101114", "#ffffff", "#88b9ff", "#77dbc5", "#c5a6ff", "#fd9eaa", "#ffd890"]
+                        delegate: Rectangle {
+                            required property string modelData
+                            visible: !fields.studio.narrow
+                            width: fields.u(22)
+                            height: width
+                            radius: width / 2
+                            color: modelData
+                            PluginIcon {
+                                anchors.centerIn: parent
+                                text: row.value === parent.modelData ? "󰄬" : ""
+                                color: parent.modelData === "#101114" ? "white" : "black"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: fields.studio.change(row.key, parent.modelData)
+                            }
+                        }
+                    }
+                    PluginInput {
+                        id: hex
+                        implicitWidth: fields.u(108)
+                        maximumLength: 7
+                        placeholderText: "#RRGGBB"
+                        Binding on text {
+                            value: row.value
+                            when: !hex.hasFocus
+                            restoreMode: Binding.RestoreNone
+                        }
+                        onTextEdited: t => {
+                            if (/^#[0-9a-f]{6}$/i.test(t) || !t)
+                                fields.studio.change(row.key, t);
+                        }
+                        onCleared: fields.studio.change(row.key, "")
+                    }
+                    IconAction {
+                        plugin: fields.studio.plugin
+                        label: fields.studio.t("inherit")
+                        icon: "󰑐"
+                        onClicked: fields.studio.change(row.key, "")
+                    }
+                }
+            }
+        }
+    }
+}

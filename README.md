@@ -16,6 +16,16 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Click outside the panel on either display or press Escape to release the keyboard. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Studio · 0.3.0
+
+Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout. Dragging a capsule on the desktop saves a layout for that display on release.
+
+- **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. Switch between the clock and track in the preview. **Tabs** sets the starting page, visibility, order, labels and icons. Hidden tabs remain available via explicit shortcuts.
+- **Style**, **Position** and **Gestures** control colors, wallpaper blur, dimensions, transitions and pointer actions. The preview illustrates the layout and scales it to fit.
+- **Profiles** includes four presets and up to 24 named local styles. Export fills the JSON box for copying. Paste JSON there and import it to preview a layout. Check custom labels before sharing. Local commands, folders, grants and conversations stay out of the export.
+- The island settings, **Launch** and **AI access** save separately and immediately. Only add trusted launches. A command is a JSON argument list, for example `["kate","/tmp/example.txt"]`. There is no implicit shell expansion.
+- A changing MPRIS duration while Firefox buffers a track no longer cancels a pending seek.
+
 ## Dynamic Island 0.2.1
 
 The marketplace installs the latest approved version. The GitHub command above installs directly from this repository.
@@ -29,14 +39,14 @@ The marketplace installs the latest approved version. The GitHub command above i
 
 ## Chat access
 
-Use the shield above the composer. The island starts in **Chat only**. Your choice is separate for each client and resets when the plugin reloads. Ollama only generates text. Legacy Antigravity handoff uses its existing separate confirmation.
+Use the shield above the composer. The island starts in **Chat only**. Your choice is separate for each client and remains in local plugin settings across reloads. Ollama only generates text. Legacy Antigravity handoff uses its existing separate confirmation.
 
 - **Chat only** uses the original chat profile in a temporary directory. It requests a text answer and applies each client's available restrictions.
 - **Ask each time** lets you choose chat, auto or full for each submitted task. The decision covers the entire task. Cancelling keeps the draft.
 - **Auto** allows client tools. Codex uses workspace-write, agy uses auto mode with its sandbox, and Gemini requests sandboxed auto-edit. Claude Code uses restricted file tools. OpenCode allows read, search and edit tools and denies external directories. Client versions and local policies affect these controls. The island does not retry with broader permissions if the client fails.
-- **Full access** requires an explicit **Allow once** for the current request. It requests unrestricted tools from the client under your own account. The client can read, transmit, modify or delete files and run commands without further prompts from the island. This does not grant administrator privileges. After sending, the previous mode returns. Changing clients or models clears the pending approval.
+- **Full access** in the shield menu or Studio requires confirmation for the selected client. It applies to all its models and future tasks until revoked. It requests unrestricted tools from the client under your own account. The client can read, transmit, modify or delete files and run commands without further prompts from the island. This does not grant administrator privileges. For one task only, use **Ask each time** and confirm **Allow once**. To revoke a saved grant, change that client’s mode or reset all clients in Studio.
 
-Auto and full tasks receive only the current prompt. Their working folders are `~/Dynamic Island/<client>/auto` and `~/Dynamic Island/<client>/full`. Files there remain after closing the chat. Full access can reach other paths too. The chat history setting is independent of these files.
+Auto and full tasks receive only the current prompt. Their working folders are `~/Dynamic Island/<client>/auto` and `~/Dynamic Island/<client>/full`. Files there remain after closing the chat. Studio can override the working folder per client with an existing user-owned directory that is not a symlink or writable by others. Full access can reach other paths too. The chat history setting is independent of these files.
 
 ## Permissions and data
 
@@ -66,6 +76,16 @@ serpantinum plugin link .
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
 
+## Конструктор · 0.3.0
+
+Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Выберите экран до начала правки. Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку. Перетаскивание капсулы на рабочем столе сохраняет её позицию для текущего экрана.
+
+- В «Виджетах» перетащите строку за маркер и выберите капсулу. В режиме «Авто» виджет появляется при наличии данных. В примере можно переключаться между музыкой и часами. Предпросмотр использует тестовые данные и подстраивается под размер окна.
+- Во «Вкладках» меняются порядок, видимость, подписи, значки и стартовая страница. Скрытую вкладку можно открыть явной командой. В отдельных разделах настраиваются цвета, размытие, размеры, анимации и действия мыши.
+- В «Профилях» есть четыре готовых варианта и до 24 своих. Экспорт заполняет поле JSON для копирования. Для импорта вставьте JSON в это поле и проверьте результат. Перед отправкой проверьте свои подписи. Команды, рабочие папки, права и переписка в профиль не попадают.
+- Настройки внутри островка и изменения в разделах «Запуск» и «Доступ ИИ» сохраняются сразу. Добавляйте только доверенные команды. Аргументы задаются массивом JSON, например `["kate","/tmp/example.txt"]`.
+- Перемотка в Firefox продолжает работать, когда длительность песни меняется при загрузке.
+
 ## Новое в версии 0.2.1
 
 - Вкладка таймера объединяет обратный отсчёт, секундомер, фокус на 25 минут и перерыв на 5 минут. В компактном режиме рядом с музыкой можно показывать таймер, активность ИИ и заряд Bluetooth-наушников, если устройство сообщает его.
@@ -87,13 +107,13 @@ serpantinum plugin link .
 
 ## Доступ помощника
 
-Нажмите кнопку со щитом над полем ввода. По умолчанию выбран режим «Только чат». Островок запоминает режим отдельно для каждого клиента до перезагрузки. У Ollama и старого agentapi этого переключателя нет.
+Нажмите кнопку со щитом над полем ввода. По умолчанию выбран режим «Только чат». Островок запоминает режим отдельно для каждого клиента, в том числе после перезагрузки. У Ollama и старого agentapi этого переключателя нет.
 
 - «Спрашивать» позволяет выбрать права перед отправкой каждой задачи. Разрешение действует на задачу целиком. При отмене текст останется в поле ввода.
 - «Авто» разрешает инструменты с ограничениями клиента. Codex получает запись в рабочую папку, agy и Gemini используют свою песочницу, Claude Code и OpenCode получают ограниченный набор файловых инструментов.
-- «Полный доступ» запрашивает разрешение на одну задачу. После нажатия «Разрешить один раз» клиент сможет читать, передавать, изменять и удалять файлы и выполнять команды с правами пользователя. Права администратора не выдаются. После отправки возвращается прежний режим.
+- «Полный доступ» в меню щита или конструкторе включается после подтверждения для выбранного клиента и всех его моделей. До отзыва разрешения клиент сможет читать, передавать, изменять и удалять файлы и выполнять команды с правами пользователя. Права администратора не выдаются. Для одной задачи выберите «Спрашивать» и «Разрешить один раз». Чтобы отозвать постоянное разрешение, смените режим конкретного клиента или сбросьте права всех клиентов в конструкторе.
 
-В «Авто» и «Полном доступе» помощник получает только текущий запрос. Результаты работы в `~/Dynamic Island/<клиент>/auto` и `~/Dynamic Island/<клиент>/full` остаются на диске после закрытия чата. Полный доступ распространяется и на другие папки.
+В «Авто» и «Полном доступе» помощник получает только текущий запрос. Результаты работы в `~/Dynamic Island/<клиент>/auto` и `~/Dynamic Island/<клиент>/full` остаются на диске после закрытия чата. Рабочую папку можно сменить для каждого клиента. Укажите существующий каталог, который принадлежит вам, не является символьной ссылкой и закрыт для записи другим пользователям. Полный доступ распространяется и на другие папки.
 
 ## Чат и приватность
 

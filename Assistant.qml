@@ -28,17 +28,34 @@ Item {
     readonly property bool available: !!(providers[provider] && providers[provider].available)
     readonly property bool handoff: provider === "antigravity" && !(providers.antigravity && providers.antigravity.direct)
     readonly property bool canSend: allowed && (online || provider === "ollama") && available && !busy && !request.running
-    // Non-privileged preferences live only for this shell session. A full
-    // grant belongs to a single prompt and is never a provider preference.
-    property var accessChoices: ({})
+    // Kept outside appearance profiles. Only the per-client confirmation
+    // writes a persistent full grant. Old/unknown values default to chat.
     readonly property bool supportsAccess: provider !== "ollama" && !handoff
-    readonly property string access: supportsAccess ? accessChoices[provider] || "chat" : "chat"
-    function preferAccess(mode) {
-        if (busy || !supportsAccess || !["chat", "ask", "auto"].includes(mode)) return;
-        const next = Object.assign({}, accessChoices);
-        next[provider] = mode;
-        accessChoices = next;
+    readonly property string access: supportsAccess && allowed ? storedMode(provider) : "chat"
+    readonly property var accessChoices: plugin ? plugin.setting("clientGrants", {}) || {} : {}
+    readonly property var folders: plugin ? plugin.setting("clientFolders", {}) || {} : {}
+    function storedMode(key) {
+        const entry = accessChoices[key];
+        if (!entry || entry.client !== key || entry.schema !== 1) return "chat";
+        return ["ask", "auto", "full"].includes(entry.mode) ? entry.mode : "chat";
     }
+    function folder(key) { return typeof folders[key] === "string" ? folders[key] : ""; }
+    function saveFolder(key, path) {
+        if (busy || !Chat.ids.includes(key) || key === "ollama") return;
+        const next = Object.assign({}, folders);
+        next[key] = path.trim();
+        plugin.setSetting("clientFolders", next);
+    }
+    function setAccess(key, mode, confirmedClient) {
+        if (busy || !Chat.ids.includes(key) || key === "ollama" ||
+                !["chat","ask","auto","full"].includes(mode)) return;
+        if (mode === "full" && (!allowed || confirmedClient !== key)) return;
+        const next = Object.assign({}, accessChoices);
+        next[key] = {schema:1, client:key, mode:mode};
+        plugin.setSetting("clientGrants", next);
+    }
+    function preferAccess(mode) { if (supportsAccess) setAccess(provider, mode, ""); }
+    function resetAccess() { if (!busy) plugin.setSetting("clientGrants", {}); }
     property var providers: ({})
     property var drafts: ({})
     property var threads: ({})
@@ -85,15 +102,16 @@ Item {
     }
     function send(text, allowArgv, mode, confirmedFull) {
         if (mode === undefined) mode = access;
+        const fullGrant = mode === "full" && (access === "full" || (access === "ask" && confirmedFull === true));
         if (!["chat", "auto", "full"].includes(mode) || (!supportsAccess && mode !== "chat")
-                || (mode === "full" && confirmedFull !== true)) return false;
+                || (mode === "full" && !fullGrant)) return false;
         text = text.trim();
         if (!canSend || !text || text.length > 8000 || handoff && allowArgv !== true) return false;
         answer = "";
         cancelled = completed = false;
         requestSerial = requestSerial >= 2147483647 ? 1 : requestSerial + 1;
         payload = JSON.stringify({requestId: requestSerial, provider: provider, model: model, prompt: text,
-            access: mode, confirmedFull: mode === "full" && confirmedFull === true,
+            access: mode, confirmedFull: fullGrant, workspace: mode === "chat" ? "" : folder(provider),
             allowArgv: handoff && allowArgv === true, history: handoff || mode !== "chat" ? [] : Chat.history(rows)});
         requestThread = thread;
         requestKey = provider;
@@ -218,7 +236,7 @@ Item {
         monitorError = "";
         if (!watching) Qt.callLater(checkInstalled);
     }
-    onAllowedChanged: if (!allowed) { accessChoices = {}; clearModels(); cancel(); }
+    onAllowedChanged: if (!allowed) { clearModels(); cancel(); }
     onOnlineChanged: if (!online) {
         if (requestKey !== "ollama") cancel();
         if (catalogProvider === "antigravity") { clearModels(); catalogState = "network"; }

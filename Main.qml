@@ -8,6 +8,7 @@ import "CoverPath.js" as CoverPath
 import "NoticePolicy.js" as NoticePolicy
 import "Players.js" as Players
 import "Options.js" as Options
+import "Studio.js" as Design
 
 PluginMain {
     id: root
@@ -41,9 +42,64 @@ PluginMain {
     property string panelOutput: ""
     property string page: "player"
     function option(key) { return Options.read(plugin, key); }
-    readonly property color accent: plugin ? plugin.theme[option("accent")] : "transparent"
-    readonly property color background: plugin ? plugin.theme[option("background")] : "transparent"
-    readonly property color foreground: plugin ? plugin.theme.text : "transparent"
+    readonly property var layoutData: plugin ? plugin.setting("studioLayout", {}) || {} : {}
+    readonly property var screensData: plugin ? plugin.setting("studioScreens", {}) || {} : {}
+    readonly property var shortcuts: plugin ? Design.links(plugin.setting("localLaunchers", [])) : []
+    readonly property var design: designFor(panelOutput)
+    function designFor(output) {
+        return Design.clean(output && Design.valid(screensData["screen/"+output]) ? screensData["screen/"+output] : layoutData);
+    }
+    function saveDesign(output,data) {
+        if (!output) { plugin.setSetting("studioLayout", Design.clean(data)); return; }
+        const all = Object.assign({},screensData);
+        if (data) all["screen/"+output]=Design.clean(data);
+        else delete all["screen/"+output];
+        plugin.setSetting("studioScreens", all);
+    }
+    function place(output,group,x,y) {
+        const d=designFor(output);
+        if (group==="center") { d.anchor="free"; d.offsetX=x; d.offsetY=y; }
+        else if (group==="leftPod") { d.leftX=x; d.leftY=y; }
+        else { d.rightX=x; d.rightY=y; }
+        saveDesign(output,d);
+    }
+    readonly property color accent: design.highlight || (plugin ? plugin.theme[option("accent")] : "transparent")
+    readonly property color background: design.bg || (plugin ? plugin.theme[option("background")] : "transparent")
+    readonly property color foreground: design.fg || (plugin ? plugin.theme.text : "transparent")
+    readonly property color buttonColor: design.button || (plugin ? plugin.theme.surface0 : "transparent")
+    function showSettings(fromCommand) {
+        if (sessionLocked || !plugin) return;
+        if (fromCommand) selectCommandOutput();
+        hidden = false;
+        keyboardRequest = false;
+        preferencesOpen = true;
+        expanded = true;
+        if (fromCommand) ++commandSerial;
+        sync();
+    }
+    property string studioStart: "arrange"
+    function studio(section) {
+        if (sessionLocked || !plugin) return;
+        studioStart = section === "clients" ? "clients" : "arrange";
+        expanded=false;
+        preferencesOpen=false;
+        plugin.windows.open("studio");
+    }
+    function launch(link) {
+        const args=Design.argv(link);
+        if (!sessionLocked && args.length && plugin.permissions.has("exec"))
+            plugin.exec(args,code=>{ if (code && plugin) plugin.log.warn("Launcher exited with code " + code); });
+    }
+    function perform(name,output) {
+        if (sessionLocked || name==="none") return;
+        panelOutput=output;
+        if (name==="settings") showSettings(false);
+        else if (name==="playPause") togglePlayback();
+        else if (name==="next") nextTrack();
+        else if (name==="previous") previousTrack();
+        else if (Design.tabs.includes(name)) showPage(name);
+        else show();
+    }
     readonly property color secondary: plugin ? plugin.theme.subtext0 : "transparent"
     readonly property color tint: accent
     Language { id: strings; plugin: root.plugin }
@@ -51,7 +107,7 @@ PluginMain {
     function dateLocale() {
         return Qt.locale(option("language") === "systemLanguage" ? Shell.I18n.qtLocaleName : tr("languageCode"));
     }
-    readonly property int motionMs: Options.motionMs(plugin)
+    readonly property int motionMs: design.customMotion ? design.speed : Options.motionMs(plugin)
     readonly property int seekStep: option("seekStep")
     readonly property bool shelfEnabled: option("shelfEnabled")
     readonly property bool hasFiles: shelfEnabled && files.length > 0
@@ -297,6 +353,7 @@ PluginMain {
     readonly property bool sessionLocked: !!(plugin && Shell.ShellRouter.sessionLocked)
     onSessionLockedChanged: {
         if (!sessionLocked) return;
+        if (plugin) plugin.windows.close("studio");
         clearNotice();
         volumeVisible = false;
         preferencesOpen = false;
@@ -318,14 +375,14 @@ PluginMain {
     readonly property bool playerPanel: visiblePlayer || (expanded && resumePlayer)
     onPlayerPanelChanged: if (!playerPanel) Qt.callLater(collapseIfEmpty)
     function collapseIfEmpty() {
-        if (!preferencesOpen && !playerPanel && expanded && page === "player") expanded = false;
+        if (!preferencesOpen && !playerPanel && expanded && page === "player" && !design.tabs.some(t=>t.key==="player" && t.mode==="always")) expanded = false;
     }
     function back() {
         preferencesOpen = false;
         collapseIfEmpty();
     }
     readonly property bool wanted: ready && !hidden && !sessionLocked && (expanded || visiblePlayer
-        || clock.active || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
+        || design.designed || clock.active || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
     function updatePause() {
         if (playing || !resumePlayer || !pausedSec) pauseDelay.stop();
         else if (ready) pauseDelay.restart();
@@ -373,8 +430,11 @@ PluginMain {
         showPage("chat", fromCommand);
     }
     function show(fromCommand) {
-        if (visiblePlayer || resumePlayer) showPage("player", fromCommand);
-        else showChat(fromCommand);
+        if (fromCommand) selectCommandOutput();
+        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled);
+        if (landing==="settings") showSettings(false);
+        else if (landing==="chat") showChat(fromCommand);
+        else showPage(landing,fromCommand);
     }
     function hide() { preferencesOpen = false; hidden = true; volumeVisible = false; clearNotice(); expanded = false; sync(); }
     function togglePanel(fromCommand) {
@@ -398,17 +458,16 @@ PluginMain {
         function chat() { root.showPage("chat", true); return "ok"; }
         function settings() {
             if (root.sessionLocked) return "locked";
-            root.selectCommandOutput();
-            root.hidden = false;
-            root.keyboardRequest = false;
-            root.preferencesOpen = true;
-            root.expanded = true;
-            ++root.commandSerial;
-            root.sync();
+            root.showSettings(true);
+            return "ok";
+        }
+        function studio() {
+            if (root.sessionLocked) return "locked";
+            root.studio();
             return "ok";
         }
         function status() {
-            return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, playing: root.playing,
+            return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, studio: root.plugin.windows.isOpen("studio"), playing: root.playing,
                 page: root.page, aiBusy: root.ai.busy, activity: root.ai.activity,
                 hasChats: Object.values(root.ai.threads).some(rows => rows.length > 0) || Object.values(root.ai.drafts).some(text => !!text),
                 players: root.players.length, hasTitle: !!root.title, source: root.sourceName,

@@ -14,6 +14,27 @@ class TaskAccess(unittest.TestCase):
         return dict(provider=provider, access=mode, prompt="synthetic latest task",
                     history=[dict(role="user", text="old message")])
 
+    def test_client_working_directory(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            folder = path / "My work"
+            folder.mkdir(mode=0o700)
+            shortcut = path / "link"
+            shortcut.symlink_to(folder)
+            req = dict(self.request(), workspace=str(folder))
+            with assistant.working_directory(req) as work:
+                self.assertEqual(Path(work), folder.resolve())
+            with assistant.working_directory(dict(req, access="chat")) as work:
+                self.assertNotEqual(Path(work), folder.resolve())
+            for value in ["relative", str(shortcut), str(path / "missing"), 1]:
+                with self.assertRaises(assistant.RequestError):
+                    with assistant.working_directory(dict(req, workspace=value)):
+                        self.fail("invalid working directory")
+            folder.chmod(0o777)
+            with self.assertRaises(assistant.RequestError):
+                with assistant.working_directory(req):
+                    self.fail("writable by others")
+
     def test_full_requires_explicit_boolean_and_known_provider(self):
         for value in [False, 1, "yes", None]:
             with self.assertRaises(assistant.RequestError):

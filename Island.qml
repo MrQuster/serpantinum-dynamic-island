@@ -2,14 +2,26 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import "IslandMetrics.js" as Metrics
+import "Options.js" as Options
+import "Studio.js" as Design
 import Quickshell
 import qs.sdk
+import qs.reusables
 import qs as Shell
 
 IslandWindow {
     id: root
     readonly property var m: plugin.main
     readonly property string outputName: screen ? screen.name : ""
+    readonly property var d: m.designFor(outputName)
+    readonly property bool customized: d.designed
+    function activatePart(key) {
+        if (key==="files") { revealed=true; return; }
+        const target=({timer:"timer",charge:"timer",agent:"chat",date:"calendar",clock:"calendar",music:"open",visualizer:"playPause"})[key];
+        m.perform(target||"settings",outputName);
+    }
+    DetachedPod { island: root; group:"leftPod" }
+    DetachedPod { island: root; group:"rightPod" }
     readonly property bool panelHere: {
         const screens = Quickshell.screens;
         const selectedOutput = Metrics.panelOutput(screens, m.panelOutput);
@@ -23,12 +35,13 @@ IslandWindow {
     readonly property bool showTrack: m.playerPanel
     readonly property bool showBars: showTrack && !configuring && !toolsOpen && m.playing && m.audioAllowed && m.option("spectrum")
     readonly property bool brief: !configuring && !!m.hud.kind
-    readonly property bool solo: brief && !expanded && !showTrack && !shelfOpen && !m.hasFiles && !m.aiVisible
-    readonly property bool activityOnly: !expanded && !showTrack && m.aiVisible
-    readonly property bool small: !expanded && !showTrack && !brief && !shelfOpen && !activityOnly
+    readonly property bool solo: !customized && brief && !expanded && !showTrack && !shelfOpen && !m.hasFiles && !m.aiVisible
+    readonly property bool activityOnly: !customized && !expanded && !showTrack && m.aiVisible
+    readonly property bool small: !customized && !expanded && !showTrack && !brief && !shelfOpen && !activityOnly
     readonly property bool clockEnabled: !!m.option("idleClock") && !!m.option("idleHandle")
     readonly property bool compact: !expanded && !small && !solo && !activityOnly
-    readonly property string placement: m.option("placement")
+    readonly property string placement: d.anchor==="follow" ? m.option("placement") : d.anchor
+    readonly property bool free: placement==="free"
     readonly property bool bottom: placement.startsWith("bottom")
     readonly property bool left: placement.endsWith("Left")
     readonly property bool right: placement.endsWith("Right")
@@ -39,12 +52,12 @@ IslandWindow {
     // Never force a minimum greater than a small output's actual size.
     readonly property int available: Math.max(1, metrics.height - 2 * padY - u(8))
     readonly property int maxWidth: metrics.width
-    readonly property int panelWidth: Math.min(maxWidth, u(configuring ? 460 : toolsOpen ? Math.max(448, m.option("islandWidth")) : Math.max(396, m.option("islandWidth"))))
-    readonly property int compactWidth: Math.min(maxWidth, u(m.option("islandWidth")))
+    readonly property int panelWidth: Math.min(maxWidth, u(configuring ? 460 : d.customSize ? d.panelWidth : toolsOpen ? Math.max(448, m.option("islandWidth")) : Math.max(396, m.option("islandWidth"))))
+    readonly property int compactWidth: Math.min(maxWidth, u(Math.max(shelfOpen?324:0, d.customSize||customized ? d.compactWidth : m.option("islandWidth"))))
     readonly property int padY: u(expanded ? 13 : compact || activityOnly ? 7 : 6)
     readonly property int primaryHeight: expanded ? panel.height : small ? handle.height : activityOnly ? aiLine.height : compact ? mini.height : 0
     readonly property int infoHeight: brief ? statusLine.height + (solo ? 0 : u(8)) : 0
-    readonly property bool split: m.option("splitActivities") && !expanded && !brief && !shelfOpen
+    readonly property bool split: !customized && m.option("splitActivities") && !expanded && !brief && !shelfOpen
     readonly property int railRoom: maxWidth - mainWidth
     readonly property int targetWidth: Math.min(maxWidth, mainWidth + (rail.implicitWidth ? rail.implicitWidth + u(6) : 0))
     readonly property int mainWidth: expanded ? panelWidth : small ? Metrics.boundedWidth(u(m.hasFiles ? 134 : 112), maxWidth)
@@ -52,7 +65,7 @@ IslandWindow {
         : solo ? Math.min(maxWidth, u(m.volumeVisible || m.hud.kind === "lock" ? 228 : 332)) : compactWidth
     readonly property int targetHeight: Math.max(1, Math.min(metrics.height, Math.ceil(2 * padY + primaryHeight + infoHeight
         + (shelfOpen ? u(8) + shelf.implicitHeight : 0))))
-    readonly property int ms: mounted && !m.sessionLocked ? m.motionMs : 0
+    readonly property int ms: mounted && !m.sessionLocked ? (d.customMotion ? d.speed : Options.motionMs(plugin)) : 0
     readonly property bool animated: ms > 0
     property bool mounted: false
     property bool revealed: false
@@ -110,27 +123,27 @@ IslandWindow {
     anchors {
         top: root.shortcutFocus || !root.bottom
         bottom: root.shortcutFocus || root.bottom
-        left: root.shortcutFocus || root.left
+        left: root.shortcutFocus || root.left || root.free
         right: root.shortcutFocus || root.right
     }
     margins {
-        top: root.shortcutFocus || root.bottom ? 0 : root.gap
+        top: root.shortcutFocus || root.bottom ? 0 : root.free ? Math.min(root.d.offsetY,Math.max(0,root.screenH-root.targetHeight)) : root.gap
         bottom: !root.shortcutFocus && root.bottom ? root.gap : 0
-        left: !root.shortcutFocus && root.left ? root.gap : 0
+        left: root.free && !root.shortcutFocus ? Math.min(root.d.offsetX,Math.max(0,root.screenW-root.targetWidth)) : !root.shortcutFocus && root.left ? root.gap : 0
         right: !root.shortcutFocus && root.right ? root.gap : 0
     }
 
     // Resizing a centered layer surface moves its origin a frame before Qt
     // receives the new geometry on some compositors. Reserve the usual panel
     // footprint once. Only the visible capsule participates in input.
-    readonly property int panelFootprint: u(Math.max(460, m.option("islandWidth")))
+    readonly property int panelFootprint: Math.max(panelWidth,u(460))
     property real reserveHeight: 0
     property size frameSize: Qt.size(0, 0)
-    readonly property int corner: m.option("shape") === "theme" ? plugin.theme.borderRadius
+    readonly property int corner: d.customCorners ? u(d.radius) : m.option("shape") === "theme" ? plugin.theme.borderRadius
         : m.option("shape") === "soft" ? u(12) : u(shelfOpen || expanded || (brief && !solo) ? 25 : 32)
     property real frameCorner: 0
-    implicitWidth: animated ? Math.min(maxWidth, Math.max(panelFootprint, targetWidth)) : targetWidth
-    implicitHeight: animated ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
+    implicitWidth: animated && !free ? Math.min(maxWidth, Math.max(panelFootprint, targetWidth)) : targetWidth
+    implicitHeight: animated && !free ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
     // Only a shortcut editor owns the keyboard exclusively. Its transparent
     // margins dismiss it on press, including above a fullscreen application.
     Region { id: capsule; item: shell; radius: shell.radius }
@@ -180,7 +193,7 @@ IslandWindow {
             target: root; property: "frameSize"
             duration: root.ms
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.28, 0.36, 0.18, 1, 1, 1]
+            easing.bezierCurve: Design.timing(root.d)
         }
         NumberAnimation {
             id: cornerMotion
@@ -200,32 +213,29 @@ IslandWindow {
     })
     // Keep the same pending click when hover replaces the clock with the
     // compact shelf header. Media, badges and buttons still respond at once.
+    function runGesture(action, fallback) {
+        const key=action==="default"?fallback:action;
+        if(key==="shelf") { revealed=!revealed;return; }
+        m.perform(key,outputName);
+    }
     function idleClick(doubleClick) {
-        if (expanded || showTrack || m.sessionLocked) return;
-        m.panelOutput = outputName;
-        if (!m.option("gestures")) {
-            m.show();
-        } else if (doubleClick || clockClick.running) {
+        if (expanded || m.sessionLocked) return;
+        if (!m.option("gestures")) {runGesture("open","open");return;}
+        if (showTrack && d.doubleClick==="default") { if(!doubleClick) runGesture(d.click,"open");return; }
+        if (doubleClick || clockClick.running) {
             clockClick.stop();
-            m.showPage("calendar");
-        } else {
-            clockClick.start();
-        }
+            runGesture(d.doubleClick,"calendar");
+        } else clockClick.start();
     }
     Timer {
         id: clockClick
         interval: Qt.styleHints.mouseDoubleClickInterval
-        onTriggered: {
-            if (!root.m.expanded && !root.m.sessionLocked && !root.showTrack) {
-                root.m.panelOutput = root.outputName;
-                root.m.show();
-            }
-        }
+        onTriggered: if (!root.m.expanded && !root.m.sessionLocked) root.runGesture(root.d.click,"open")
     }
     Timer {
         id: reveal
         interval: root.m.option("revealMs")
-        onTriggered: if (!clockClick.running && !press.active && hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
+        onTriggered: if (!moveIsland.active && !clockClick.running && !press.active && hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
     }
     Timer {
         id: linger
@@ -254,20 +264,88 @@ IslandWindow {
         width: root.animated ? Math.min(root.maxWidth, root.frameSize.width) : root.targetWidth
         height: root.animated ? Math.min(root.metrics.height, root.frameSize.height) : root.targetHeight
         readonly property int edgeGap: root.shortcutFocus ? root.gap : 0
-        x: root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
-        y: root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
+        x: root.free ? (root.shortcutFocus ? Math.min(root.d.offsetX,parent.width-width) : 0) : root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
+        y: root.free ? (root.shortcutFocus ? Math.min(root.d.offsetY,parent.height-height) : 0) : root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
         color: "transparent"
         property real extra: rail.implicitWidth > 0 ? rail.implicitWidth + root.u(6) : 0
         Behavior on extra { NumberAnimation { duration: root.ms; easing.type: Easing.OutCubic } }
         readonly property int bodyWidth: Math.max(1, width - extra)
-        Rectangle {
+        CapsuleSurface {
             width: shell.bodyWidth
             height: shell.height
             radius: shell.radius
-            color: root.configuring ? root.plugin.theme.base : root.m.background
-            Behavior on color { ColorAnimation { duration: Math.round(root.ms * 0.75) } }
+            design: root.configuring ? {opacity:100, frost:0} : root.d
+            fill: root.configuring ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
         }
+        TapHandler {
+            enabled: !root.expanded && root.m.option("gestures")
+            acceptedButtons: Qt.RightButton | Qt.MiddleButton
+            onTapped: (point,button)=>root.runGesture(button===Qt.MiddleButton?root.d.middleClick:root.d.rightClick,
+                button===Qt.MiddleButton?"playPause":"settings")
+        }
+        // Limit the move gesture to the header so the shelf can drag files.
+        Item {
+            z: 100
+            width: shell.bodyWidth
+            height: root.shelfOpen ? mini.height + root.u(14) : shell.height
+            y: root.bottom ? shell.height - height : 0
+            DragHandler {
+                id: moveIsland
+                enabled: !root.expanded && root.d.moveEnabled && !root.incoming && !root.m.dragging
+                target: null
+                property vector2d lastDrop: Qt.vector2d(0, 0)
+                dragThreshold: root.u(9)
+                property point origin
+                onActiveChanged: {
+                    if (active) {
+                        clockClick.stop();
+                        reveal.stop();
+                        origin=Qt.point(root.free ? root.margins.left : root.left ? root.gap : root.right ?
+                            root.screenW-root.gap-shell.width : (root.screenW-shell.width)/2,
+                            root.free ? root.margins.top : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
+                    } else if(enabled) {
+                        root.m.place(root.outputName,"center",Math.min(root.screenW-shell.width,origin.x+(persistentTranslation.x - lastDrop.x)),
+                            Math.min(root.screenH-shell.height,origin.y+(persistentTranslation.y - lastDrop.y)));
+                        lastDrop = persistentTranslation;
+                    }
+                }
+            }
+        }
+        WheelStepper {
+            id: volumeSteps
+            onStepped: delta => {
+                if (!root.m.audioAllowed || !root.plugin.audio) return;
+                const audio = root.plugin.audio;
+                const limit = Math.max(1, audio.volume);
+                audio.setVolume(Math.max(0, Math.min(limit, audio.volume + delta * 0.05)));
+            }
+        }
+        WheelStepper {
+            id: trackSteps
+            onStepped: delta => {
+                if (trackDelay.running) return;
+                if (delta < 0) root.m.nextTrack();
+                else root.m.previousTrack();
+                trackDelay.restart();
+            }
+        }
+        WheelHandler {
+            enabled: !root.expanded && root.m.option("gestures") && (root.showTrack || root.d.wheel!=="volume" || root.d.sideways!=="tracks")
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            orientation: Qt.Vertical | Qt.Horizontal
+            onWheel: event => {
+                // The folded layer has no keyboard focus. Use the dominant axis
+                // so that a diagonal swipe never adjusts both music and volume.
+                const delta = event.angleDelta;
+                const side=Math.abs(delta.x)>Math.abs(delta.y);
+                const value=side?delta.x:delta.y;
+                const action=side?root.d.sideways:root.d.wheel;
+                if (action==="tracks") { volumeSteps.reset(); trackSteps.feed(value); }
+                else if (action==="volume") { trackSteps.reset(); volumeSteps.feed(value); }
+            }
+        }
+        Timer { id: trackDelay; interval: 300 }
         ActivityRail {
             id: rail
             m: root.m
@@ -287,6 +365,11 @@ IslandWindow {
         Keys.onEscapePressed: event => {
             if (!root.expanded) return;
             event.accepted = true;
+            if (root.configuring && playerPanel.menuOpen) {
+                playerPanel.settingsView.activeDropdown.hidePopup();
+                playerPanel.settingsView.activeDropdown.stopEditing();
+                return;
+            }
             if (root.configuring) root.m.back();
             else root.m.togglePanel();
         }
@@ -399,8 +482,7 @@ IslandWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: {
                     root.m.panelOutput = root.outputName;
-                    root.m.preferencesOpen = true;
-                    root.m.expanded = true;
+                    root.m.showSettings(false);
                 }
             }
         }
@@ -412,9 +494,23 @@ IslandWindow {
             inset: root.u(7)
             atBottom: root.bottom
             width: Math.max(1, root.compactWidth - root.u(18))
-            height: strip.implicitHeight
+            height: root.customized || root.d.customSize ? root.u(root.d.compactHeight-14) : strip.implicitHeight
+            StudioStrip {
+                anchors.fill: parent
+                visible: root.customized
+                d: root.d
+                group: "center"
+                m: root.m
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.idleClick(false)
+                    onDoubleClicked: root.idleClick(true)
+                }
+            }
             Compact {
                 id: strip
+                visible: !root.customized
                 onIdleClick: doubleClick => root.idleClick(doubleClick)
                 splitAgent: rail.showAgent
                 outputName: root.outputName
@@ -435,7 +531,7 @@ IslandWindow {
             inset: root.u(13)
             atBottom: root.bottom
             width: Math.max(1, root.panelWidth - root.u(28))
-            height: Math.max(1, Math.min(playerPanel.implicitHeight,
+            height: Math.max(1, Math.min(!root.configuring && root.d.customSize ? root.u(root.d.panelHeight-26) : playerPanel.implicitHeight,
                 root.available - root.infoHeight - (root.shelfOpen ? root.u(74) : 0)))
             Flickable {
                 id: panelScroll

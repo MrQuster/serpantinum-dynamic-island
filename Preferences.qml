@@ -9,6 +9,7 @@ import "Options.js" as Options
 SettingsPage {
     id: prefs
     property int section: 0
+    property bool embedded: false
     // The SDK popup lives in the window overlay, outside the capsule's hover area.
     // Keep the actual control so closing, filtering and unloading all update us.
     property PluginDropdown activeDropdown: null
@@ -30,6 +31,15 @@ SettingsPage {
     }
     function fieldVisible(field) { return !field.when || Options.read(plugin, field.when); }
 
+    PluginButton {
+        visible: !prefs.embedded
+        Layout.fillWidth: true
+        text: prefs.tr("studio")
+        icon: "󰒓"
+        accentColor: prefs.accent
+        textColor: prefs.plugin.theme.crust
+        onClicked: prefs.plugin.main.studio()
+    }
     RowLayout {
         Layout.fillWidth: true
         spacing: prefs.u(5)
@@ -99,6 +109,15 @@ SettingsPage {
                         width: pageScroll.width - prefs.u(10)
                         spacing: prefs.spacing
                         y: prefs.u(3)
+                        PluginButton {
+                            visible: pane.modelData.key === "assistants"
+                            Layout.fillWidth: true
+                            icon: "󰒃"
+                            text: prefs.tr("clients")
+                            accentColor: prefs.plugin.theme.surface0
+                            textColor: prefs.plugin.theme.text
+                            onClicked: prefs.plugin.main.studio("clients")
+                        }
                         Repeater {
                             model: pane.modelData.fields
                             delegate: SettingsRow {
