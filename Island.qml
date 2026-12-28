@@ -97,20 +97,24 @@ IslandWindow {
     }
 
     layer: expanded ? "overlay" : "top"
-    shortcutFocus: expanded && !configuring && !!m.keyboardRequest && (m.page === "chat" || m.page === "notes")
+    readonly property bool shortcutOpen: m.expanded && !m.sessionLocked && !m.preferencesOpen
+        && !!m.keyboardRequest && (m.page === "chat" || m.page === "notes")
+    shortcutFocus: expanded && shortcutOpen
+    dismissOnOtherScreen: shortcutOpen && !panelHere
+    onOutsidePressed: if (shortcutOpen) m.expanded = false
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
-        top: !root.bottom
-        bottom: root.bottom
-        left: root.left
-        right: root.right
+        top: root.shortcutFocus || !root.bottom
+        bottom: root.shortcutFocus || root.bottom
+        left: root.shortcutFocus || root.left
+        right: root.shortcutFocus || root.right
     }
     margins {
-        top: root.bottom ? 0 : root.gap
-        bottom: root.bottom ? root.gap : 0
-        left: root.left ? root.gap : 0
-        right: root.right ? root.gap : 0
+        top: root.shortcutFocus || root.bottom ? 0 : root.gap
+        bottom: !root.shortcutFocus && root.bottom ? root.gap : 0
+        left: !root.shortcutFocus && root.left ? root.gap : 0
+        right: !root.shortcutFocus && root.right ? root.gap : 0
     }
 
     // Resizing a centered layer surface moves its origin a frame before Qt
@@ -124,7 +128,19 @@ IslandWindow {
     property real frameCorner: 0
     implicitWidth: animated ? Math.min(maxWidth, panelFootprint) : targetWidth
     implicitHeight: animated ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
-    mask: Region { item: shell; radius: shell.radius }
+    // Only a shortcut editor owns the keyboard exclusively. Its transparent
+    // margins dismiss it on press, including above a fullscreen application.
+    Region { id: capsule; item: shell; radius: shell.radius }
+    mask: shortcutFocus ? null : capsule
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.shortcutFocus
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            const point = mapToItem(shell, mouse.x, mouse.y);
+            if (!shell.contains(point)) root.outsidePressed();
+        }
+    }
     function snap() {
         resizeMotion.stop();
         frameSize = Qt.size(targetWidth, targetHeight);
@@ -210,8 +226,9 @@ IslandWindow {
         id: shell
         width: root.animated ? Math.min(root.maxWidth, root.frameSize.width) : root.targetWidth
         height: root.animated ? Math.min(root.metrics.height, root.frameSize.height) : root.targetHeight
-        x: root.left ? 0 : Math.round((parent.width - width) * (root.right ? 1 : 0.5))
-        y: root.bottom ? Math.round(parent.height - height) : 0
+        readonly property int edgeGap: root.shortcutFocus ? root.gap : 0
+        x: root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
+        y: root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
         color: root.configuring ? root.plugin.theme.base : root.m.background
         Behavior on color { ColorAnimation { duration: Math.round(root.ms * 0.75) } }
@@ -366,10 +383,13 @@ IslandWindow {
                 root.available - root.infoHeight - (root.shelfOpen ? root.u(74) : 0)))
             Flickable {
                 id: panelScroll
+                // Let hover scaling use part of the existing outer padding.
+                readonly property int bleed: root.u(4)
                 anchors.fill: parent
+                anchors.margins: -bleed
                 clip: true
                 contentWidth: width
-                contentHeight: playerPanel.implicitHeight
+                contentHeight: playerPanel.implicitHeight + 2 * bleed
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.VerticalFlick
                 interactive: contentHeight > height
@@ -382,7 +402,9 @@ IslandWindow {
                         panelScroll.contentY = 0;
                     }
                     panelExpanded: root.expanded
-                    width: Math.max(1, panelScroll.width - (panelScroll.interactive ? root.u(8) : 0))
+                    x: panelScroll.bleed
+                    y: panelScroll.bleed
+                    width: Math.max(1, panel.width - (panelScroll.interactive ? root.u(8) : 0))
                     height: implicitHeight
                     plugin: root.plugin
                     m: root.m

@@ -11,7 +11,8 @@ ListView {
     required property var m
     signal chosen()
     function u(n) { return Math.round(plugin.s(n)); }
-    implicitHeight: Math.min(3, count) * u(46)
+    spacing: u(5)
+    implicitHeight: Math.min(3, count) * u(46) + Math.max(0, Math.min(3, count) - 1) * spacing
     model: [null].concat(m.players)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -30,7 +31,7 @@ ListView {
             sources.chosen();
         }
         background: Rectangle {
-            radius: sources.u(12)
+            radius: sources.plugin.theme.borderRadius
             color: sourceOption.selected ? sources.m.accent
                 : sourceOption.hovered ? sources.plugin.theme.surface1 : sources.plugin.theme.surface0
         }

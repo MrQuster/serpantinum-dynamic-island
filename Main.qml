@@ -275,7 +275,10 @@ PluginMain {
         expanded = false;
     }
     property bool preferencesOpen: false
-    onPreferencesOpenChanged: if (preferencesOpen) volumeVisible = false
+    onPreferencesOpenChanged: if (preferencesOpen) {
+        keyboardRequest = false;
+        volumeVisible = false;
+    }
     property bool ready: false
     property bool hidden: false
     property bool expanded: false
@@ -311,6 +314,8 @@ PluginMain {
     }
     onWantedChanged: Qt.callLater(sync)
     onLoaded: {
+        // Initialise the shell monitor tracker before the first shortcut.
+        selectCommandOutput();
         const saved = plugin.setting("pinnedFiles", []);
         pins = Files.uniqueUrls(Array.isArray(saved) ? saved : [], true);
         files = pins.slice();
@@ -320,8 +325,13 @@ PluginMain {
         sync();
     }
     onUnloading: ready = false
+    function selectCommandOutput() {
+        const focused = Shell.Compositor.focusedScreen();
+        panelOutput = focused ? focused.name : "";
+    }
     function showPage(name, fromCommand) {
         if (sessionLocked) return;
+        if (fromCommand) selectCommandOutput();
         keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
         hidden = false;
         page = name;
@@ -358,6 +368,7 @@ PluginMain {
         function chat() { root.showPage("chat", true); return "ok"; }
         function settings() {
             if (root.sessionLocked) return "locked";
+            root.selectCommandOutput();
             root.hidden = false;
             root.keyboardRequest = false;
             root.preferencesOpen = true;

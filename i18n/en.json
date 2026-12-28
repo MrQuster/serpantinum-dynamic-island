@@ -240,5 +240,5 @@
   "notesRetry": "Retry",
   "notesInit": "Create the first note in the Serpantinum sidebar or allow commands to initialize a private file.",
   "language": "Language",
-  "systemLanguage": "Follow Serpantinum"
+  "systemLanguage": "Use shell language"
 }

@@ -8,8 +8,8 @@ FocusScope {
     property string icon: ""
     property bool primary: false
     property int size: Math.round(plugin.s(32))
-    property int cornerRadius: size / 2
-    property int iconFontSize: Math.round(size * 0.58)
+    property int cornerRadius: plugin.theme.borderRadius
+    property int iconFontSize: Math.round(size / 2)
     property color accentColor: primary ? plugin.main.accent : plugin.theme.surface0
     property color textColor: primary ? plugin.theme.crust : plugin.theme.text
     readonly property bool pressed: control.pressed

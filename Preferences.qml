@@ -135,7 +135,7 @@ SettingsPage {
                             delayed: true
                         }
                         defaultValue: fieldRow.field.initial
-                        implicitWidth: prefs.u(162)
+                        implicitWidth: prefs.u(settingKey === "language" ? 188 : 162)
                         accentColor: prefs.accent
                         baseColor: plugin.theme.surface0
                         hoverColor: plugin.theme.surface1

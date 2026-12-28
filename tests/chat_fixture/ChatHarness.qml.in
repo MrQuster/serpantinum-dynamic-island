@@ -16,7 +16,7 @@ TestCase {
     property var plugin: h
     property var permissions: h
     property string path: "/synthetic"
-    property var theme: ({surface0:"#333333",surface1:"#444444",text:"#ffffff",subtext0:"#bbbbbb",red:"#ff3333",green:"#22ff22",crust:"#111111",fontFamily:"sans-serif"})
+    property var theme: ({borderRadius:10,surface0:"#333333",surface1:"#444444",text:"#ffffff",subtext0:"#bbbbbb",red:"#ff3333",green:"#22ff22",crust:"#111111",fontFamily:"sans-serif"})
     property color accent: "#4455cc"
     property color secondary: "#cccccc"
     property color foreground: "#ffffff"

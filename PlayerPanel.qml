@@ -91,7 +91,7 @@ ColumnLayout {
                 }
                 icon: modelData.icon
                 implicitHeight: root.u(30)
-                cornerRadius: root.u(15)
+                cornerRadius: root.plugin.theme.borderRadius
                 horizontalPadding: root.u(selected ? 10 : 8)
                 accentColor: selected ? root.m.accent : root.plugin.theme.surface0
                 textColor: selected ? root.plugin.theme.crust : root.plugin.theme.text
