@@ -1,0 +1,364 @@
+import QtQuick
+import qs.sdk
+import qs as Shell
+import "Files.js" as Files
+import "CoverPath.js" as CoverPath
+import "NoticePolicy.js" as NoticePolicy
+import "Players.js" as Players
+import "Options.js" as Options
+
+PluginMain {
+    id: root
+
+    readonly property alias hud: statusDisplay
+    Indicators { id: statusDisplay; host: root }
+    readonly property alias ai: client
+    Assistant { id: client; host: root }
+    readonly property bool aiVisible: option("aiIndicator") && !!(ai.primary || ai.feedback)
+    readonly property alias notebook: notebookState
+    Notebook { id: notebookState; host: root }
+    readonly property alias sharedNotes: nativeStore
+    SharedNotes { id: nativeStore; host: root }
+    // Keep personal panels on a single output, while all screens show playback.
+    property string panelOutput: ""
+    property string page: "player"
+    function option(key) { return Options.read(plugin, key); }
+    readonly property color accent: plugin ? plugin.theme[option("accent")] : "transparent"
+    readonly property bool black: option("background") === "black"
+    readonly property color background: !plugin ? "transparent" : black ? "#050506" : plugin.theme[option("background")]
+    readonly property color foreground: !plugin ? "transparent" : black ? "#f5f5f7" : plugin.theme.text
+    readonly property color secondary: !plugin ? "transparent" : black ? "#aaaab3" : plugin.theme.subtext0
+    readonly property color tint: black && accent.hslLightness < 0.58 ? Qt.tint(accent, "#66ffffff") : accent
+    readonly property int motionMs: Options.motionMs(plugin)
+    readonly property int seekStep: option("seekStep")
+    readonly property bool shelfEnabled: option("shelfEnabled")
+    readonly property bool hasFiles: shelfEnabled && files.length > 0
+    readonly property int pausedSec: option("pausedSec")
+    readonly property bool showProgress: option("progress") && duration > 0
+    readonly property string timedText: {
+        if (!option("lyrics") || !target || !media || !plugin || target !== media.active) return "";
+        // Display a synchronized line already available to the shell. Do not
+        // start a search, spawn a downloader or switch the shell's source.
+        const data = Shell.Lyrics;
+        if (!data.hasLyrics || data.player !== target || data.lastFetchedKey !== data.currentTrackKey) return "";
+        const index = data.findLineIndex(data.lyrics, position);
+        return index >= 0 ? String(data.lyrics[index].text || "") : "";
+    }
+    readonly property string subtitle: {
+        if (timedText) return timedText;
+        if (option("secondLine") === "sourceName") return sourceName;
+        if (option("secondLine") === "both" && artist && artist !== sourceName)
+            return artist + " · " + sourceName;
+        return artist || sourceName;
+    }
+
+    readonly property var media: plugin ? plugin.media : null
+    readonly property bool audioAllowed: !!(plugin && plugin.audio)
+    readonly property var players: {
+        if (!media || !media.players) return [];
+        const all = media.players.filter(p => p && p.dbusName);
+        const real = all.filter(p => !/^org\.mpris\.MediaPlayer2\.playerctld(\.|$)/.test(p.dbusName));
+        return real.length ? real : all;
+    }
+    readonly property var playingBuses: players.filter(p => p.isPlaying).map(p => p.dbusName)
+    property string selected: ""
+    property string recent: ""
+    readonly property var player: Players.choose(players, selected, recent, media ? media.active : null)
+    readonly property var stream: media && audioAllowed && !selected && !(player && player.isPlaying)
+        ? Players.musicStream(Shell.Audio.apps) : null
+    readonly property var target: stream ? null : player
+    readonly property bool playing: !!stream || !!(target && target.isPlaying)
+    readonly property string sourceName: stream ? stream.app : Players.name(target)
+    readonly property string title: stream ? stream.title : (target ? String(target.trackTitle || "") : "")
+    readonly property string artist: stream ? stream.artist : (target ? String(target.trackArtist || target.trackAlbum || "") : "")
+    readonly property bool hasTrack: !!target || !!stream
+    readonly property bool canToggle: !!(target && target.canTogglePlaying)
+    readonly property real duration: target && target.lengthSupported !== false ? Players.duration(target.length) : 0
+    readonly property real position: {
+        if (!target || target.positionSupported === false) return 0;
+        const value = target === media.active ? media.position : target.position;
+        return Players.position(value, duration);
+    }
+    readonly property bool seekable: !!(target && target.canSeek && duration > 0 && target.positionSupported !== false)
+    // The same local artwork path can be overwritten for successive tracks.
+    // All windows observe this revision, independent of the expanded output.
+    readonly property string coverTrack: Players.trackKey(target)
+    property int coverRevision: 0
+    property string lastCoverRaw: ""
+    property bool reusedCover: false
+    function refreshTrackArt() {
+        ++coverRevision;
+        Qt.callLater(rememberCover);
+    }
+    function rememberCover() {
+        reusedCover = !!coverRaw && coverRaw === lastCoverRaw;
+        lastCoverRaw = coverRaw;
+    }
+    onCoverTrackChanged: refreshTrackArt()
+    onTargetChanged: refreshTrackArt()
+    Connections {
+        target: root.target
+        ignoreUnknownSignals: true
+        function onPostTrackChanged() { root.refreshTrackArt(); }
+    }
+    readonly property string coverRaw: {
+        if (!target || !media) return "";
+        const meta = target.metadata || {};
+        return String(target.trackArtUrl || meta["mpris:artUrl"] || meta.artUrl ||
+                      (target === media.active ? media.artUrl : "") || "");
+    }
+    readonly property var coverCache: target && media && target === media.active ? Shell.MprisController : null
+    // The shell can finish rewriting an existing file after track metadata
+    // changed. Its completion timestamp is published before the cache fields.
+    Connections {
+        target: root.coverCache
+        ignoreUnknownSignals: true
+        function onLastCompletedFetchAtChanged() {
+            if (root.reusedCover) Qt.callLater(root.finishCoverWrite);
+        }
+    }
+    function finishCoverWrite() {
+        if (!reusedCover || coverRaw !== lastCoverRaw || !CoverPath.cached(coverCache, target, coverRaw)) return;
+        reusedCover = false;
+        ++coverRevision;
+    }
+    readonly property string cover: {
+        if (!target || !media) return "";
+        const local = CoverPath.local(coverRaw);
+        if (local) return local;
+        if (/^data:image\/(png|jpeg|webp);base64,/i.test(coverRaw)) return coverRaw;
+        return CoverPath.cached(coverCache, target, coverRaw);
+    }
+
+    // The shell advances the active player. Only tick a different player while
+    // a progress indicator is visible. Keep the shell’s player selection intact.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.open && (root.expanded || root.showProgress) && root.playing && !!root.target
+            && root.target !== root.media.active && root.target.positionSupported !== false
+        onTriggered: if (root.target) root.target.positionChanged()
+    }
+
+    onPlayingBusesChanged: {
+        const started = playingBuses.find(bus => !previousBuses.includes(bus));
+        if (started) recent = started;
+        previousBuses = playingBuses;
+    }
+    property var previousBuses: []
+    onPlayersChanged: {
+        if (selected && !players.some(p => p.dbusName === selected)) selected = "";
+        if (recent && !players.some(p => p.dbusName === recent)) recent = "";
+    }
+
+    function togglePlayback() { if (canToggle) target.togglePlaying(); }
+    function nextTrack() { if (target && target.canGoNext) target.next(); }
+    function previousTrack() { if (target && target.canGoPrevious) target.previous(); }
+    function seek(seconds) {
+        if (seekable && isFinite(seconds)) target.position = Math.max(0, Math.min(duration, seconds));
+    }
+
+    property var files: []
+    property var pins: []
+    property int dragSequence: 0
+    property bool dragging: false
+    readonly property bool moveFiles: option("fileAction") === "move"
+    MoveCheck {
+        id: checkMove
+        onMoved: urls => root.forgetFiles(urls)
+    }
+    function beginDrag(urls, action) {
+        dragSequence++;
+        dragging = true;
+        checkMove.start(action === Qt.MoveAction ? urls : []);
+        return dragSequence;
+    }
+    function finishDrag(sequence, action) {
+        if (sequence !== dragSequence) return;
+        dragging = false;
+        checkMove.stop(action);
+    }
+    function forgetFiles(urls) {
+        if (!files.some(url => urls.includes(url))) return;
+        const nextPins = pins.filter(p => !urls.includes(p));
+        if (nextPins.length !== pins.length) {
+            pins = nextPins;
+            plugin.setSetting("pinnedFiles", pins);
+        }
+        files = files.filter(f => !urls.includes(f));
+    }
+    function addFiles(urls) {
+        if (!shelfEnabled) return false;
+        const valid = Files.uniqueUrls(urls);
+        if (!valid.length) return false;
+        const added = valid.filter(url => !files.includes(url));
+        if (added.length) files = added.concat(files);
+        return true;
+    }
+    function pin(url) {
+        if (!files.includes(url)) return;
+        pins = pins.includes(url) ? pins.filter(p => p !== url) : pins.concat([url]);
+        plugin.setSetting("pinnedFiles", pins);
+    }
+    function removeFile(url) {
+        forgetFiles([url]);
+    }
+
+    // Do not pop up a volume indicator while the mixer or a new sink initializes.
+    readonly property var output: audioAllowed && option("volumeHud") ? plugin.audio : null
+    readonly property var sink: output ? output.sink : null
+    readonly property int volumePercent: output ? Math.round(output.volume * 100) : 0
+    readonly property bool muted: !!(output && output.muted)
+    property bool volumeVisible: false
+    property bool watchingVolume: false
+    function armVolume() {
+        watchingVolume = false;
+        volumeVisible = false;
+        armDelay.restart();
+    }
+    function showVolume() {
+        if (!ready || !output || !sink || !watchingVolume || hidden || preferencesOpen || sessionLocked) return;
+        volumeVisible = true;
+        dismissVolume.restart();
+    }
+    onOutputChanged: armVolume()
+    onSinkChanged: armVolume()
+    onVolumePercentChanged: showVolume()
+    onMutedChanged: showVolume()
+    Timer { id: armDelay; interval: 500; onTriggered: root.watchingVolume = !!root.sink }
+    Timer { id: dismissVolume; interval: 1600; onTriggered: root.volumeVisible = false }
+
+    readonly property var notices: plugin && option("notices") && plugin.notifications
+        && !plugin.notifications.dnd && !sessionLocked ? plugin.notifications : null
+    property string notice: ""
+    property var notification: null
+    readonly property bool preview: !!notices && option("noticePreview")
+    function clearNotice() {
+        notification = null;
+        notice = "";
+    }
+    onNoticesChanged: if (!notices) clearNotice()
+    onPreviewChanged: {
+        clearNotice();
+        if (!preview && page === "notice") expanded = false;
+    }
+    Connections {
+        target: root.notices ? root.notices.model : null
+        function onRowsInserted(parent, first, last) {
+            if (first !== 0 || !root.notices || !root.ready) return;
+            if (root.hidden || root.preferencesOpen) return;
+            const fresh = NoticePolicy.present(root.notices.model.get(0), root.preview);
+            if (!fresh) return;
+            root.notification = fresh.item;
+            root.notice = fresh.label;
+            dismissNotice.restart();
+        }
+    }
+    Timer { id: dismissNotice; interval: root.preview ? 5500 : 3500; onTriggered: root.clearNotice() }
+
+    onExpandedChanged: if (!expanded) preferencesOpen = false
+    readonly property bool sessionLocked: !!(plugin && Shell.ShellRouter.sessionLocked)
+    onSessionLockedChanged: {
+        if (!sessionLocked) return;
+        clearNotice();
+        volumeVisible = false;
+        preferencesOpen = false;
+        expanded = false;
+    }
+    property bool preferencesOpen: false
+    onPreferencesOpenChanged: if (preferencesOpen) volumeVisible = false
+    property bool ready: false
+    property bool hidden: false
+    property bool expanded: false
+    readonly property bool open: !!plugin && plugin.windows.isOpen("island")
+    // A paused browser tab at startup is not a playback event. Keep resume
+    // controls only for a player that actually played or was explicitly chosen.
+    readonly property bool resumePlayer: !!target && (selected === target.dbusName || recent === target.dbusName)
+    readonly property bool visiblePlayer: playing || (resumePlayer && (pausedSec === 0 || pauseDelay.running))
+    readonly property bool playerPanel: visiblePlayer || (expanded && resumePlayer)
+    onPlayerPanelChanged: if (!playerPanel) Qt.callLater(collapseIfEmpty)
+    function collapseIfEmpty() {
+        if (!preferencesOpen && !playerPanel && expanded && page === "player") expanded = false;
+    }
+    function back() {
+        preferencesOpen = false;
+        collapseIfEmpty();
+    }
+    readonly property bool wanted: ready && !hidden && !sessionLocked && (expanded || visiblePlayer
+        || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
+    function updatePause() {
+        if (playing || !resumePlayer || !pausedSec) pauseDelay.stop();
+        else if (ready) pauseDelay.restart();
+    }
+    onPlayingChanged: updatePause()
+    onPausedSecChanged: updatePause()
+    onResumePlayerChanged: updatePause()
+    Timer { id: pauseDelay; interval: 1000 * root.pausedSec }
+
+    function sync() {
+        if (!ready || !plugin || wanted === open) return;
+        if (wanted) plugin.windows.open("island");
+        else plugin.windows.close("island");
+    }
+    onWantedChanged: Qt.callLater(sync)
+    onLoaded: {
+        const saved = plugin.setting("pinnedFiles", []);
+        pins = Files.uniqueUrls(Array.isArray(saved) ? saved : [], true);
+        files = pins.slice();
+        ready = true;
+        armVolume();
+        updatePause();
+        sync();
+    }
+    onUnloading: ready = false
+    function showPage(name) {
+        if (sessionLocked) return;
+        hidden = false;
+        page = name;
+        preferencesOpen = false;
+        expanded = true;
+        sync();
+    }
+    function showChat() {
+        if (ai.feedback || ai.requestKey) ai.choose(ai.feedback ? ai.feedbackKey : ai.requestKey);
+        showPage("chat");
+    }
+    function show() {
+        if (visiblePlayer || resumePlayer) showPage("player");
+        else showChat();
+    }
+    function hide() { preferencesOpen = false; hidden = true; volumeVisible = false; clearNotice(); expanded = false; sync(); }
+    function togglePanel() {
+        if (!open || !expanded) show();
+        else expanded = false;
+    }
+
+    Ipc {
+        plugin: root.plugin
+        function toggle() { root.togglePanel(); return "ok"; }
+        function open() { root.show(); return "ok"; }
+        function close() { root.hide(); return "ok"; }
+        function playPause() { root.togglePlayback(); return "ok"; }
+        function next() { root.nextTrack(); return "ok"; }
+        function previous() { root.previousTrack(); return "ok"; }
+        function phone() { root.showPage("phone"); return "ok"; }
+        function notes() { root.showPage("notes"); return "ok"; }
+        function calendar() { root.showPage("calendar"); return "ok"; }
+        function chat() { root.showPage("chat"); return "ok"; }
+        function settings() {
+            if (root.sessionLocked) return "locked";
+            root.hidden = false;
+            root.preferencesOpen = true;
+            root.expanded = true;
+            root.sync();
+            return "ok";
+        }
+        function status() {
+            return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, playing: root.playing,
+                page: root.page, aiBusy: root.ai.busy, activity: root.ai.activity,
+                hasChats: Object.values(root.ai.threads).some(rows => rows.length > 0) || Object.values(root.ai.drafts).some(text => !!text),
+                players: root.players.length, hasTitle: !!root.title, source: root.sourceName,
+                selected: !!root.selected, visiblePlayer: root.visiblePlayer, files: root.files.length, pins: root.pins.length});
+        }
+    }
+}

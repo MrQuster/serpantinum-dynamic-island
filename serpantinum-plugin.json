@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "mrquster.dynamic-island",
+  "version": "0.1.0",
+  "name": "Dynamic Island",
+  "description": "@description",
+  "authors": [
+    "MrQuster"
+  ],
+  "license": "MIT",
+  "serpantinum": ">=2.8.0",
+  "tags": [
+    "media",
+    "mpris",
+    "files",
+    "chat"
+  ],
+  "icon": "󰎆",
+  "i18n": "i18n",
+  "permissions": [
+    "media",
+    "audio",
+    "notifications",
+    "exec",
+    "network"
+  ],
+  "main": "Main.qml",
+  "contributes": {
+    "windows": [
+      {
+        "id": "island",
+        "file": "Island.qml",
+        "perScreen": true
+      }
+    ],
+    "menuItems": [
+      {
+        "id": "island",
+        "name": "Dynamic Island",
+        "icon": "󰎆",
+        "action": {
+          "ipc": "toggle"
+        }
+      }
+    ],
+    "settings": "Preferences.qml"
+  }
+}

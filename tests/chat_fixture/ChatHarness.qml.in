@@ -1,0 +1,207 @@
+import QtQuick
+import QtTest
+import "Chat.js" as Chat
+TestCase {
+    id: h
+    name: "ChatRequestIsolation"
+    visible: true
+    when: windowShown
+    property bool ready: true
+    property bool expanded: true
+    property bool preferencesOpen: false
+    property bool networkOk: true
+    property bool execOk: true
+    property bool watchOn: false
+    property string page: "chat"
+    property var plugin: h
+    property var permissions: h
+    property string path: "/synthetic"
+    property var theme: ({surface0:"#333333",surface1:"#444444",text:"#ffffff",subtext0:"#bbbbbb",red:"#ff3333",green:"#22ff22",crust:"#111111",fontFamily:"sans-serif"})
+    property color accent: "#4455cc"
+    property color secondary: "#cccccc"
+    property color foreground: "#ffffff"
+    property color tint: "#5588ff"
+    property int motionMs: 0
+    property var main: h
+    property var ai: controller
+    function s(n) { return n; }
+    function t(key) { return key; }
+    property var settings: ({})
+    signal unloading()
+    function has(key) { return key === "network" ? networkOk : execOk; }
+    function setting(k,d) { return settings[k] === undefined ? d : settings[k]; }
+    function setSetting(k,v) { const n=Object.assign({},settings); n[k]=v; settings=n; }
+    function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:false; }
+    property var queries: []
+    function exec(args,cb) {
+        if (args[2].endsWith("/models.py")) {
+            queries.push({key: args[3], callback: cb});
+            return true;
+        }
+        cb(0,JSON.stringify({event:"providers",data:{codex:{available:true,state:"ready"},claude:{available:true,state:"ready"},ollama:{available:true,state:"ready"},antigravity:{available:true,state:"ready"}}})); }
+    Assistant { id: controller; host:h }
+    ChatPanel { id: panel; m:h; limit:480; width:380 }
+    function cleanup() {
+        const proc=findChild(ai,"chat");
+        if (ai.busy) ai.cancel();
+        if (proc.running) finishProc(proc);
+    }
+    function init() {
+        panel.picking=false; queries=[]; ai.clearModels();
+        expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled();
+    }
+    function finishProc(proc) { proc.running=false; proc.exited(0,0); }
+    function frames(proc,serial,records) {
+        for (const rec of records)
+            proc.stdout.read(JSON.stringify(Object.assign({requestId:serial},rec)));
+    }
+    function test_drafts_and_context_isolated_by_provider_and_model() {
+        const proc=findChild(ai,"chat"); verify(proc!==null);
+        ai.saveDraft("draft-codex"); ai.choose("claude"); compare(ai.draft,"");
+        ai.saveDraft("draft-claude"); ai.choose("codex"); compare(ai.draft,"draft-codex");
+        setSetting("aiModels",{"codex":"other"}); compare(ai.draft,"");
+        setSetting("aiModels",{}); compare(ai.draft,"draft-codex");
+        verify(ai.send("question-c")); proc.started();
+        const first=JSON.parse(proc.input); compare(first.history,[]);
+        // Complete while looking at another provider; reply belongs only to its captured thread.
+        ai.choose("claude"); frames(proc,first.requestId,[{event:"replace",text:"answer-c"},{event:"done"}]);
+        finishProc(proc);
+        compare(ai.rows.length,0);
+        verify(ai.send("question-b")); proc.started(); const second=JSON.parse(proc.input);
+        compare(second.history,[]); frames(proc,first.requestId,[{event:"replace",text:"stale"},{event:"done"}]);
+        verify(ai.busy); compare(ai.answer,"");
+        frames(proc,second.requestId,[{event:"replace",text:"answer-b"},{event:"done"}]); finishProc(proc);
+        compare(ai.rows[1].text,"answer-b"); ai.choose("codex"); compare(ai.rows[1].text,"answer-c");
+    }
+    function test_offline_cancel_unload() {
+        const proc=findChild(ai,"chat");
+        networkOk=false; verify(!ai.canSend); ai.choose("ollama"); verify(ai.canSend);
+        verify(ai.send("local")); proc.started(); const tag=JSON.parse(proc.input).requestId;
+        const previous=proc.termCount; unloading(); compare(proc.termCount,previous+1);
+        frames(proc,tag,[{event:"text",text:"late"},{event:"done"}]); compare(ai.answer,"");
+        finishProc(proc); verify(!ai.busy); compare(ai.rows[1].text,"stopped");
+    }
+    function test_confirm_argv_before_handoff() {
+        ai.choose("antigravity"); verify(!ai.send("synthetic"));
+        const field=findChild(panel,"chatInput"); const proc=findChild(ai,"chat"); verify(field!==null);
+        field.text="synthetic";
+        verify(!ai.send(field.text)); verify(!proc.running);
+        panel.send(); verify(!proc.running); verify(panel.argvConfirmed);
+        field.text="edited"; verify(!panel.argvConfirmed);
+        panel.send(); verify(!proc.running);
+        panel.send(); verify(proc.running); proc.started();
+        const req=JSON.parse(proc.input);
+        compare(req.prompt,"edited"); compare(req.history,[]);
+        frames(proc,req.requestId,[{event:"handoff"}]); finishProc(proc);
+        compare(ai.rows[1].text,"handoff");
+    }
+    function test_handoff_requires_two_distinct_presses_data() {
+        return [{tag: "Return", key: Qt.Key_Return}, {tag: "Enter", key: Qt.Key_Enter}];
+    }
+    function test_handoff_requires_two_distinct_presses(data) {
+        ai.choose("antigravity");
+        const button = findChild(panel, "chatSend");
+        const proc = findChild(ai, "chat");
+        findChild(panel, "chatInput").text = "synthetic";
+        button.forceActiveFocus();
+        verify(button.activeFocus);
+        keyPress(data.key);
+        verify(panel.argvConfirmed);
+        verify(!proc.running);
+        // QtTest.keyPress has no auto-repeat flag. Exercise the same handler
+        // with a repeat while the physical key is still down.
+        const repeat = {key: data.key, isAutoRepeat: true, accepted: false};
+        button.activateKey(repeat);
+        verify(repeat.accepted);
+        keyRelease(data.key);
+        verify(panel.argvConfirmed);
+        verify(!proc.running);
+        keyPress(data.key);
+        verify(proc.running);
+        button.activateKey(repeat);
+        keyRelease(data.key);
+        verify(!ai.cancelled);
+        proc.started();
+        const req = JSON.parse(proc.input);
+        compare(req.prompt, "synthetic");
+        frames(proc, req.requestId, [{event:"handoff"}]);
+        finishProc(proc);
+    }
+    function test_modelPickerWithDelayedReplies() {
+        ai.saveDraft("old");
+        panel.picking = true;
+        const picker = findChild(panel, "providerPicker");
+        verify(picker !== null);
+        picker.browse("codex");
+        compare(queries.length, 1);
+        picker.browse("claude");
+        compare(queries[1].key, "claude");
+        queries[1].callback(0, JSON.stringify({source:"aliases",models:[{id:"sonnet",label:"Claude Sonnet"}]}));
+        queries[0].callback(0, JSON.stringify({source:"catalog",models:[{id:"other",label:"Late"}]}));
+        compare(picker.choices.map(row => row.id), ["","sonnet"]);
+        picker.apply("never-offered");
+        verify(panel.picking);
+        picker.apply("sonnet");
+        compare(ai.provider, "claude");
+        compare(ai.model, "sonnet");
+        verify(!panel.picking && !ai.busy);
+        compare(ai.draft, "");
+        ai.choose("codex");
+        compare(ai.draft, "old");
+        ai.choose("claude");
+        compare(ai.model, "sonnet");
+        panel.picking = true;
+        const fresh = findChild(panel, "providerPicker");
+        fresh.browse("claude");
+        queries[2].callback(0, JSON.stringify({source:"unavailable",models:[]}));
+        compare(fresh.choices.map(row => row.id), ["","sonnet"]);
+        fresh.apply("");
+        compare(ai.model, "");
+    }
+    function test_standaloneAgyAndLegacyLabel() {
+        ai.choose("antigravity");
+        setSetting("aiModels", {antigravity:"Helium"});
+        ai.providers = {antigravity:{available:true,state:"ready",direct:true}};
+        compare(ai.model,"gemini-helium-high");
+        verify(!ai.handoff);
+        networkOk = false;
+        ai.loadModels("antigravity");
+        compare(queries.length,0);
+        compare(ai.catalogState,"network");
+        verify(!ai.canSend);
+        networkOk = true;
+        ai.loadModels("antigravity");
+        queries[0].callback(0,JSON.stringify({source:"agy",models:[{id:"gemini-helium-high",label:"Gemini Helium (High)"}]}));
+        verify(ai.send("synthetic"));
+        const proc=findChild(ai,"chat"); proc.started();
+        const req=JSON.parse(proc.input);
+        compare(req.model,"gemini-helium-high");
+        verify(!req.allowArgv);
+        frames(proc,req.requestId,[{event:"replace",text:"ok"},{event:"done"}]);
+        finishProc(proc);
+        compare(ai.rows[1].text,"ok");
+    }
+    function test_modelCatalogRevokedAndMissing() {
+        ai.loadModels("codex");
+        execOk = false;
+        queries[0].callback(0,JSON.stringify({source:"catalog",models:[{id:"late",label:"late"}]}));
+        compare(ai.catalog.length, 0);
+        ai.loadModels("claude");
+        compare(ai.catalogState, "blocked");
+        compare(queries.length, 1);
+        execOk = true;
+        ai.loadModels("ollama");
+        queries[1].callback(-1, "");
+        compare(ai.catalogState, "python");
+        ai.loadModels("gemini");
+        queries[2].callback(0,JSON.stringify({source:"missing",models:[]}));
+        compare(ai.catalogState, "missing");
+    }
+    function test_history_bounds_oversized_emoji() {
+        const turns=[];
+        for (let i=0;i<6;++i) turns.push({role:"user",text:"question"}, {role:"assistant",text:"🦊".repeat(32000)});
+        const trimmed=Chat.history(turns);
+        verify(trimmed.length>=2); verify(JSON.stringify(trimmed).length<17000);
+        verify(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(trimmed[1].text));
+    }
+}

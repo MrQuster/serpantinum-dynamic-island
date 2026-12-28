@@ -1,0 +1,35 @@
+import QtQuick
+import QtTest
+import "../IslandMetrics.js" as Metrics
+import "../Players.js" as Players
+TestCase {
+    name: "IslandGeometry"
+    function test_scaledAndRotatedOutputs() {
+        for (const scale of [1,1.25,1.5,2]) {
+            for (const dims of [[1920,1080],[800,600],[400,320],[320,400]]) {
+                const b=Metrics.bounds(dims[0],dims[1],scale,Math.round(150*scale));
+                verify(b.gap>=0);
+                verify(b.width<=dims[0] && b.height<=dims[1]);
+                verify(Metrics.boundedWidth(448*scale,b.width)<=b.width);
+            }
+        }
+    }
+    function test_disconnectedOutput() {
+        const a={name:"DP-1"},b={name:"HDMI-A-1"};
+        compare(Metrics.panelOutput([a,b],"HDMI-A-1"),"HDMI-A-1");
+        compare(Metrics.panelOutput([a],"HDMI-A-1"),"DP-1");
+        compare(Metrics.panelOutput([],"DP-1"),"");
+    }
+    function test_seekTrackIdentityAndClamp() {
+        const p={dbusName:"player",trackTitle:"Same title",trackArtist:"Artist",length:200,metadata:{"mpris:trackid":"/first"}};
+        const first=Players.trackKey(p);p.metadata={"mpris:trackid":"/second"};
+        verify(Players.trackKey(p)!==first);
+        compare(Players.position(210,200),200);
+        compare(Players.position(Infinity,200),0);
+        compare(Players.duration(-1),0);
+    }
+    function test_fallbackStableUnderReorder() {
+        const p=id=>({id,properties:{"media.class":"Stream/Output/Audio","media.role":"Music","media.title":"Track "+id}});
+        compare(Players.musicStream([p(2),p(1)]).title,Players.musicStream([p(1),p(2)]).title);
+    }
+}

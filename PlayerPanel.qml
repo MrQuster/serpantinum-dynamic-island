@@ -1,0 +1,273 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import qs.sdk
+
+ColumnLayout {
+    id: root
+    required property var plugin
+    required property var m
+    required property bool atBottom
+    required property bool showBars
+    required property bool showTrack
+    required property int available
+    required property int ms
+    required property bool panelExpanded
+    required property bool configuring
+    readonly property bool tools: !configuring && m.page !== "player"
+    property bool choosing: false
+    signal reveal()
+    signal pageMoved()
+    function u(n) { return Math.round(plugin.s(n)); }
+    onConfiguringChanged: choosing = false
+    onShowTrackChanged: if (!showTrack) choosing = false
+    Connections {
+        target: root.m
+        function onExpandedChanged() { if (!root.m.expanded) root.choosing = false; }
+        function onPlayersChanged() { if (!root.m.players.length) root.choosing = false; }
+    }
+    spacing: u(11)
+
+    RowLayout {
+        id: header
+        Layout.fillWidth: true
+        spacing: root.u(5)
+        Flickable {
+            id: headerNav
+            Layout.fillWidth: true
+            Layout.minimumWidth: 1
+            Layout.preferredHeight: navRow.implicitHeight
+            clip: true
+            contentWidth: navRow.implicitWidth
+            contentHeight: navRow.implicitHeight
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentWidth > width
+            Row {
+                id: navRow
+                spacing: root.u(5)
+        PluginButton {
+            id: expandArea
+            visible: root.configuring
+            text: root.plugin.t("settings")
+            icon: "󰅁"
+            accentColor: root.plugin.theme.surface0
+            textColor: root.plugin.theme.text
+            onClicked: root.m.back()
+        }
+        Repeater {
+            model: [
+                {key:"player", icon:"󰎆"}, {key:"chat", icon:"󰚩"},
+                {key:"notes", icon:"󰏫"}, {key:"calendar", icon:"󰃭"},
+                {key:"phone", icon:"󰏲"}, {key:"notice", icon:"󰂚"}
+            ]
+            PluginButton {
+                id: pageButton
+                required property var modelData
+                readonly property bool selected: root.m.page === modelData.key
+                visible: !root.configuring && (modelData.key !== "player" || root.showTrack)
+                    && (modelData.key !== "notice" || selected)
+                    && (modelData.key !== "phone" || root.m.shelfEnabled || selected)
+                text: selected && modelData.key !== "notice" && root.width >= root.u(420) ? root.plugin.t(modelData.key) : ""
+                maxTextWidth: root.u(86)
+                // Move adjacent tabs smoothly as the active label changes.
+                clip: true
+                Behavior on implicitWidth {
+                    enabled: root.panelExpanded && root.ms > 0
+                    NumberAnimation { duration: Math.round(root.ms * 0.72); easing.type: Easing.OutCubic }
+                }
+                icon: modelData.icon
+                implicitHeight: root.u(30)
+                cornerRadius: root.u(15)
+                horizontalPadding: root.u(selected ? 10 : 8)
+                accentColor: selected ? root.m.accent : root.plugin.theme.surface0
+                textColor: selected ? root.plugin.theme.crust : root.plugin.theme.text
+                Accessible.role: Accessible.PageTab
+                Accessible.name: root.plugin.t(modelData.key)
+                Accessible.selected: selected
+                Accessible.onPressAction: clicked()
+                onClicked: {
+                    root.choosing = false;
+                    root.m.showPage(modelData.key);
+                }
+            }
+        }
+            }
+        }
+        FileBadge {
+            plugin: root.plugin
+            visible: root.m.hasFiles && !root.configuring
+            onShowShelf: root.reveal()
+        }
+        IconAction {
+            id: settingsButton
+            visible: !root.configuring
+            plugin: root.plugin
+            label: root.plugin.t("settings")
+            icon: "󰒓"
+            size: root.u(28)
+            onClicked: root.m.preferencesOpen = true
+        }
+        IconAction {
+            id: expandButton
+            plugin: root.plugin
+            label: root.plugin.t("collapse")
+            icon: "󰅀"
+            rotation: root.m.expanded !== root.atBottom ? 180 : 0
+            Behavior on rotation { NumberAnimation { duration: root.ms; easing.type: Easing.OutCubic } }
+            size: root.u(28)
+            onClicked: root.m.togglePanel()
+        }
+        IconAction {
+            id: closeButton
+            plugin: root.plugin
+            label: root.plugin.t("close")
+            icon: "󰅖"
+            size: root.u(28)
+            onClicked: root.m.hide()
+        }
+    }
+    ColumnLayout {
+        id: body
+        objectName: "islandPageBody"
+        Layout.fillWidth: true
+        spacing: root.spacing
+        opacity: pageShift.alpha
+        transform: PageSlide {
+            id: pageShift
+            position: !root.panelExpanded ? -1 : root.configuring ? 6 :
+                ["player", "chat", "notes", "calendar", "phone", "notice"].indexOf(root.m.page)
+            distance: root.u(30)
+            ms: root.ms
+            onPositionChanged: root.pageMoved()
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: root.configuring
+            visible: active
+            sourceComponent: PreferencesView {
+                plugin: root.plugin
+                limit: root.available - root.u(86)
+            }
+        }
+
+        Loader {
+            // IslandLayer owns the entrance. Destroy private views as soon as
+            // their screen closes instead of retaining a second animated copy.
+            id: toolLoader
+            objectName: "islandToolLoader"
+            Layout.fillWidth: true
+            active: root.tools && root.panelExpanded
+            visible: active
+            sourceComponent: root.m.page === "notes" ? noteView :
+                root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
+                root.m.page === "notice" ? noticeView : chatView
+        }
+        Component { id: phoneView; PhonePanel { m: root.m; limit: root.available - root.u(70) } }
+        Component { id: noticeView; MessagePanel { m: root.m; limit: root.available - root.u(70) } }
+        Component { id: noteView; NotesPanel { m: root.m; limit: root.available - root.u(70) } }
+        Component { id: agendaView; AgendaPanel { m: root.m; limit: root.available - root.u(70) } }
+        Component { id: chatView; ChatPanel { m: root.m; limit: root.available - root.u(70) } }
+        ColumnLayout {
+            id: detail
+            Layout.fillWidth: true
+            visible: !root.configuring && !root.tools && root.showTrack
+            spacing: root.u(10)
+            RowLayout {
+                id: track
+                Layout.fillWidth: true
+                spacing: root.u(14)
+                Cover {
+                    visible: root.m.option("showCover") && root.width >= root.u(220)
+                    plugin: root.plugin
+                    url: visible && root.visible ? root.m.cover : ""
+                    Layout.preferredWidth: root.u(72)
+                    Layout.preferredHeight: Layout.preferredWidth
+                }
+                ColumnLayout {
+                    spacing: root.u(2)
+                    Layout.fillWidth: true
+                    PluginText {
+                        id: fullTitle
+                        color: root.m.foreground
+                        onTextChanged: if (visible && root.ms) titleEnter.restart()
+                        ParallelAnimation {
+                            id: titleEnter
+                            NumberAnimation { target: fullTitle; property: "opacity"; from: 0.2; to: 1; duration: root.ms; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: titleRise; property: "y"; from: root.u(6); to: 0; duration: root.ms; easing.type: Easing.OutCubic }
+                        }
+                        transform: Translate { id: titleRise }
+                        Layout.fillWidth: true
+                        textFormat: Text.PlainText
+                        font.pixelSize: root.u(17)
+                        font.weight: Font.Bold
+                        elide: Text.ElideRight
+                        maximumLineCount: 2
+                        wrapMode: Text.Wrap
+                        text: root.m.title || root.m.sourceName
+                    }
+                    PluginText {
+                        Layout.fillWidth: true
+                        textFormat: Text.PlainText
+                        font.pixelSize: root.u(12)
+                        color: root.m.secondary
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
+                        text: root.m.subtitle || root.plugin.t(root.m.playing ? "playing" : "paused")
+                    }
+                }
+                SpectrumBars {
+                    plugin: root.plugin
+                    active: root.showBars && root.width >= root.u(260)
+                    visible: active
+                    Layout.preferredHeight: root.u(32)
+                }
+            }
+            PluginButton {
+                id: sourceButton
+                visible: root.showTrack && root.m.players.length > 0
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                accentColor: root.plugin.theme.surface0
+                textColor: root.plugin.theme.text
+                icon: root.choosing ? "󰅃" : "󰅀"
+                text: (root.m.selected ? "" : root.plugin.t("auto") + " · ") + root.m.sourceName
+                Accessible.name: root.plugin.t("source") + " " + text
+                Accessible.role: Accessible.Button
+                Accessible.onPressAction: clicked()
+                onClicked: root.choosing = !root.choosing
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                opacity: sourceShift.alpha
+                transform: PageSlide {
+                    id: sourceShift
+                    position: root.choosing ? 1 : 0
+                    ms: root.ms
+                    distance: root.u(13)
+                    vertical: true
+                }
+                Sources {
+                    id: sources
+                    Layout.fillWidth: true
+                    visible: root.choosing
+                    plugin: root.plugin
+                    m: root.m
+                    onChosen: root.choosing = false
+                }
+                Transport {
+                    id: transport
+                    Layout.fillWidth: true
+                    visible: root.showTrack && !root.choosing
+                    plugin: root.plugin
+                    m: root.m
+                }
+            }
+
+        }
+    }
+
+}

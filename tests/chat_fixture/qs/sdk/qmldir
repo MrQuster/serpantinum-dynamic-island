@@ -1,0 +1,5 @@
+module qs.sdk
+PluginButton 1.0 PluginButton.qml
+PluginIcon 1.0 PluginIcon.qml
+PluginText 1.0 PluginText.qml
+PluginIconButton 1.0 PluginIconButton.qml

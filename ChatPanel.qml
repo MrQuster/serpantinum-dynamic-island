@@ -1,0 +1,317 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import qs.sdk
+import "Chat.js" as Chat
+
+ColumnLayout {
+    id: chat
+    required property var m
+    required property int limit
+    readonly property var ai: m.ai
+    readonly property var api: m.plugin
+    readonly property string issue: !ai.allowed ? "blockedHint" : ai.monitorError ? "ai_" + ai.monitorError :
+        !ai.online && ai.provider !== "ollama" ? "networkHint" :
+        ai.clientState(ai.provider) === "needsAgy" ? "ai_needsAgy" :
+        ai.clientState(ai.provider) === "missing" ? "missingHint" : ""
+    readonly property bool handoff: ai.handoff
+    property bool picking: false
+    property bool confirming: false
+    property bool argvConfirmed: false
+    function u(n) { return Math.round(api.s(n)); }
+    function send() {
+        if (!ai.canSend || !input.text.trim() || input.length > 8000) return;
+        if (handoff && !argvConfirmed) {
+            argvConfirmed = true;
+            return;
+        }
+        if (ai.send(input.text, handoff && argvConfirmed)) {
+            argvConfirmed = false;
+            input.clear();
+            transcript.follow = true;
+            scrollEnd();
+        }
+    }
+    function scrollEnd() {
+        Qt.callLater(function() {
+            if (transcript.follow)
+                transcript.contentY = Math.max(0, transcript.contentHeight - transcript.height);
+        });
+    }
+    spacing: u(9)
+    onVisibleChanged: { argvConfirmed = false; if (visible) scrollEnd(); }
+    Connections {
+        target: chat.ai
+        function onThreadChanged() {
+            if (!chat.picking) chatShift.enter(1);
+            chat.confirming = false;
+            chat.argvConfirmed = false;
+            input.text = chat.ai.drafts[chat.ai.thread] || "";
+            transcript.follow = true;
+            chat.scrollEnd();
+        }
+        function onResetInput() { input.clear(); }
+        function onScrolled() { chat.scrollEnd(); }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: chat.u(6)
+        PluginButton {
+            id: providersButton
+            objectName: "providersButton"
+            enabled: !chat.ai.busy
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            text: (chat.ai.model ? Chat.shortNames[chat.ai.provider] : Chat.names[chat.ai.provider]) + " · " + (chat.ai.model || chat.api.t("autoModel"))
+            maxTextWidth: Math.max(chat.u(80), width - chat.u(56))
+            icon: chat.picking ? "󰅃" : "󰅀"
+            accentColor: chat.api.theme.surface0
+            textColor: chat.api.theme.text
+            onClicked: { chat.picking = !chat.picking; chat.confirming = false; }
+        }
+        PluginButton {
+            id: newChat
+            visible: !chat.picking && !chat.ai.current
+            enabled: !!(chat.ai.rows.length || chat.ai.draft)
+            icon: chat.confirming ? "󰄬" : "󰐕"
+            text: chat.api.t(chat.confirming ? "clearChat" : "newChat")
+            horizontalPadding: chat.u(10)
+            accentColor: chat.confirming ? chat.api.theme.red : chat.api.theme.surface0
+            textColor: chat.confirming ? chat.api.theme.crust : chat.api.theme.text
+            onClicked: {
+                if (chat.confirming) { chat.ai.clear(); chat.confirming = false; }
+                else { chat.confirming = true; confirmTimeout.restart(); }
+            }
+        }
+        Timer { id: confirmTimeout; interval: 3500; onTriggered: chat.confirming = false }
+    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: chat.spacing
+        opacity: chatShift.alpha
+        transform: PageSlide {
+            id: chatShift
+            position: chat.picking ? 1 : 0
+            ms: chat.m.motionMs
+            distance: chat.u(16)
+            vertical: true
+        }
+        Loader {
+            active: chat.picking
+            visible: active
+            Layout.fillWidth: true
+            sourceComponent: ProviderPicker {
+                m: chat.m
+                onAccepted: chat.picking = false
+            }
+        }
+
+        PluginButton {
+            id: otherActivity
+            visible: !chat.picking && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
+            readonly property string other: chat.ai.activity.find(key => key !== chat.ai.provider) || ""
+            icon: "󰚩"
+            text: other ? Chat.names[other] + " · " + chat.api.t(chat.ai.clientState(other)) : ""
+            Layout.fillWidth: true
+            accentColor: chat.api.theme.surface0
+            textColor: chat.m.accent
+            onClicked: chat.ai.choose(other)
+        }
+
+        Flickable {
+            id: transcript
+            property bool follow: true
+            visible: !chat.picking
+            Layout.fillWidth: true
+            implicitHeight: Math.max(chat.u(76), Math.min(chat.u(214), chat.limit - composer.height - chat.u(otherActivity.visible ? 156 : 115)))
+            contentWidth: width
+            contentHeight: Math.max(height, messages.implicitHeight)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+            onMovementEnded: follow = atYEnd
+            onContentHeightChanged: chat.scrollEnd()
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ColumnLayout {
+                visible: !chat.ai.rows.length && !chat.ai.current
+                anchors.centerIn: parent
+                width: parent.width - chat.u(36)
+                spacing: chat.u(6)
+                PluginIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: transcript.height > chat.u(102)
+                    text: chat.issue ? "󰀦" : "󰚩"
+                    font.pixelSize: chat.u(28)
+                    color: chat.m.tint
+                }
+                PluginText {
+                    Layout.fillWidth: true
+                    text: Chat.names[chat.ai.provider] + " · " + chat.api.t(chat.ai.clientState(chat.ai.provider))
+                    horizontalAlignment: Text.AlignHCenter
+                    font.weight: Font.DemiBold
+                    color: chat.m.foreground
+                    font.pixelSize: chat.u(14)
+                    elide: Text.ElideRight
+                }
+                PluginText {
+                    Layout.fillWidth: true
+                    text: chat.api.t(chat.issue || (chat.handoff ? "handoffHint" : chat.ai.provider === "ollama" ? "ollamaHint" : "aiHint"))
+                    color: chat.m.secondary
+                    font.pixelSize: chat.u(12)
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                }
+            }
+            Column {
+                id: messages
+                width: transcript.width - chat.u(10)
+                spacing: chat.u(9)
+                Repeater {
+                    model: chat.ai.rows
+                    delegate: Item {
+                        id: bubble
+                        required property var modelData
+                        readonly property bool own: modelData.role === "user"
+                        readonly property bool status: modelData.role === "status"
+                        width: messages.width
+                        height: body.implicitHeight + chat.u(own ? 14 : 4)
+                        Rectangle {
+                            visible: bubble.own
+                            anchors.right: parent.right
+                            width: body.width + chat.u(22)
+                            height: parent.height
+                            radius: chat.u(14)
+                            color: chat.api.theme.surface0
+                        }
+                        TextEdit {
+                            id: body
+                            x: bubble.own ? parent.width - width - chat.u(11) : chat.u(3)
+                            y: chat.u(bubble.own ? 7 : 2)
+                            width: bubble.own ? Math.min(implicitWidth, parent.width * 0.82) : parent.width - chat.u(6)
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.Wrap
+                            textFormat: TextEdit.PlainText
+                            text: bubble.status ? chat.api.t("ai_" + bubble.modelData.text) : bubble.modelData.text
+                            font.family: chat.api.theme.fontFamily
+                            font.pixelSize: chat.u(bubble.status ? 12 : 13)
+                            color: bubble.own ? chat.api.theme.text : bubble.status ? chat.m.tint : chat.m.foreground
+                            selectionColor: chat.m.accent
+                            selectedTextColor: chat.api.theme.crust
+                        }
+                    }
+                }
+                PluginText {
+                    visible: chat.ai.current && !!text
+                    text: chat.ai.current ? chat.ai.answer : ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    width: messages.width
+                    color: chat.m.foreground
+                    font.pixelSize: chat.u(13)
+                }
+                Row {
+                    visible: chat.ai.current
+                    spacing: chat.u(7)
+                    PluginText {
+                        text: chat.api.t(chat.ai.cancelled ? "stopping" : "busy")
+                        color: chat.m.secondary
+                        font.pixelSize: chat.u(12)
+                    }
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            id: dot
+                            required property int index
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: chat.u(5)
+                            height: width
+                            radius: width / 2
+                            color: chat.m.tint
+                            SequentialAnimation on opacity {
+                                running: dot.visible && chat.m.motionMs > 0
+                                loops: Animation.Infinite
+                                PauseAnimation { duration: dot.index * 130 }
+                                NumberAnimation { from: 0.3; to: 1; duration: 310 }
+                                NumberAnimation { from: 1; to: 0.3; duration: 310 }
+                                PauseAnimation { duration: (2 - dot.index) * 130 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        PluginText {
+            visible: !chat.picking && (chat.argvConfirmed || !!chat.issue && chat.ai.rows.length > 0 || input.length > 8000 || chat.handoff && chat.ai.rows.length > 0)
+            text: chat.api.t(chat.argvConfirmed ? "confirmArgvHint" : input.length > 8000 ? "ai_invalid" : chat.issue || "handoffHint")
+            wrapMode: Text.Wrap
+            color: chat.m.secondary
+            font.pixelSize: chat.u(11)
+            Layout.fillWidth: true
+        }
+        Rectangle {
+            id: composer
+            Layout.fillWidth: true
+            visible: !chat.picking
+            implicitHeight: Math.max(chat.u(44), Math.min(chat.u(104), input.implicitHeight + chat.u(12)))
+            color: chat.api.theme.surface0
+            radius: chat.u(18)
+            ScrollView {
+                id: inputBox
+                anchors.left: parent.left
+                anchors.right: sendButton.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.margins: chat.u(6)
+                anchors.leftMargin: chat.u(12)
+                clip: true
+                contentWidth: availableWidth
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                TextArea {
+                    id: input
+                    objectName: "chatInput"
+                    padding: chat.u(6)
+                    leftPadding: 0
+                    font.family: chat.api.theme.fontFamily
+                    font.pixelSize: chat.u(13)
+                    color: chat.api.theme.text
+                    placeholderTextColor: chat.api.theme.subtext0
+                    selectionColor: chat.m.accent
+                    selectedTextColor: chat.api.theme.crust
+                    background: null
+                    selectByMouse: true
+                    wrapMode: TextEdit.Wrap
+                    textFormat: TextEdit.PlainText
+                    placeholderText: chat.api.t(chat.handoff ? "askAgent" : "ask")
+                    Accessible.name: placeholderText
+                    Component.onCompleted: text = chat.ai.draft
+                    onTextChanged: { chat.argvConfirmed = false; if (activeFocus) chat.ai.saveDraft(text); }
+                    Keys.onPressed: event => {
+                        if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) return;
+                        if (event.modifiers & Qt.ShiftModifier) return;
+                        if (!chat.m.option("enterSends") && !(event.modifiers & Qt.ControlModifier)) return;
+                        event.accepted = true;
+                        if (!chat.argvConfirmed && !event.isAutoRepeat) chat.send();
+                    }
+                }
+            }
+            IconAction {
+                id: sendButton
+                objectName: "chatSend"
+                anchors.right: parent.right
+                anchors.rightMargin: chat.u(6)
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: chat.u(6)
+                plugin: chat.api
+                primary: true
+                icon: chat.ai.busy ? "󰓛" : chat.handoff ? "󰏌" : "󰁝"
+                label: chat.api.t(chat.ai.busy ? "stop" : chat.argvConfirmed ? "confirmArgv" : chat.handoff ? "sendTask" : "send")
+                enabled: chat.ai.busy ? !chat.ai.cancelled : chat.ai.canSend && !!input.text.trim() && input.length <= 8000
+                onClicked: if (chat.ai.busy) chat.ai.cancel(); else chat.send()
+            }
+        }
+    }
+
+}
