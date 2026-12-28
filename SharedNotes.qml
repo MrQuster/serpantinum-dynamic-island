@@ -15,6 +15,7 @@ Item {
     property bool missing: false
     property bool editing: false
     property var original: null
+    property string incomingText: ""
     property string title: ""
     property string note: ""
     property bool pinned: false
@@ -35,6 +36,7 @@ Item {
             persist.stop();
             editing = false;
             if (!dirty) reset(null);
+            incomingText = "";
             file.path = "";
             rows = [];
             ready = false;
@@ -105,6 +107,14 @@ Item {
             }
         }
         rows = next;
+        if (incomingText && !dirty) {
+            const text = incomingText;
+            incomingText = "";
+            select(null);
+            modify("title", text.trim().split("\n")[0].slice(0, 60));
+            modify("note", text);
+            return;
+        }
         if (!original) return;
         const fresh = rows.find(row => row.id === original.id);
         if (Native.same(fresh, original)) return;

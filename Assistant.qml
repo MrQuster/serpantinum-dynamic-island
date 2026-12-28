@@ -41,6 +41,7 @@ Item {
     property string monitorError: ""
     property bool cancelled: false
     property bool completed: false
+    signal restored()
     signal scrolled()
     signal resetInput()
 
@@ -54,11 +55,13 @@ Item {
     }
     function saveDraft(value) {
         const next = Object.assign({}, drafts);
+        delete next[thread];
         next[thread] = value;
         drafts = next;
     }
     function updateRows(key, entries) {
         const next = Object.assign({}, threads);
+        delete next[key];
         next[key] = entries.slice(-40);
         threads = next;
         scrolled();

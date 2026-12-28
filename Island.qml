@@ -44,7 +44,10 @@ IslandWindow {
     readonly property int padY: u(expanded ? 13 : compact || activityOnly ? 7 : 6)
     readonly property int primaryHeight: expanded ? panel.height : small ? handle.height : activityOnly ? aiLine.height : compact ? mini.height : 0
     readonly property int infoHeight: brief ? statusLine.height + (solo ? 0 : u(8)) : 0
-    readonly property int targetWidth: expanded ? panelWidth : small ? Metrics.boundedWidth(u(m.hasFiles ? 134 : 112), maxWidth)
+    readonly property bool split: m.option("splitActivities") && !expanded && !brief && !shelfOpen
+    readonly property int railRoom: maxWidth - mainWidth
+    readonly property int targetWidth: Math.min(maxWidth, mainWidth + (rail.implicitWidth ? rail.implicitWidth + u(6) : 0))
+    readonly property int mainWidth: expanded ? panelWidth : small ? Metrics.boundedWidth(u(m.hasFiles ? 134 : 112), maxWidth)
         : activityOnly && !shelfOpen ? Math.min(maxWidth, u(m.hasFiles ? 302 : 256))
         : solo ? Math.min(maxWidth, u(m.volumeVisible || m.hud.kind === "lock" ? 228 : 332)) : compactWidth
     readonly property int targetHeight: Math.max(1, Math.min(metrics.height, Math.ceil(2 * padY + primaryHeight + infoHeight
@@ -126,7 +129,7 @@ IslandWindow {
     readonly property int corner: m.option("shape") === "theme" ? plugin.theme.borderRadius
         : m.option("shape") === "soft" ? u(12) : u(shelfOpen || expanded || (brief && !solo) ? 25 : 32)
     property real frameCorner: 0
-    implicitWidth: animated ? Math.min(maxWidth, panelFootprint) : targetWidth
+    implicitWidth: animated ? Math.min(maxWidth, Math.max(panelFootprint, targetWidth)) : targetWidth
     implicitHeight: animated ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
     // Only a shortcut editor owns the keyboard exclusively. Its transparent
     // margins dismiss it on press, including above a fullscreen application.
@@ -198,7 +201,7 @@ IslandWindow {
     Timer {
         id: reveal
         interval: root.m.option("revealMs")
-        onTriggered: if (hover.hovered && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
+        onTriggered: if (hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
     }
     Timer {
         id: linger
@@ -230,8 +233,31 @@ IslandWindow {
         x: root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
         y: root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
-        color: root.configuring ? root.plugin.theme.base : root.m.background
-        Behavior on color { ColorAnimation { duration: Math.round(root.ms * 0.75) } }
+        color: "transparent"
+        property real extra: rail.implicitWidth > 0 ? rail.implicitWidth + root.u(6) : 0
+        Behavior on extra { NumberAnimation { duration: root.ms; easing.type: Easing.OutCubic } }
+        readonly property int bodyWidth: Math.max(1, width - extra)
+        Rectangle {
+            width: shell.bodyWidth
+            height: shell.height
+            radius: shell.radius
+            color: root.configuring ? root.plugin.theme.base : root.m.background
+            Behavior on color { ColorAnimation { duration: Math.round(root.ms * 0.75) } }
+        }
+        ActivityRail {
+            id: rail
+            m: root.m
+            outputName: root.outputName
+            anchors.verticalCenter: parent.verticalCenter
+            x: shell.bodyWidth + root.u(6)
+            showTimer: root.split && root.m.clock.active && root.railRoom >= root.u(110)
+            showAgent: root.split && root.showTrack && root.m.aiVisible &&
+                root.railRoom >= root.u(42 + (showTimer ? 109 : 0))
+            showBattery: root.split && root.m.clock.devices.length > 0 &&
+                root.railRoom >= root.u(84 + (showTimer ? 109 : 0) + (showAgent ? 41 : 0))
+            opacity: implicitWidth ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Math.round(root.ms * 0.75) } }
+        }
         clip: true
         focus: root.expanded
         Keys.onEscapePressed: event => {
@@ -258,12 +284,13 @@ IslandWindow {
 
         IslandLayer {
             id: handle
+            x: Math.round((shell.bodyWidth - width) / 2)
             active: root.small
             ms: root.ms
             inset: root.u(6)
             atBottom: root.bottom
             height: root.u(22)
-            width: Math.max(1, Math.min(root.targetWidth - 2, root.u(root.m.hasFiles ? 118 : 96)))
+            width: Math.max(1, Math.min(root.mainWidth - 2, root.u(root.m.hasFiles ? 118 : 96)))
             Accessible.role: Accessible.Button
             Accessible.name: (root.clockEnabled ? clockText.text + " · " : "")
                 + root.m.tr(root.m.resumePlayer ? "expand" : "chat")
@@ -305,18 +332,30 @@ IslandWindow {
                 anchors.fill: parent
                 z: -1 // FileBadge remains an independent click target.
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { root.m.panelOutput = root.outputName; root.m.show(); }
+                onClicked: {
+                    root.m.panelOutput = root.outputName;
+                    if (root.m.option("gestures")) clockClick.restart();
+                    else root.m.show();
+                }
+                onDoubleClicked: event => {
+                    if (!root.m.option("gestures")) return;
+                    clockClick.stop();
+                    root.m.panelOutput = root.outputName;
+                    root.m.showPage("calendar");
+                }
+                Timer { id: clockClick; interval: 240; onTriggered: if (root.small && !root.m.sessionLocked) root.m.show() }
             }
         }
 
         IslandLayer {
             id: aiLine
+            x: Math.round((shell.bodyWidth - width) / 2)
             active: root.activityOnly
             ms: root.ms
             inset: root.u(7)
             atBottom: root.bottom
             height: root.u(32)
-            width: Math.max(1, (root.activityOnly ? root.targetWidth : root.compactWidth) - root.u(20))
+            width: Math.max(1, (root.activityOnly ? root.mainWidth : root.compactWidth) - root.u(20))
             AgentBadge {
                 id: activeClient
                 outputName: root.outputName
@@ -353,6 +392,7 @@ IslandWindow {
         }
         IslandLayer {
             id: mini
+            x: Math.round((shell.bodyWidth - width) / 2)
             active: root.compact
             ms: root.ms
             inset: root.u(7)
@@ -361,6 +401,7 @@ IslandWindow {
             height: strip.implicitHeight
             Compact {
                 id: strip
+                splitAgent: rail.showAgent
                 outputName: root.outputName
                 anchors.fill: parent
                 plugin: root.plugin
@@ -467,13 +508,26 @@ IslandWindow {
             anchors.fill: parent
             enabled: root.m.shelfEnabled && !root.configuring && !root.m.dragging
             onEntered: drag => {
-                drag.accepted = (drag.hasUrls || drag.formats.includes("text/uri-list"))
+                drag.accepted = (drag.hasUrls || drag.hasText || drag.formats.includes("text/uri-list"))
                     && !!(drag.supportedActions & Qt.CopyAction);
                 if (drag.accepted) drag.accept(Qt.CopyAction);
             }
             onDropped: drop => {
-                if (root.m.dragging || !(drop.supportedActions & Qt.CopyAction)
-                        || !root.m.addFiles(drop.urls || [])) {
+                if (root.m.dragging || !(drop.supportedActions & Qt.CopyAction)) {
+                    drop.accepted = false;
+                    return;
+                }
+                if (!root.m.addFiles(drop.urls || [])) {
+                    const link = (drop.urls || []).map(url => String(url)).filter(url => /^https?:\/\//i.test(url)).join("\n");
+                    const text = link || (!drop.hasUrls && drop.hasText ? drop.text : "");
+                    if (text.trim() && text.length <= 32000) {
+                        root.m.panelOutput = root.outputName;
+                        if (root.m.bridge.accept(text)) {
+                            drop.accept(Qt.CopyAction);
+                            root.revealed = false;
+                            return;
+                        }
+                    }
                     drop.accepted = false;
                     return;
                 }

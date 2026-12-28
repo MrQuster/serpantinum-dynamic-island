@@ -61,3 +61,38 @@ function activity(providers, requestKey) {
     }
     return result;
 }
+
+// Only completed turns and explicit drafts can be restored. Keep a bounded
+// set of recent model conversations and never treat file contents as commands.
+function snapshot(data) {
+    const threads = {}, drafts = {};
+    let budget = 900000;
+    function valid(key) {
+        const slash = key.indexOf("/");
+        return slash > 0 && ids.includes(key.slice(0, slash)) && modelValid(key.slice(slash + 1));
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("history");
+    for (const key of Object.keys(data.drafts || {}).filter(valid).slice(-16)) {
+        const value = data.drafts[key];
+        if (typeof value === "string" && value && value.length <= 8000) drafts[key] = value;
+    }
+    for (const key of Object.keys(data.threads || {}).filter(valid).slice(-16).reverse()) {
+        const rows = data.threads[key];
+        if (!Array.isArray(rows)) continue;
+        const turns = [];
+        for (let n = rows.length - 2; n >= Math.max(0, rows.length - 40); --n) {
+            const q = rows[n], a = rows[n + 1];
+            if (!q || !a || q.role !== "user" || a.role !== "assistant" ||
+                    (rows[n + 2] && rows[n + 2].role === "status") ||
+                    typeof q.text !== "string" || typeof a.text !== "string" ||
+                    q.text.length > 8000 || a.text.length > 128000) continue;
+            if (q.text.length + a.text.length > budget) break;
+            budget -= q.text.length + a.text.length;
+            turns.unshift({role: "user", text: q.text}, {role: "assistant", text: a.text});
+        }
+        if (turns.length) threads[key] = turns;
+    }
+    const ordered = {};
+    for (const key of Object.keys(threads).reverse()) ordered[key] = threads[key];
+    return {threads: ordered, drafts: drafts};
+}

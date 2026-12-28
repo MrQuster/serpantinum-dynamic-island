@@ -41,3 +41,9 @@ function fileIcon(url) {
     if (ext === "pdf") return "󰈦";
     return "󰈔";
 }
+
+function expired(files, pins, added, now, minutes) {
+    if (!(minutes > 0)) return [];
+    return files.filter(url => !pins.includes(url) && Number.isFinite(added[url])
+        && now - added[url] >= minutes * 60000);
+}

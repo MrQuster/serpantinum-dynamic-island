@@ -9,6 +9,7 @@ RowLayout {
     required property var plugin
     required property var m
     required property string outputName
+    property bool splitAgent: false
     required property bool showTrack
     required property bool showBars
     required property bool atBottom
@@ -21,6 +22,29 @@ RowLayout {
     function u(n) { return Math.round(plugin.s(n)); }
     spacing: u(8)
 
+    WheelHandler {
+        enabled: row.visible && row.showTrack && row.m.option("gestures")
+        onWheel: event => {
+            const delta = event.angleDelta;
+            if (delta.x || (event.modifiers & Qt.ShiftModifier)) {
+                if (trackDelay.running) return;
+                const direction = delta.x || delta.y;
+                if (direction < 0) row.m.nextTrack();
+                else if (direction > 0) row.m.previousTrack();
+                trackDelay.restart();
+            } else if (delta.y && row.m.audioAllowed && row.plugin.audio) {
+                const audio = row.plugin.audio;
+                const limit = Math.max(1, audio.volume);
+                audio.setVolume(Math.max(0, Math.min(limit, audio.volume + Math.sign(delta.y) * 0.05)));
+            }
+        }
+    }
+    Timer { id: trackDelay; interval: 300 }
+    TapHandler {
+        enabled: row.visible && row.showTrack && row.m.option("gestures")
+        acceptedButtons: Qt.MiddleButton
+        onTapped: row.m.togglePlayback()
+    }
     Item {
         id: titleArea
         Layout.fillWidth: true
@@ -102,7 +126,7 @@ RowLayout {
     AgentBadge {
         outputName: row.outputName
         m: row.m
-        visible: row.m.aiVisible
+        visible: row.m.aiVisible && !row.splitAgent
     }
     FileBadge {
         id: fileCounter

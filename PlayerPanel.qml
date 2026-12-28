@@ -71,6 +71,7 @@ ColumnLayout {
         Repeater {
             model: [
                 {key:"player", icon:"󰎆"}, {key:"chat", icon:"󰚩"},
+                {key:"timer", icon:"󰔟"}, {key:"translate", icon:"󰗊"},
                 {key:"notes", icon:"󰏫"}, {key:"calendar", icon:"󰃭"},
                 {key:"phone", icon:"󰏲"}, {key:"notice", icon:"󰂚"}
             ]
@@ -148,8 +149,8 @@ ColumnLayout {
         opacity: pageShift.alpha
         transform: PageSlide {
             id: pageShift
-            position: !root.panelExpanded ? -1 : root.configuring ? 6 :
-                ["player", "chat", "notes", "calendar", "phone", "notice"].indexOf(root.m.page)
+            position: !root.panelExpanded ? -1 : root.configuring ? 8 :
+                ["player", "chat", "timer", "translate", "notes", "calendar", "phone", "notice"].indexOf(root.m.page)
             distance: root.u(30)
             ms: root.ms
             onPositionChanged: root.pageMoved()
@@ -175,10 +176,13 @@ ColumnLayout {
             Layout.fillWidth: true
             active: root.tools && root.panelExpanded
             visible: active
-            sourceComponent: root.m.page === "notes" ? noteView :
+            sourceComponent: root.m.page === "timer" ? clockView :
+                root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
                 root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
                 root.m.page === "notice" ? noticeView : chatView
         }
+        Component { id: clockView; ClockPanel { m: root.m } }
+        Component { id: textView; TextPanel { m: root.m } }
         Component { id: phoneView; PhonePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: noticeView; MessagePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: noteView; NotesPanel { m: root.m; limit: root.available - root.u(70) } }

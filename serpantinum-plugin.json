@@ -2,7 +2,7 @@
   "schema": 1,
   "api": 1,
   "id": "mrquster.dynamic-island",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "name": "Dynamic Island",
   "description": "@description",
   "authors": [
@@ -23,7 +23,8 @@
     "audio",
     "notifications",
     "exec",
-    "network"
+    "network",
+    "ipc"
   ],
   "main": "Main.qml",
   "contributes": {

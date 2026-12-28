@@ -11,6 +11,8 @@ const pages = [
         { key: "background", initial: "base", choices: ["base", "mantle", "crust", "surface0"] },
         { key: "motion", initial: "smooth", choices: ["off", "quick", "smooth", "relaxed"] },
         { key: "idleHandle", initial: true, hint: "idleDesc" },
+        { key: "splitActivities", initial: true },
+        { key: "gestures", initial: true, hint: "gestureHint" },
         { key: "idleClock", initial: true, when: "idleHandle" },
         { key: "autoCollapse", initial: true, hint: "autoCollapseHint" },
         { key: "collapseDelay", initial: 2, min: 1, max: 10, step: 1, unit: "sec", when: "autoCollapse" }
@@ -32,9 +34,12 @@ const pages = [
         { key: "revealMs", initial: 180, min: 0, max: 800, step: 20, unit: "ms", when: "shelfEnabled" },
         { key: "lingerMs", initial: 300, min: 0, max: 1500, step: 50, unit: "ms", when: "shelfEnabled" },
         { key: "maxRows", initial: 4, min: 1, max: 6, when: "shelfEnabled" },
+        { key: "imagePreview", initial: true, when: "shelfEnabled" },
+        { key: "expiry", initial: 0, min: 0, max: 120, step: 5, unit: "minutes", when: "shelfEnabled", hint: "expiryHint" },
         { key: "showFileIcon", initial: true, when: "shelfEnabled" }
     ] },
     { key: "signals", fields: [
+        { key: "headphones", initial: true, hint: "headphoneHint" },
         { key: "volumeHud", initial: false, hint: "volumeDesc" },
         { key: "capsHud", initial: true },
         { key: "notices", initial: false, hint: "noticesDesc" },
@@ -44,6 +49,7 @@ const pages = [
     ] },
     { key: "assistants", fields: [
         { key: "provider", initial: "codex", choices: ["codex","claude","opencode","antigravity","gemini","ollama"] },
+        { key: "saveHistory", initial: false, hint: "saveHint" },
         { key: "aiWatch", initial: false, hint: "watchDesc" },
         { key: "aiIndicator", initial: true, hint: "indicatorDesc" },
         { key: "enterSends", initial: true, hint: "enterDesc" }

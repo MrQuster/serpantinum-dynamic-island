@@ -43,8 +43,15 @@ ColumnLayout {
                 transcript.contentY = Math.max(0, transcript.contentHeight - transcript.height);
         });
     }
+    // Coalesce stream updates before laying out a long, selectable answer.
+    // Assistant retains every chunk, even while this panel is hidden.
+    function showAnswer() {
+        liveReply.text = visible && ai.current ? ai.answer : "";
+        if (visible) scrollEnd();
+    }
+    Timer { id: streamFrame; interval: 32; onTriggered: chat.showAnswer() }
     spacing: u(9)
-    onVisibleChanged: { argvConfirmed = false; if (visible) scrollEnd(); }
+    onVisibleChanged: { argvConfirmed = false; showAnswer(); }
     Connections {
         target: chat.ai
         function onThreadChanged() {
@@ -55,8 +62,20 @@ ColumnLayout {
             transcript.follow = true;
             chat.scrollEnd();
         }
+        function onRestored() {
+            if (!input.text) input.text = chat.ai.draft;
+            chat.scrollEnd();
+        }
         function onResetInput() { input.clear(); }
-        function onScrolled() { chat.scrollEnd(); }
+        function onDraftChanged() {
+            if (!input.activeFocus && input.text !== chat.ai.draft) input.text = chat.ai.draft;
+        }
+        function onCurrentChanged() { chat.showAnswer(); }
+        function onScrolled() {
+            if (!chat.visible) return;
+            if (!chat.ai.current) chat.showAnswer();
+            else if (!streamFrame.running) streamFrame.start();
+        }
     }
 
     RowLayout {
@@ -161,7 +180,7 @@ ColumnLayout {
                 }
                 PluginText {
                     Layout.fillWidth: true
-                    text: chat.m.tr(chat.issue || (chat.handoff ? "handoffHint" : chat.ai.provider === "ollama" ? "ollamaHint" : "aiHint"))
+                    text: chat.m.tr(chat.issue || (chat.handoff ? "handoffHint" : chat.m.option("saveHistory") ? "savedHint" : chat.ai.provider === "ollama" ? "ollamaHint" : "aiHint"))
                     color: chat.m.secondary
                     font.pixelSize: chat.u(12)
                     horizontalAlignment: Text.AlignHCenter
@@ -207,11 +226,14 @@ ColumnLayout {
                         }
                     }
                 }
-                PluginText {
+                TextEdit {
+                    id: liveReply
+                    readOnly: true
+                    selectByMouse: true
+                    font.family: chat.api.theme.fontFamily
                     visible: chat.ai.current && !!text
-                    text: chat.ai.current ? chat.ai.answer : ""
-                    textFormat: Text.PlainText
-                    wrapMode: Text.Wrap
+                    textFormat: TextEdit.PlainText
+                    wrapMode: TextEdit.Wrap
                     width: messages.width
                     color: chat.m.foreground
                     font.pixelSize: chat.u(13)
@@ -254,6 +276,14 @@ ColumnLayout {
             color: chat.m.secondary
             font.pixelSize: chat.u(11)
             Layout.fillWidth: true
+        }
+        PluginText {
+            Layout.fillWidth: true
+            visible: !!chat.m.history && (chat.m.history.failed || chat.m.history.requested && !chat.m.history.allowed)
+            text: chat.m.tr("historyError")
+            wrapMode: Text.Wrap
+            color: chat.m.secondary
+            font.pixelSize: chat.u(11)
         }
         Rectangle {
             id: composer

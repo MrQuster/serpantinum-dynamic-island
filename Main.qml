@@ -1,4 +1,6 @@
 import QtQuick
+import Quickshell.Bluetooth
+import "Activity.js" as Activity
 import qs.sdk
 import qs as Shell
 import "Files.js" as Files
@@ -10,6 +12,22 @@ import "Options.js" as Options
 PluginMain {
     id: root
 
+    readonly property alias archive: archiveJob
+    ArchiveJob { id: archiveJob; host: root }
+    readonly property alias history: historyStore
+    HistoryStore { id: historyStore; host: root }
+    readonly property alias clock: clockState
+    readonly property alias bridge: textState
+    FocusClock {
+        id: clockState
+        host: root
+        devices: {
+            if (!root.ready || !root.option("headphones") || !root.plugin.permissions.has("network")) return [];
+            const adapter = Bluetooth.defaultAdapter;
+            return adapter && adapter.enabled ? Activity.headphones(adapter.devices.values) : [];
+        }
+    }
+    TextBridge { id: textState; host: root }
     readonly property alias hud: statusDisplay
     Indicators { id: statusDisplay; host: root }
     readonly property alias ai: client
@@ -162,6 +180,13 @@ PluginMain {
         if (seekable && isFinite(seconds)) target.position = Math.max(0, Math.min(duration, seconds));
     }
 
+    property var addedAt: ({})
+    Timer {
+        running: root.option("expiry") > 0 && root.files.length > root.pins.length && !root.dragging
+        interval: 10000
+        repeat: true
+        onTriggered: root.forgetFiles(Files.expired(root.files, root.pins, root.addedAt, Date.now(), root.option("expiry")))
+    }
     property var files: []
     property var pins: []
     property int dragSequence: 0
@@ -190,17 +215,20 @@ PluginMain {
             plugin.setSetting("pinnedFiles", pins);
         }
         files = files.filter(f => !urls.includes(f));
+        for (const url of urls) delete addedAt[url];
     }
     function addFiles(urls) {
         if (!shelfEnabled) return false;
         const valid = Files.uniqueUrls(urls);
         if (!valid.length) return false;
         const added = valid.filter(url => !files.includes(url));
+        for (const url of valid) addedAt[url] = Date.now();
         if (added.length) files = added.concat(files);
         return true;
     }
     function pin(url) {
         if (!files.includes(url)) return;
+        addedAt[url] = Date.now();
         pins = pins.includes(url) ? pins.filter(p => p !== url) : pins.concat([url]);
         plugin.setSetting("pinnedFiles", pins);
     }
@@ -297,7 +325,7 @@ PluginMain {
         collapseIfEmpty();
     }
     readonly property bool wanted: ready && !hidden && !sessionLocked && (expanded || visiblePlayer
-        || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
+        || clock.active || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
     function updatePause() {
         if (playing || !resumePlayer || !pausedSec) pauseDelay.stop();
         else if (ready) pauseDelay.restart();
@@ -362,6 +390,8 @@ PluginMain {
         function playPause() { root.togglePlayback(); return "ok"; }
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
+        function timer() { root.showPage("timer", true); return "ok"; }
+        function translate() { root.showPage("translate", true); return "ok"; }
         function phone() { root.showPage("phone", true); return "ok"; }
         function notes() { root.showPage("notes", true); return "ok"; }
         function calendar() { root.showPage("calendar", true); return "ok"; }

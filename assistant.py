@@ -239,6 +239,13 @@ class Response:
         elif self.provider == "codex":
             if kind == "turn.completed":
                 self.completed = True
+            elif kind == "item.updated":
+                item = event.get("item")
+                # Some clients emit cumulative final-answer snapshots before
+                # item.completed. Ignore commentary, tool output and reasoning.
+                if (isinstance(item, dict) and item.get("type") == "agent_message"
+                        and item.get("phase") == "final_answer" and isinstance(item.get("text"), str)):
+                    self.append(item["text"], replace=True)
             elif kind == "item.completed":
                 item = event.get("item")
                 if not isinstance(item, dict):

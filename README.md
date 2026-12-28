@@ -9,12 +9,23 @@ A compact panel for Serpantinum 2.8.0 and later. Control the current track, drop
 The plugin ID is `mrquster.dynamic-island`. To install directly from this repository, review the code and run
 
 ```sh
-serpantinum plugin install MrQuster/serpantinum-dynamic-island
+serpantinum plugin install MrQuster/serpantinum-dynamic-island@main
 ```
 
 Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation at a time. For development, run `serpantinum plugin link .` in a local checkout instead of installing a second copy.
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Click outside the panel on either display or press Escape to release the keyboard. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
+
+## Dynamic Island 0.2.0
+
+The marketplace installs the latest approved version. The GitHub command above installs directly from this repository.
+
+- Choose Timer for a countdown, stopwatch or 25-minute focus session. Start the five-minute break when ready. The compact panel can show a separate timer, assistant activity and Bluetooth headphone battery alongside music. Battery data depends on the connected device and the default adapter. Timers stop on plugin reload.
+- Scroll over music to change volume, use Shift + scroll to change tracks and middle-click for play/pause. Double-click the clock for the calendar. Gestures and separate activities can be disabled in settings.
+- Drop text on the island or open Translate. Translation requires Live Translate 1.2 and IPC permission. Press Translate to send the text to the configured service. Screen area opens the OCR editor. Notes creates a shared note. Chat appends to a draft and waits for you to send it.
+- Select several files with the checkboxes or right-click. Drag the group or choose ZIP. Archives use regular local files only, up to 256 files and 512 MiB total. They stay in the plugin data directory under `archives/`. Expiry removes only unpinned shelf links. Original files and generated archives remain on disk.
+- Chat displays partial replies when the client provides them. Some clients, including agy, only return the final response. Saving history is off by default. Enabling it saves completed turns and drafts from memory in `private/chat.json` under plugin data, locally without encryption. The store keeps up to 16 conversations of 40 messages each, subject to a total size limit. Disabling it removes that file when command access is available. Other clients may keep their own history.
+- Settings now keep the navigation fixed while scrolling the selected section. Transitions respect the animation speed, including Off.
 
 ## Permissions and data
 
@@ -23,12 +34,13 @@ The compact island uses the shell theme and stays behind fullscreen applications
 | `media` | MPRIS players, local artwork, metadata, playback controls and seeking. |
 | `audio` | Optional volume and mute indicators (off by default), the visualizer and fallback playback metadata from PipeWire. |
 | `notifications` | Optional notification display and actions. Notifications and text previews are off by default. |
-| `exec` | Bundled Python helpers for client discovery, model lists, chat, activity, optional download indicators, creating a private notes file and KDE Connect. |
-| `network` | Requests through configured online AI clients, the Antigravity model catalog and KDE Connect transfers. Local Ollama uses the loopback endpoint at `127.0.0.1:11434`. |
+| `exec` | Bundled Python helpers for client discovery, model lists, chat, activity, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
+| `ipc` | In-process communication with Live Translate. |
+| `network` | Bluetooth headphone status and requests through configured online AI clients, the Antigravity model catalog and KDE Connect transfers. Local Ollama uses the loopback endpoint at `127.0.0.1:11434`. |
 
 - **Notes** opens Serpantinum's Quick Actions notebook. Edits, pins and confirmed deletions apply to both views. The plugin accesses the native `quickactions/notes.json` file and the shell's loaded Notes panel. There is no dedicated Notes API in 2.8.0. Keep backups of important notes. The calendar and pinned file paths use plugin settings. Notes and shelf contents are not added to AI prompts.
 - **Client activity** is off by default. To enable it, allow commands and turn on monitoring in the AI settings. It checks process names for the current user and local session status or timestamps, including read-only queries against Codex and OpenCode databases. A recent session is only an estimate of activity.
-- **Chat** requires separately installed and configured clients. Messages and thread context go to the selected client. The island keeps drafts in memory until reload. Clients may keep their own logs and use account quota. The older Antigravity `agentapi` handoff requires explicit confirmation because the prompt is visible in process arguments.
+- **Chat** requires separately installed and configured clients. Messages and thread context go to the selected client. By default drafts stay in memory until reload. Clients may keep their own logs and use account quota. The older Antigravity `agentapi` handoff requires explicit confirmation because the prompt is visible in process arguments.
 - **Files** remain at their original paths when placed on the shelf. The receiving app handles copy or move on drag-out. Phone transfers require an available paired device, a selected file and an explicit send action.
 - **Requirements** include Python 3 for helpers, the chosen CLI for chat and `kdeconnect-cli` for phone transfers. The plugin does not install clients or download executable code.
 
@@ -42,6 +54,14 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Новое в версии 0.2.0
+
+- Вкладка таймера объединяет обратный отсчёт, секундомер, фокус на 25 минут и перерыв на 5 минут. В компактном режиме рядом с музыкой можно показывать таймер, активность ИИ и заряд Bluetooth-наушников, если устройство сообщает его.
+- Колесо над плеером меняет громкость, Shift с колесом переключает треки, средняя кнопка ставит на паузу и возобновляет воспроизведение. Двойной щелчок по часам открывает календарь.
+- Перетащите текст в островок и выберите перевод, заметки или черновик чата. Для перевода нужен Live Translate 1.2 с разрешённой связью между плагинами. Кнопка выбора области открывает редактор распознанного текста.
+- На полке можно отметить несколько файлов и перетащить их вместе или собрать в ZIP. Архивы остаются в каталоге данных плагина в папке `archives/`. Автоочистка снимает только незакреплённые ссылки.
+- В настройках ИИ можно включить локальное сохранение переписки и черновиков. Файл `private/chat.json` хранится без шифрования. При отключении опции он удаляется, для этого нужен доступ к запуску команд.
 
 ## Управление
 
@@ -68,13 +88,15 @@ Codex использует видимые модели из локального
 
 Чат через agy передаёт сообщение и контекст выбранного диалога через stdin в отдельном временном каталоге, в режиме plan с флагом sandbox. Ответ появляется после завершения запроса. Оборванные ответы не попадают в контекст следующей реплики. Для старых установок с agentapi без agy остаётся передача задачи в родное приложение только при наличии окружения Antigravity и явном двойном подтверждении. В этом режиме текст задачи виден в аргументах процесса. Не отправляйте секреты. Остановка запроса островка не отменяет задачу, уже переданную другому приложению.
 
-Внешняя активность определяется по доступным локальным признакам, включая процессы, отметки времени и состояние сеансов. Недавняя активность не гарантирует, что агент сейчас выполняет задачу. По умолчанию слежение за клиентами ИИ и индикатор громкости отключены. Их можно включить в разделах «ИИ» и «Система». Диалоги и черновики островка живут в памяти до выгрузки плагина. Внешние инструменты могут сохранять собственную историю.
+Внешняя активность определяется по доступным локальным признакам, включая процессы, отметки времени и состояние сеансов. Недавняя активность не гарантирует, что агент сейчас выполняет задачу. По умолчанию слежение за клиентами ИИ и индикатор громкости отключены. Их можно включить в разделах «ИИ» и «Система». По умолчанию диалоги и черновики островка живут в памяти до выгрузки плагина. Внешние инструменты могут сохранять собственную историю.
 
 ## IPC и тесты
 
 ```sh
 serpantinum plugin ipc mrquster.dynamic-island toggle
 serpantinum plugin ipc mrquster.dynamic-island chat
+serpantinum plugin ipc mrquster.dynamic-island timer
+serpantinum plugin ipc mrquster.dynamic-island translate
 serpantinum plugin ipc mrquster.dynamic-island settings
 serpantinum plugin ipc mrquster.dynamic-island status
 python3 -B -m unittest discover -s tests -v
