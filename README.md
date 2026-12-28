@@ -16,16 +16,27 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Click outside the panel on either display or press Escape to release the keyboard. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
-## Dynamic Island 0.2.0
+## Dynamic Island 0.2.1
 
 The marketplace installs the latest approved version. The GitHub command above installs directly from this repository.
 
 - Choose Timer for a countdown, stopwatch or 25-minute focus session. Start the five-minute break when ready. The compact panel can show a separate timer, assistant activity and Bluetooth headphone battery alongside music. Battery data depends on the connected device and the default adapter. Timers stop on plugin reload.
-- Scroll over music to change volume, use Shift + scroll to change tracks and middle-click for play/pause. Double-click the clock for the calendar. Gestures and separate activities can be disabled in settings.
+- Scroll over music to change volume, scroll sideways to change tracks and middle-click for play/pause. Double-click the clock for the calendar. Gestures and separate activities can be disabled in settings.
 - Drop text on the island or open Translate. Translation requires Live Translate 1.2 and IPC permission. Press Translate to send the text to the configured service. Screen area opens the OCR editor. Notes creates a shared note. Chat appends to a draft and waits for you to send it.
 - Select several files with the checkboxes or right-click. Drag the group or choose ZIP. Archives use regular local files only, up to 256 files and 512 MiB total. They stay in the plugin data directory under `archives/`. Expiry removes only unpinned shelf links. Original files and generated archives remain on disk.
 - Chat displays partial replies when the client provides them. Some clients, including agy, only return the final response. Saving history is off by default. Enabling it saves completed turns and drafts from memory in `private/chat.json` under plugin data, locally without encryption. The store keeps up to 16 conversations of 40 messages each, subject to a total size limit. Disabling it removes that file when command access is available. Other clients may keep their own history.
 - Settings now keep the navigation fixed while scrolling the selected section. Transitions respect the animation speed, including Off.
+
+## Chat access
+
+Use the shield above the composer. The island starts in **Chat only**. Your choice is separate for each client and resets when the plugin reloads. Ollama only generates text. Legacy Antigravity handoff uses its existing separate confirmation.
+
+- **Chat only** uses the original chat profile in a temporary directory. It requests a text answer and applies each client's available restrictions.
+- **Ask each time** lets you choose chat, auto or full for each submitted task. The decision covers the entire task. Cancelling keeps the draft.
+- **Auto** allows client tools. Codex uses workspace-write, agy uses auto mode with its sandbox, and Gemini requests sandboxed auto-edit. Claude Code uses restricted file tools. OpenCode allows read, search and edit tools and denies external directories. Client versions and local policies affect these controls. The island does not retry with broader permissions if the client fails.
+- **Full access** requires an explicit **Allow once** for the current request. It requests unrestricted tools from the client under your own account. The client can read, transmit, modify or delete files and run commands without further prompts from the island. This does not grant administrator privileges. After sending, the previous mode returns. Changing clients or models clears the pending approval.
+
+Auto and full tasks receive only the current prompt. Their working folders are `~/Dynamic Island/<client>/auto` and `~/Dynamic Island/<client>/full`. Files there remain after closing the chat. Full access can reach other paths too. The chat history setting is independent of these files.
 
 ## Permissions and data
 
@@ -55,10 +66,10 @@ serpantinum plugin link .
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
 
-## Новое в версии 0.2.0
+## Новое в версии 0.2.1
 
 - Вкладка таймера объединяет обратный отсчёт, секундомер, фокус на 25 минут и перерыв на 5 минут. В компактном режиме рядом с музыкой можно показывать таймер, активность ИИ и заряд Bluetooth-наушников, если устройство сообщает его.
-- Колесо над плеером меняет громкость, Shift с колесом переключает треки, средняя кнопка ставит на паузу и возобновляет воспроизведение. Двойной щелчок по часам открывает календарь.
+- Колесо над плеером меняет громкость, горизонтальная прокрутка переключает треки, средняя кнопка ставит на паузу и возобновляет воспроизведение. Двойной щелчок по часам открывает календарь.
 - Перетащите текст в островок и выберите перевод, заметки или черновик чата. Для перевода нужен Live Translate 1.2 с разрешённой связью между плагинами. Кнопка выбора области открывает редактор распознанного текста.
 - На полке можно отметить несколько файлов и перетащить их вместе или собрать в ZIP. Архивы остаются в каталоге данных плагина в папке `archives/`. Автоочистка снимает только незакреплённые ссылки.
 - В настройках ИИ можно включить локальное сохранение переписки и черновиков. Файл `private/chat.json` хранится без шифрования. При отключении опции он удаляется, для этого нужен доступ к запуску команд.
@@ -74,6 +85,16 @@ serpantinum plugin link .
 - Уведомления, их предпросмотр и индикаторы загрузок можно включить отдельно. Для ответа нужны поддержка со стороны приложения и подтверждение функции в SDK. В Serpantinum 2.8.0 SDK не сообщает о поддержке встроенного ответа, поэтому поле скрыто. Загрузки распознаются по временным файлам, это не общий менеджер загрузок. Индикатор использует только метаданные из каталога загрузок XDG (не более 128 временных файлов за опрос); если каталог отключён, он не сканирует домашнюю папку. Завершение распознаётся только при замене временного имени итоговым с сохранением идентичности обычного файла. При недостаточной информации завершение не показывается.
 - Для телефона нужен kdeconnect-cli и уже сопряжённое доступное устройство. Выберите телефон, даже если он один, затем файл и «Отправить файл». Перед передачей повторно проверяется доступность выбранного ID; положительный ответ CLI означает передачу KDE Connect, а не подтверждение доставки телефоном.
 
+## Доступ помощника
+
+Нажмите кнопку со щитом над полем ввода. По умолчанию выбран режим «Только чат». Островок запоминает режим отдельно для каждого клиента до перезагрузки. У Ollama и старого agentapi этого переключателя нет.
+
+- «Спрашивать» позволяет выбрать права перед отправкой каждой задачи. Разрешение действует на задачу целиком. При отмене текст останется в поле ввода.
+- «Авто» разрешает инструменты с ограничениями клиента. Codex получает запись в рабочую папку, agy и Gemini используют свою песочницу, Claude Code и OpenCode получают ограниченный набор файловых инструментов.
+- «Полный доступ» запрашивает разрешение на одну задачу. После нажатия «Разрешить один раз» клиент сможет читать, передавать, изменять и удалять файлы и выполнять команды с правами пользователя. Права администратора не выдаются. После отправки возвращается прежний режим.
+
+В «Авто» и «Полном доступе» помощник получает только текущий запрос. Результаты работы в `~/Dynamic Island/<клиент>/auto` и `~/Dynamic Island/<клиент>/full` остаются на диске после закрытия чата. Полный доступ распространяется и на другие папки.
+
 ## Чат и приватность
 
 Для внешних помощников, телефона и отслеживания загрузок нужны Python 3 в PATH сеанса и разрешение запуска команд. В манифесте также указаны разрешения на мультимедиа, звук, уведомления и сеть. Выдавайте только права для нужных функций.
@@ -86,7 +107,7 @@ Codex использует видимые модели из локального
 
 Для Antigravity нужен отдельный клиент [agy](https://antigravity.google/cli) в PATH сеанса или ~/.local/bin. Войдите через agy login, если потребуется. Только при открытии или обновлении списка Antigravity и наличии разрешений «Запуск команд» и «Сеть» выполняется agy models. Доступные варианты определяет клиент. Для старого значения Helium используется Gemini Helium (High). Список моделей не отправляет сообщений.
 
-Чат через agy передаёт сообщение и контекст выбранного диалога через stdin в отдельном временном каталоге, в режиме plan с флагом sandbox. Ответ появляется после завершения запроса. Оборванные ответы не попадают в контекст следующей реплики. Для старых установок с agentapi без agy остаётся передача задачи в родное приложение только при наличии окружения Antigravity и явном двойном подтверждении. В этом режиме текст задачи виден в аргументах процесса. Не отправляйте секреты. Остановка запроса островка не отменяет задачу, уже переданную другому приложению.
+В режиме «Только чат» agy передаёт сообщение и контекст выбранного диалога через stdin в отдельном временном каталоге, в режиме plan с флагом sandbox. Ответ появляется после завершения запроса. Оборванные ответы не попадают в контекст следующей реплики. Для старых установок с agentapi без agy остаётся передача задачи в родное приложение только при наличии окружения Antigravity и явном двойном подтверждении. В этом режиме текст задачи виден в аргументах процесса. Не отправляйте секреты. Остановка запроса островка не отменяет задачу, уже переданную другому приложению.
 
 Внешняя активность определяется по доступным локальным признакам, включая процессы, отметки времени и состояние сеансов. Недавняя активность не гарантирует, что агент сейчас выполняет задачу. По умолчанию слежение за клиентами ИИ и индикатор громкости отключены. Их можно включить в разделах «ИИ» и «Система». По умолчанию диалоги и черновики островка живут в памяти до выгрузки плагина. Внешние инструменты могут сохранять собственную историю.
 

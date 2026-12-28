@@ -48,7 +48,7 @@ TestCase {
         if (proc.running) finishProc(proc);
     }
     function init() {
-        panel.picking=false; queries=[]; ai.clearModels();
+        panel.picking=false; panel.dismissAccess(); ai.accessChoices={}; queries=[]; ai.clearModels();
         expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled();
     }
     function finishProc(proc) { proc.running=false; proc.exited(0,0); }
@@ -197,6 +197,67 @@ TestCase {
         ai.loadModels("gemini");
         queries[2].callback(0,JSON.stringify({source:"missing",models:[]}));
         compare(ai.catalogState, "missing");
+    }
+    function test_accessConsentAndCancellation() {
+        const proc=findChild(ai,"chat");
+        const input=findChild(panel,"chatInput");
+        compare(ai.access,"chat");
+        verify(!ai.send("task", false, "full"));
+        ai.preferAccess("ask");
+        verify(!ai.send("task"));
+        input.text="one task";
+        panel.send();
+        compare(panel.accessStage,"ask");
+        verify(!proc.running);
+        panel.chooseAccess("full");
+        compare(panel.accessStage,"confirm");
+        verify(!proc.running);
+        input.text="different task";
+        panel.chooseAccess("approve");
+        verify(!proc.running);
+        panel.send();
+        panel.chooseAccess("full");
+        panel.dismissAccess();
+        verify(!proc.running);
+        compare(input.text,"different task");
+        panel.send();
+        panel.chooseAccess("full");
+        panel.chooseAccess("approve");
+        verify(proc.running);
+        proc.started();
+        const req=JSON.parse(proc.input);
+        compare(req.prompt,"different task");
+        compare(req.access,"full");
+        verify(req.confirmedFull);
+        compare(req.history,[]);
+        frames(proc,req.requestId,[{event:"replace",text:"ok"},{event:"done"}]);
+        finishProc(proc);
+        compare(ai.access,"ask");
+        verify(!panel.fullNext);
+        input.text="new";
+        panel.send();
+        compare(panel.accessStage,"ask");
+        verify(!proc.running);
+    }
+    function test_accessIsScopedToClient() {
+        ai.preferAccess("auto");
+        ai.choose("claude");
+        compare(ai.access,"chat");
+        ai.preferAccess("full");
+        compare(ai.access,"chat");
+        ai.choose("codex");
+        compare(ai.access,"auto");
+        panel.accessStage="settings";
+        panel.chooseAccess("full");
+        verify(panel.fullNext);
+        ai.choose("ollama");
+        verify(!panel.fullNext && !ai.supportsAccess);
+        verify(!ai.send("invalid",false,"full",true));
+        ai.choose("antigravity");
+        verify(ai.handoff && !ai.supportsAccess);
+        ai.choose("codex");
+        execOk=false;
+        compare(ai.access,"chat");
     }
     function test_history_bounds_oversized_emoji() {
         const turns=[];

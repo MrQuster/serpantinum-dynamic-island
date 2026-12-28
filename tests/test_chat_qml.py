@@ -20,7 +20,7 @@ class SyntheticChatQml(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="chat-fixture-") as tmp:
             root=Path(tmp); case=root/"case"; case.mkdir()
             source=Path(os.getenv("SERP_CHAT_TEST_SOURCE") or ROOT)
-            for f in ("Assistant.qml","ChatPanel.qml","PageSlide.qml","ProviderPicker.qml","IconAction.qml","Chat.js"):
+            for f in ("Assistant.qml","ChatPanel.qml","AccessPicker.qml","PageSlide.qml","ProviderPicker.qml","IconAction.qml","Chat.js"):
                 shutil.copyfile(source/f,case/f)
             shutil.copyfile(HERE/"chat_fixture"/"ChatHarness.qml.in",case/"tst_chat.qml")
             env=dict(os.environ,QT_QPA_PLATFORM="offscreen",QT_QUICK_BACKEND="software",QML_DISABLE_DISK_CACHE="1")

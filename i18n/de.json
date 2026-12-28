@@ -255,7 +255,7 @@
   "connected": "Verbunden",
   "splitActivities": "Separate Aktivitätsanzeigen",
   "gestures": "Mausgesten",
-  "gestureHint": "Rad für Lautstärke, Umschalt + Rad für Titel, Mittelklick für Pause. Doppelklick auf Uhr für Kalender.",
+  "gestureHint": "Rad für Lautstärke, Horizontales Scrollen für Titel, Mittelklick für Pause. Doppelklick auf Uhr für Kalender.",
   "imagePreview": "Bildvorschau",
   "expiry": "Lose Einträge entfernen nach",
   "expiryHint": "0 bis zum Neustart. Dateien bleiben erhalten.",
@@ -275,5 +275,16 @@
   "zip": "Auswahl oder alle Dateien archivieren",
   "zipError": "Nur Dateien, insgesamt bis 512 MiB.",
   "zipDone": "ZIP hinzugefügt",
-  "selectFile": "Auswählen"
+  "selectFile": "Auswählen",
+  "accessTitle": "Systemzugriff",
+  "access_chat": "Nur Chat",
+  "access_ask": "Immer fragen",
+  "access_auto": "Automatisch",
+  "access_full": "Vollzugriff",
+  "accessOnce": "Zugriff für diese Aufgabe",
+  "accessCancel": "Abbrechen",
+  "accessHint": "Bei „Immer fragen“ wählst du die Rechte vor jeder Aufgabe. „Automatisch“ erlaubt Werkzeuge mit den Einschränkungen des Clients. Vollzugriff gilt einmal.",
+  "accessWarn": "Der Client kann mit deinen Benutzerrechten Dateien lesen, ändern und löschen, Befehle ausführen und Daten senden. Die Insel fragt während dieser Aufgabe nicht erneut nach.",
+  "accessApprove": "Einmal erlauben",
+  "ai_workspace": "Arbeitsordner unter ~/Dynamic Island kann nicht geöffnet werden"
 }

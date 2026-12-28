@@ -5,8 +5,10 @@ activity states only. No client output is ever interpreted as a command.
 """
 
 import codecs
+import contextlib
 import json
 import os
+from pathlib import Path
 import re
 import selectors
 import signal
@@ -71,6 +73,11 @@ def validate(request):
                 or not isinstance(turn.get("text"), str) or len(turn["text"]) > LIMIT
                 or BAD_TEXT.search(turn["text"])):
             raise RequestError("invalid")
+    access = request.get("access", "chat")
+    if access not in ("chat", "auto", "full") or (key == "ollama" and access != "chat"):
+        raise RequestError("invalid")
+    if access == "full" and request.get("confirmedFull") is not True:
+        raise RequestError("invalid")
     return key, model, history, prompt.strip()
 
 
@@ -99,29 +106,57 @@ def options(request, cwd):
                      "CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "OPENCODE_SESSION_ID"):
         env.pop(variable, None)
     args = [exe]
-    data = transcript(history, prompt)
+    access = request.get("access", "chat")
+    # Never promote a restored conversation, tool output or an older chat
+    # message to a task. The current composer is the entire authorization.
+    data = transcript(history, prompt) if access == "chat" else (
+        "Complete only the following task. Use the current directory for new files "
+        "unless the user specifies a path. Reply in their language.\n\n" + prompt)
     choice = ["--model", model] if model else []
     if key == "codex":
         args += ["exec", "--json", "--ephemeral", "--skip-git-repo-check",
                  "--ignore-user-config", "--no-read-memories", "--no-subagents",
-                 "--sandbox", "read-only", "--web-search", "disabled",
-                 "--disable", "shell_tool", "--disable", "plugins", *choice, "-"]
+                 "--sandbox", {"chat": "read-only", "auto": "workspace-write",
+                               "full": "danger-full-access"}[access],
+                 "--web-search", "disabled"]
+        if access == "chat":
+            args += ["--disable", "shell_tool"]
+        args += ["--disable", "plugins", *choice, "-"]
     elif key == "claude":
         args += ["--print", "--output-format", "stream-json", "--verbose",
-                 "--include-partial-messages", "--restricted", "--tools", "",
-                 "--strict-mcp-config", "--disable-slash-commands",
+                 "--include-partial-messages"]
+        if access == "chat":
+            args += ["--restricted", "--tools", ""]
+        elif access == "auto":
+            args += ["--restricted", "--tools", "Read,Glob,Grep,Write,Edit",
+                     "--permission-mode", "acceptEdits", "--permission-prompts", "none"]
+        else:
+            args += ["--permission-mode", "bypassPermissions"]
+        args += ["--strict-mcp-config", "--disable-slash-commands",
                  "--no-session-persistence", *choice]
     elif key == "opencode":
-        env.update(OPENCODE_DB=":memory:", OPENCODE_CONFIG_CONTENT=json.dumps({"permission": {"*": "deny"}}))
+        permissions = {"*": "deny"}
+        if access == "auto":
+            permissions.update(read="allow", glob="allow", grep="allow", edit="allow",
+                               external_directory="deny")
+        elif access == "full":
+            permissions = {"*": "allow"}
+        env.update(OPENCODE_DB=":memory:", OPENCODE_CONFIG_CONTENT=json.dumps({"permission": permissions}))
         args += ["run", "--standalone", "--archived", "--format", "json", *choice]
     elif key == "gemini":
-        args += ["--output-format", "stream-json", "--approval-mode", "plan",
-                 *choice, "--prompt", "Respond to the chat provided on stdin."]
+        args += ["--output-format", "stream-json", "--approval-mode",
+                 {"chat": "plan", "auto": "auto_edit", "full": "yolo"}[access]]
+        if access == "auto":
+            args.append("--sandbox")
+        args += [*choice, "--prompt", "Respond to the chat provided on stdin." if access == "chat"
+                 else "Complete the task provided on stdin."]
     elif key == "antigravity" and os.path.basename(exe) == "agy":
         # The standalone CLI reads one user frame per line. Never pass a
         # conversation in argv, or inherit an existing server's workspace.
         key = "agy"
-        args += ["--mode=plan", "--no-server", "--sandbox", "--disable-slash-commands",
+        args += ["--mode=plan" if access == "chat" else "--mode=auto", "--no-server",
+                 "--dangerously-skip-permissions" if access == "full" else "--sandbox",
+                 "--disable-slash-commands",
                  "--input-format=stream-json", "--output-format=stream-json",
                  "--print-timeout=210s"]
         if model:
@@ -130,7 +165,7 @@ def options(request, cwd):
         data = json.dumps({"event": "user", "message": {"role": "user", "content": data}},
                           ensure_ascii=False)
     elif key == "antigravity":
-        if request.get("allowArgv") is not True or not env.get("ANTIGRAVITY_LS_ADDRESS"):
+        if access != "chat" or request.get("allowArgv") is not True or not env.get("ANTIGRAVITY_LS_ADDRESS"):
             raise RequestError("needsAgy")
         # The native app owns this task. agentapi accepts the prompt as a
         # positional argument and does not offer a chat response stream.
@@ -369,8 +404,28 @@ def exchange(child, response, payload):
         emit("done")
 
 
+@contextlib.contextmanager
+def working_directory(request):
+    provider, _, _, _ = validate(request)
+    access = request.get("access", "chat")
+    if access == "chat":
+        with tempfile.TemporaryDirectory(prefix="dynamic-island-") as cwd:
+            yield cwd
+        return
+    # Only fixed names from the validated choices. Never run the client from
+    # the plugin source, the home directory or a path supplied in a message.
+    folder = Path.home()
+    for part in ("Dynamic Island", provider, access):
+        folder /= part
+        folder.mkdir(mode=0o700, exist_ok=True)
+        info = folder.lstat()
+        if folder.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o022:
+            raise RequestError("workspace")
+    yield str(folder)
+
+
 def chat(request):
-    with tempfile.TemporaryDirectory(prefix="dynamic-island-") as cwd:
+    with working_directory(request) as cwd:
         key, args, env, data = options(request, cwd)
         child = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE,

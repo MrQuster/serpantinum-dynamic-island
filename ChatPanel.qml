@@ -17,20 +17,58 @@ ColumnLayout {
         ai.clientState(ai.provider) === "missing" ? "missingHint" : ""
     readonly property bool handoff: ai.handoff
     property bool picking: false
+    property string accessStage: ""
+    property bool fullNext: false
+    property string pendingText: ""
+    readonly property bool choosingAccess: accessStage !== ""
+    readonly property string mode: fullNext ? "full" : ai.access
+    function dismissAccess() {
+        accessStage = "";
+        pendingText = "";
+        fullNext = false;
+    }
+    function chooseAccess(choice) {
+        if (!ai.supportsAccess || ai.busy) return;
+        if (accessStage === "settings") {
+            dismissAccess();
+            if (choice === "full") fullNext = true;
+            else ai.preferAccess(choice);
+            input.forceActiveFocus();
+            return;
+        }
+        if (!pendingText || pendingText !== input.text || !ai.canSend) { dismissAccess(); return; }
+        if (accessStage === "ask") {
+            if (choice === "full") { accessStage = "confirm"; return; }
+            if (choice === "chat" || choice === "auto") submit(choice);
+        } else if (accessStage === "confirm" && choice === "approve") {
+            submit("full");
+        }
+    }
     property bool confirming: false
     property bool argvConfirmed: false
     function u(n) { return Math.round(api.s(n)); }
     function focusInput() {
         picking = false;
+        dismissAccess();
         input.forceActiveFocus();
     }
     function send() {
-        if (!ai.canSend || !input.text.trim() || input.length > 8000) return;
+        if (choosingAccess || picking || !ai.canSend || !input.text.trim() || input.length > 8000) return;
         if (handoff && !argvConfirmed) {
             argvConfirmed = true;
             return;
         }
-        if (ai.send(input.text, handoff && argvConfirmed)) {
+        if (mode === "ask" || mode === "full") {
+            pendingText = input.text;
+            accessStage = mode === "ask" ? "ask" : "confirm";
+            return;
+        }
+        submit(mode);
+    }
+    function submit(choice) {
+        const grant = choice === "full" && accessStage === "confirm" && pendingText === input.text;
+        if (ai.send(input.text, handoff && argvConfirmed, choice, grant)) {
+            dismissAccess();
             argvConfirmed = false;
             input.clear();
             transcript.follow = true;
@@ -51,10 +89,14 @@ ColumnLayout {
     }
     Timer { id: streamFrame; interval: 32; onTriggered: chat.showAnswer() }
     spacing: u(9)
-    onVisibleChanged: { argvConfirmed = false; showAnswer(); }
+    onVisibleChanged: { argvConfirmed = false; if (!visible) dismissAccess(); showAnswer(); }
+    onPickingChanged: if (picking) dismissAccess()
     Connections {
         target: chat.ai
+        function onSupportsAccessChanged() { chat.dismissAccess(); }
+        function onCanSendChanged() { if (!chat.ai.canSend) chat.dismissAccess(); }
         function onThreadChanged() {
+            chat.dismissAccess();
             if (!chat.picking) chatShift.enter(1);
             chat.confirming = false;
             chat.argvConfirmed = false;
@@ -84,7 +126,7 @@ ColumnLayout {
         PluginButton {
             id: providersButton
             objectName: "providersButton"
-            enabled: !chat.ai.busy
+            enabled: !chat.ai.busy && !chat.choosingAccess
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             text: (chat.ai.model ? Chat.shortNames[chat.ai.provider] : Chat.names[chat.ai.provider]) + " · " + (chat.ai.model || chat.m.tr("autoModel"))
@@ -96,7 +138,7 @@ ColumnLayout {
         }
         PluginButton {
             id: newChat
-            visible: !chat.picking && !chat.ai.current
+            visible: !chat.picking && !chat.choosingAccess && !chat.ai.current
             enabled: !!(chat.ai.rows.length || chat.ai.draft)
             icon: chat.confirming ? "󰄬" : "󰐕"
             text: chat.m.tr(chat.confirming ? "clearChat" : "newChat")
@@ -104,7 +146,7 @@ ColumnLayout {
             accentColor: chat.confirming ? chat.api.theme.red : chat.api.theme.surface0
             textColor: chat.confirming ? chat.api.theme.crust : chat.api.theme.text
             onClicked: {
-                if (chat.confirming) { chat.ai.clear(); chat.confirming = false; }
+                if (chat.confirming) { chat.dismissAccess(); chat.ai.clear(); chat.confirming = false; }
                 else { chat.confirming = true; confirmTimeout.restart(); }
             }
         }
@@ -116,7 +158,7 @@ ColumnLayout {
         opacity: chatShift.alpha
         transform: PageSlide {
             id: chatShift
-            position: chat.picking ? 1 : 0
+            position: chat.picking ? 1 : chat.choosingAccess ? 2 : 0
             ms: chat.m.motionMs
             distance: chat.u(16)
             vertical: true
@@ -131,9 +173,22 @@ ColumnLayout {
             }
         }
 
+        Loader {
+            active: chat.choosingAccess
+            visible: active
+            Layout.fillWidth: true
+            sourceComponent: AccessPicker {
+                m: chat.m
+                selected: chat.mode
+                stage: chat.accessStage
+                prompt: chat.pendingText
+                onDismiss: chat.dismissAccess()
+                onChoose: choice => chat.chooseAccess(choice)
+            }
+        }
         PluginButton {
             id: otherActivity
-            visible: !chat.picking && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
+            visible: !chat.picking && !chat.choosingAccess && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
             readonly property string other: chat.ai.activity.find(key => key !== chat.ai.provider) || ""
             icon: "󰚩"
             text: other ? Chat.names[other] + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
@@ -146,7 +201,7 @@ ColumnLayout {
         Flickable {
             id: transcript
             property bool follow: true
-            visible: !chat.picking
+            visible: !chat.picking && !chat.choosingAccess
             Layout.fillWidth: true
             implicitHeight: Math.max(chat.u(76), Math.min(chat.u(214), chat.limit - composer.height - chat.u(otherActivity.visible ? 156 : 115)))
             contentWidth: width
@@ -270,7 +325,7 @@ ColumnLayout {
             }
         }
         PluginText {
-            visible: !chat.picking && (chat.argvConfirmed || !!chat.issue && chat.ai.rows.length > 0 || input.length > 8000 || chat.handoff && chat.ai.rows.length > 0)
+            visible: !chat.picking && !chat.choosingAccess && (chat.argvConfirmed || !!chat.issue && chat.ai.rows.length > 0 || input.length > 8000 || chat.handoff && chat.ai.rows.length > 0)
             text: chat.m.tr(chat.argvConfirmed ? "confirmArgvHint" : input.length > 8000 ? "ai_invalid" : chat.issue || "handoffHint")
             wrapMode: Text.Wrap
             color: chat.m.secondary
@@ -285,10 +340,32 @@ ColumnLayout {
             color: chat.m.secondary
             font.pixelSize: chat.u(11)
         }
+        RowLayout {
+            visible: !chat.picking && !chat.choosingAccess && chat.ai.supportsAccess && !chat.ai.busy
+            Layout.fillWidth: true
+            PluginButton {
+                objectName: "accessButton"
+                text: chat.m.tr("access_" + chat.mode)
+                icon: "󰒃"
+                horizontalPadding: chat.u(9)
+                accentColor: chat.api.theme.surface0
+                textColor: chat.fullNext ? chat.api.theme.red : chat.m.foreground
+                onClicked: { chat.confirming = false; chat.accessStage = "settings"; }
+            }
+            PluginText {
+                Layout.fillWidth: true
+                text: chat.mode === "auto" || chat.mode === "full" ? "~/Dynamic Island/" + chat.ai.provider + "/" + chat.mode
+                      : chat.m.tr(chat.mode === "ask" ? "accessOnce" : "accessTitle")
+                font.pixelSize: chat.u(11)
+                color: chat.m.secondary
+                horizontalAlignment: Text.AlignRight
+                elide: Text.ElideMiddle
+            }
+        }
         Rectangle {
             id: composer
             Layout.fillWidth: true
-            visible: !chat.picking
+            visible: !chat.picking && !chat.choosingAccess
             implicitHeight: Math.max(chat.u(44), Math.min(chat.u(104), input.implicitHeight + chat.u(12)))
             color: chat.api.theme.surface0
             radius: chat.u(18)
@@ -321,7 +398,11 @@ ColumnLayout {
                     placeholderText: chat.m.tr(chat.handoff ? "askAgent" : "ask")
                     Accessible.name: placeholderText
                     Component.onCompleted: text = chat.ai.draft
-                    onTextChanged: { chat.argvConfirmed = false; if (activeFocus) chat.ai.saveDraft(text); }
+                    onTextChanged: {
+                        chat.argvConfirmed = false;
+                        if (chat.pendingText && chat.pendingText !== text) chat.dismissAccess();
+                        if (activeFocus) chat.ai.saveDraft(text);
+                    }
                     Keys.onPressed: event => {
                         if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) return;
                         if (event.modifiers & Qt.ShiftModifier) return;

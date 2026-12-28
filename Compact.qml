@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import qs.sdk
+import qs.reusables
 
 RowLayout {
     id: row
@@ -19,23 +20,42 @@ RowLayout {
     readonly property bool coverVisible: m.option("showCover") && showTrack && width >= u(210)
     readonly property bool showMeter: showBars && !controls && width >= u(220)
     signal reveal()
+    signal idleClick(bool doubleClick)
     function u(n) { return Math.round(plugin.s(n)); }
     spacing: u(8)
 
+    WheelStepper {
+        id: volumeSteps
+        onStepped: delta => {
+            if (!row.m.audioAllowed || !row.plugin.audio) return;
+            const audio = row.plugin.audio;
+            const limit = Math.max(1, audio.volume);
+            audio.setVolume(Math.max(0, Math.min(limit, audio.volume + delta * 0.05)));
+        }
+    }
+    WheelStepper {
+        id: trackSteps
+        onStepped: delta => {
+            if (trackDelay.running) return;
+            if (delta < 0) row.m.nextTrack();
+            else row.m.previousTrack();
+            trackDelay.restart();
+        }
+    }
     WheelHandler {
         enabled: row.visible && row.showTrack && row.m.option("gestures")
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        orientation: Qt.Vertical | Qt.Horizontal
         onWheel: event => {
+            // The folded layer has no keyboard focus. Use the dominant axis
+            // so that a diagonal swipe never adjusts both music and volume.
             const delta = event.angleDelta;
-            if (delta.x || (event.modifiers & Qt.ShiftModifier)) {
-                if (trackDelay.running) return;
-                const direction = delta.x || delta.y;
-                if (direction < 0) row.m.nextTrack();
-                else if (direction > 0) row.m.previousTrack();
-                trackDelay.restart();
-            } else if (delta.y && row.m.audioAllowed && row.plugin.audio) {
-                const audio = row.plugin.audio;
-                const limit = Math.max(1, audio.volume);
-                audio.setVolume(Math.max(0, Math.min(limit, audio.volume + Math.sign(delta.y) * 0.05)));
+            if (Math.abs(delta.x) > Math.abs(delta.y)) {
+                volumeSteps.reset();
+                trackSteps.feed(delta.x);
+            } else {
+                trackSteps.reset();
+                volumeSteps.feed(delta.y);
             }
         }
     }
@@ -119,7 +139,14 @@ RowLayout {
             id: compactExpand
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { row.m.panelOutput = row.outputName; row.m.show(); }
+            onClicked: {
+                if (!row.showTrack) row.idleClick(false);
+                else {
+                    row.m.panelOutput = row.outputName;
+                    row.m.show();
+                }
+            }
+            onDoubleClicked: if (!row.showTrack) row.idleClick(true)
         }
     }
 

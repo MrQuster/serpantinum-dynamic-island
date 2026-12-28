@@ -21,7 +21,7 @@ ColumnLayout {
     readonly property NotesPanel notesPanel: toolLoader.item as NotesPanel
     readonly property bool menuOpen: {
         if (configuring) return !!settingsView && settingsView.menuOpen;
-        if (tools) return !!chatPanel && chatPanel.picking;
+        if (tools) return !!chatPanel && (chatPanel.picking || chatPanel.choosingAccess);
         return showTrack && choosing;
     }
     function focusInput() {
@@ -44,7 +44,7 @@ ColumnLayout {
     RowLayout {
         id: header
         Layout.fillWidth: true
-        spacing: root.u(5)
+        spacing: root.u(3)
         Flickable {
             id: headerNav
             Layout.fillWidth: true
@@ -58,7 +58,7 @@ ColumnLayout {
             interactive: contentWidth > width
             Row {
                 id: navRow
-                spacing: root.u(5)
+                spacing: root.u(3)
         PluginButton {
             id: expandArea
             visible: root.configuring
@@ -82,7 +82,7 @@ ColumnLayout {
                 visible: !root.configuring && (modelData.key !== "player" || root.showTrack)
                     && (modelData.key !== "notice" || selected)
                     && (modelData.key !== "phone" || root.m.shelfEnabled || selected)
-                text: selected && modelData.key !== "notice" && root.width >= root.u(420) ? root.m.tr(modelData.key) : ""
+                text: selected && !root.m.hasFiles && modelData.key !== "notice" && root.width >= root.u(420) ? root.m.tr(modelData.key) : ""
                 maxTextWidth: root.u(86)
                 // Move adjacent tabs smoothly as the active label changes.
                 clip: true
@@ -93,7 +93,7 @@ ColumnLayout {
                 icon: modelData.icon
                 implicitHeight: root.u(30)
                 cornerRadius: root.plugin.theme.borderRadius
-                horizontalPadding: root.u(selected ? 10 : 8)
+                horizontalPadding: root.u(6)
                 accentColor: selected ? root.m.accent : root.plugin.theme.surface0
                 textColor: selected ? root.plugin.theme.crust : root.plugin.theme.text
                 Accessible.role: Accessible.PageTab

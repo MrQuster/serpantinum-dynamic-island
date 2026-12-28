@@ -90,8 +90,8 @@ ColumnLayout {
             icon: "󰗊"
             enabled: !!panel.bridge.handler && !!editor.text.trim() && editor.length <= 32000 && !panel.bridge.busy
             text: panel.m.tr("translate")
-            textColor: panel.m.plugin.theme.crust
-            accentColor: panel.m.accent
+            textColor: enabled ? panel.m.plugin.theme.crust : panel.m.plugin.theme.subtext0
+            accentColor: enabled ? panel.m.accent : panel.m.plugin.theme.surface0
             onClicked: panel.bridge.translate()
         }
         IconAction {

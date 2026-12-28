@@ -12,8 +12,8 @@ ColumnLayout {
     component Action: PluginButton {
         property bool selected: false
         horizontalPadding: panel.u(8)
-        accentColor: selected ? panel.m.accent : panel.m.plugin.theme.surface0
-        textColor: selected ? panel.m.plugin.theme.crust : panel.m.foreground
+        accentColor: enabled && selected ? panel.m.accent : panel.m.plugin.theme.surface0
+        textColor: !enabled ? panel.m.plugin.theme.subtext0 : selected ? panel.m.plugin.theme.crust : panel.m.foreground
     }
     RowLayout {
         Layout.fillWidth: true

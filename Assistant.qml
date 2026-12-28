@@ -28,6 +28,17 @@ Item {
     readonly property bool available: !!(providers[provider] && providers[provider].available)
     readonly property bool handoff: provider === "antigravity" && !(providers.antigravity && providers.antigravity.direct)
     readonly property bool canSend: allowed && (online || provider === "ollama") && available && !busy && !request.running
+    // Non-privileged preferences live only for this shell session. A full
+    // grant belongs to a single prompt and is never a provider preference.
+    property var accessChoices: ({})
+    readonly property bool supportsAccess: provider !== "ollama" && !handoff
+    readonly property string access: supportsAccess ? accessChoices[provider] || "chat" : "chat"
+    function preferAccess(mode) {
+        if (busy || !supportsAccess || !["chat", "ask", "auto"].includes(mode)) return;
+        const next = Object.assign({}, accessChoices);
+        next[provider] = mode;
+        accessChoices = next;
+    }
     property var providers: ({})
     property var drafts: ({})
     property var threads: ({})
@@ -72,14 +83,18 @@ Item {
         saveDraft("");
         resetInput();
     }
-    function send(text, allowArgv) {
+    function send(text, allowArgv, mode, confirmedFull) {
+        if (mode === undefined) mode = access;
+        if (!["chat", "auto", "full"].includes(mode) || (!supportsAccess && mode !== "chat")
+                || (mode === "full" && confirmedFull !== true)) return false;
         text = text.trim();
         if (!canSend || !text || text.length > 8000 || handoff && allowArgv !== true) return false;
         answer = "";
         cancelled = completed = false;
         requestSerial = requestSerial >= 2147483647 ? 1 : requestSerial + 1;
         payload = JSON.stringify({requestId: requestSerial, provider: provider, model: model, prompt: text,
-            allowArgv: handoff && allowArgv === true, history: handoff ? [] : Chat.history(rows)});
+            access: mode, confirmedFull: mode === "full" && confirmedFull === true,
+            allowArgv: handoff && allowArgv === true, history: handoff || mode !== "chat" ? [] : Chat.history(rows)});
         requestThread = thread;
         requestKey = provider;
         saveDraft("");
@@ -203,7 +218,7 @@ Item {
         monitorError = "";
         if (!watching) Qt.callLater(checkInstalled);
     }
-    onAllowedChanged: if (!allowed) { clearModels(); cancel(); }
+    onAllowedChanged: if (!allowed) { accessChoices = {}; clearModels(); cancel(); }
     onOnlineChanged: if (!online) {
         if (requestKey !== "ollama") cancel();
         if (catalogProvider === "antigravity") { clearModels(); catalogState = "network"; }

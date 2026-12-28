@@ -255,7 +255,7 @@
   "connected": "Connected",
   "splitActivities": "Separate activity capsules",
   "gestures": "Mouse gestures",
-  "gestureHint": "Wheel for volume, Shift + wheel for tracks, middle click for pause. Double-click the clock for the calendar.",
+  "gestureHint": "Wheel for volume, sideways scrolling for tracks, middle click for pause. Double-click the clock for the calendar.",
   "imagePreview": "Image thumbnails",
   "expiry": "Remove unpinned items after",
   "expiryHint": "0 keeps items until restart. Original files stay on disk.",
@@ -275,5 +275,16 @@
   "zip": "Archive selected files or all files",
   "zipError": "Use regular files up to 512 MiB in total.",
   "zipDone": "ZIP added to the shelf",
-  "selectFile": "Select for batch"
+  "selectFile": "Select for batch",
+  "accessTitle": "System access",
+  "access_chat": "Chat only",
+  "access_ask": "Ask each time",
+  "access_auto": "Auto",
+  "access_full": "Full access",
+  "accessOnce": "Access for this task",
+  "accessCancel": "Cancel",
+  "accessHint": "Ask each time lets you choose permissions for each task. Auto enables tools with client restrictions. Full access applies once.",
+  "accessWarn": "The client can read, change or delete files, run commands and send data with your user permissions. The island will not ask again during this task.",
+  "accessApprove": "Allow once",
+  "ai_workspace": "Cannot open the workspace under ~/Dynamic Island"
 }

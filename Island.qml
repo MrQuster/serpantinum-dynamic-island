@@ -198,10 +198,34 @@ IslandWindow {
         root.snap();
         root.mounted = true;
     })
+    // Keep the same pending click when hover replaces the clock with the
+    // compact shelf header. Media, badges and buttons still respond at once.
+    function idleClick(doubleClick) {
+        if (expanded || showTrack || m.sessionLocked) return;
+        m.panelOutput = outputName;
+        if (!m.option("gestures")) {
+            m.show();
+        } else if (doubleClick || clockClick.running) {
+            clockClick.stop();
+            m.showPage("calendar");
+        } else {
+            clockClick.start();
+        }
+    }
+    Timer {
+        id: clockClick
+        interval: Qt.styleHints.mouseDoubleClickInterval
+        onTriggered: {
+            if (!root.m.expanded && !root.m.sessionLocked && !root.showTrack) {
+                root.m.panelOutput = root.outputName;
+                root.m.show();
+            }
+        }
+    }
     Timer {
         id: reveal
         interval: root.m.option("revealMs")
-        onTriggered: if (hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
+        onTriggered: if (!clockClick.running && !press.active && hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
     }
     Timer {
         id: linger
@@ -332,18 +356,8 @@ IslandWindow {
                 anchors.fill: parent
                 z: -1 // FileBadge remains an independent click target.
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.m.panelOutput = root.outputName;
-                    if (root.m.option("gestures")) clockClick.restart();
-                    else root.m.show();
-                }
-                onDoubleClicked: event => {
-                    if (!root.m.option("gestures")) return;
-                    clockClick.stop();
-                    root.m.panelOutput = root.outputName;
-                    root.m.showPage("calendar");
-                }
-                Timer { id: clockClick; interval: 240; onTriggered: if (root.small && !root.m.sessionLocked) root.m.show() }
+                onClicked: root.idleClick(false)
+                onDoubleClicked: root.idleClick(true)
             }
         }
 
@@ -401,6 +415,7 @@ IslandWindow {
             height: strip.implicitHeight
             Compact {
                 id: strip
+                onIdleClick: doubleClick => root.idleClick(doubleClick)
                 splitAgent: rail.showAgent
                 outputName: root.outputName
                 anchors.fill: parent
