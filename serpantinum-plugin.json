@@ -26,6 +26,24 @@
     "network",
     "ipc"
   ],
+  "programs": [
+    "python3",
+    { "name": "xdg-open", "optional": true },
+    { "name": "xdg-user-dir", "optional": true },
+    { "name": "kdeconnect-cli", "optional": true },
+    { "name": "busctl", "optional": true },
+    { "name": "secret-tool", "optional": true },
+    { "name": "codex", "optional": true },
+    { "name": "claude", "optional": true },
+    { "name": "opencode", "optional": true },
+    { "name": "agy", "optional": true },
+    { "name": "agentapi", "optional": true },
+    { "name": "gemini", "optional": true },
+    { "name": "ollama", "optional": true },
+    { "name": "aider", "optional": true },
+    { "name": "cursor-agent", "optional": true },
+    { "name": "agent", "optional": true }
+  ],
   "main": "Main.qml",
   "contributes": {
     "barModules": [

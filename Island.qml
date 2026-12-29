@@ -213,11 +213,13 @@ IslandWindow {
         }
     }
     onPanelHereChanged: Qt.callLater(function() {
+        if (!root) return;
         // Do not write the dependency while panelHere's binding is evaluating.
         if (root.panelHere && root.m && root.m.expanded && root.outputName && root.m.panelOutput !== root.outputName)
             root.m.panelOutput = root.outputName;
     })
     Component.onCompleted: Qt.callLater(function() {
+        if (!root) return;
         root.snap();
         root.mounted = true;
     })

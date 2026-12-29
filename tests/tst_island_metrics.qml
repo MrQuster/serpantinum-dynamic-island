@@ -48,6 +48,10 @@ TestCase {
         const a={name:"DP-1"},b={name:"HDMI-A-1"};
         compare(Metrics.panelOutput([a,b],"HDMI-A-1"),"HDMI-A-1");
         compare(Metrics.panelOutput([a],"HDMI-A-1"),"DP-1");
+        const fallback=Metrics.panelOutput([a,null],b.name);
+        compare(fallback,a.name);
+        compare(Metrics.panelOutput([b,a],fallback),a.name);
+        compare(Metrics.panelOutput([a,b],b.name),b.name);
         compare(Metrics.panelOutput([],"DP-1"),"");
     }
     function test_seekWhileBuffering() {
