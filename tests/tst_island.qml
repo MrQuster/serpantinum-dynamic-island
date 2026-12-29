@@ -24,6 +24,17 @@ TestCase {
     }
     Plugin.Notebook { id: book; host: fixture }
 
+    function test_opacityDefaultsIndependentOfPalette() {
+        for (const colors of [true, false]) {
+            settings = {followTheme: colors, studioLayout: {opacity: 100}};
+            verify(Options.read(plugin, "autoOpacity"));
+            setSetting("autoOpacity", false);
+            verify(!Options.read(plugin, "autoOpacity"));
+            compare(Options.read(plugin, "followTheme"), colors);
+        }
+        settings = {};
+    }
+
     function test_customization() {
         settings = {motion: "invalid", revealMs: -80, lingerMs: 10000,
                     islandWidth: "250", idleHandle: "false", accent: "unknown"};

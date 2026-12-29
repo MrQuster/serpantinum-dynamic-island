@@ -428,6 +428,7 @@
   "apiAccess": "केवल उस सर्वर से कनेक्ट करें जिस पर आप भरोसा करते हैं।",
   "barMode": "पैनल में दिखाएँ",
   "barHint": "सेटिंग्स → पैनल → सामान्य में Dynamic Island जोड़ें।",
-  "followTheme": "सिस्टम थीम और पारदर्शिता",
+  "followTheme": "शेल के रंग अपनाएँ",
+  "autoOpacity": "Serpantinum की अपारदर्शिता अपनाएँ",
   "disableAI": "AI बंद करें"
 }

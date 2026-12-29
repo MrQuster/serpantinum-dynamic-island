@@ -6,6 +6,7 @@ import qs.sdk
 Row {
     id: rail
     required property var m
+    required property var design
     required property string outputName
     required property bool showAgent
     required property bool showTimer
@@ -22,7 +23,7 @@ Row {
         height: rail.u(34)
         radius: height / 2
         color: Qt.alpha(area.containsMouse ? rail.m.plugin.theme.surface0 : rail.m.background,
-                        rail.m.design.opacity/100)
+                        rail.design.opacity/100)
         Accessible.role: Accessible.Button
         Accessible.name: label + " " + value
         function open() {

@@ -428,6 +428,7 @@
   "apiAccess": "Alleen verbinding met een server waar je vertrouwt.",
   "barMode": "In de balk",
   "barHint": "Voeg Dynamic Island toe via Instellingen → Balk → Algemeen.",
-  "followTheme": "Systeemthema en transparantie",
+  "followTheme": "Shellkleuren gebruiken",
+  "autoOpacity": "Dekking van Serpantinum",
   "disableAI": "AI uitschakelen"
 }

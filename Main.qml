@@ -34,6 +34,7 @@ PluginMain {
     readonly property alias ai: client
     Assistant { id: client; host: root }
     readonly property bool aiOff: option("disableAI")
+    readonly property bool autoOpacity: option("autoOpacity")
     readonly property bool inheritTheme: option("followTheme")
     readonly property bool barMode: option("barMode")
     property var barFaces: []
@@ -46,8 +47,21 @@ PluginMain {
         return barMode && barFaces.find(f=>f && f.live && f.output===output) || null;
     }
     function visualDesign(raw) {
-        if (!inheritTheme || !plugin) return raw;
-        return Object.assign({},raw,{fg:"",bg:"",button:"",highlight:"",opacity:100*plugin.theme.elementOpacity,frost:0});
+        return Design.appearance(raw, inheritTheme, autoOpacity, plugin ? plugin.theme.elementOpacity : 1);
+    }
+    function setManualOpacity(percent) {
+        if (!plugin || autoOpacity || !Number.isFinite(percent)) return;
+        const opacity = Math.max(0, Math.min(100, Math.round(percent)));
+        if (design.opacity === opacity) return;
+        // Update a screen override only if one already exists.
+        const key = "screen/" + panelOutput;
+        if (panelOutput && Design.valid(screensData[key])) {
+            const screens = Object.assign({}, screensData);
+            screens[key] = Object.assign({}, screens[key], {opacity});
+            plugin.setSetting("studioScreens", screens);
+        } else {
+            plugin.setSetting("studioLayout", Object.assign({}, layoutData, {opacity}));
+        }
     }
     onAiOffChanged: {
         if (!aiOff || page!=="chat") return;
@@ -492,6 +506,7 @@ PluginMain {
         }
         function status() {
             return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, studio: root.plugin.windows.isOpen("studio"), playing: root.playing,
+                autoOpacity: root.autoOpacity, opacity: Math.round(root.design.opacity),
                 page: root.page, barModules: root.barMode ? root.barFaces.filter(f=>f && f.live).length : 0, aiDisabled:root.aiOff, aiBusy: root.ai.busy, activity: root.ai.activity,
                 hasChats: Object.values(root.ai.threads).some(rows => rows.length > 0) || Object.values(root.ai.drafts).some(text => !!text),
                 players: root.players.length, hasTitle: !!root.title, source: root.sourceName,

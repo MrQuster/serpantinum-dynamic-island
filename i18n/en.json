@@ -428,6 +428,7 @@
   "apiAccess": "Only connect to a server you trust.",
   "barMode": "Bar module",
   "barHint": "Add Dynamic Island under Settings → Bar → General.",
-  "followTheme": "Use shell theme and opacity",
+  "followTheme": "Use shell colors",
+  "autoOpacity": "Use Serpantinum opacity",
   "disableAI": "Disable AI"
 }

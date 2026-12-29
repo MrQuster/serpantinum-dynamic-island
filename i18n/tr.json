@@ -428,6 +428,7 @@
   "apiAccess": "Sadece güvenebileceğiniz bir sunucuda bağlanın.",
   "barMode": "Panelde göster",
   "barHint": "Ayarlar → Panel → Genel bölümüne Dynamic Island ekleyin.",
-  "followTheme": "Sistem teması ve saydamlığı",
+  "followTheme": "Kabuk renklerini kullan",
+  "autoOpacity": "Serpantinum opaklığını kullan",
   "disableAI": "Yapay zekâyı kapat"
 }

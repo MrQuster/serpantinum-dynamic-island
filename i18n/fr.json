@@ -428,6 +428,7 @@
   "apiAccess": "Connectez-vous à un serveur dont vous avez confiance.",
   "barMode": "Dans la barre",
   "barHint": "Ajoutez Dynamic Island dans Paramètres → Barre → Général.",
-  "followTheme": "Thème et opacité du système",
+  "followTheme": "Couleurs du système",
+  "autoOpacity": "Opacité de Serpantinum",
   "disableAI": "Désactiver l’IA"
 }

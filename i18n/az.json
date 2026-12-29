@@ -428,6 +428,7 @@
   "apiAccess": "Sadəcə, sizin üçün güvendiyiniz bir serverə bağlanın.",
   "barMode": "Paneldə göstər",
   "barHint": "Parametrlər → Panel → Ümumi bölməsinə Dynamic Island əlavə edin.",
-  "followTheme": "Sistem mövzusu və şəffaflığı",
+  "followTheme": "Örtük rəngləri",
+  "autoOpacity": "Serpantinum ilə eyni qeyri-şəffaflıq",
   "disableAI": "Süni intellekti söndür"
 }

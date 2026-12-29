@@ -428,6 +428,7 @@
   "apiAccess": "Połącz się tylko z serwerem, na którym ufasz.",
   "barMode": "Na pasku",
   "barHint": "Dodaj Dynamic Island w Ustawienia → Pasek → Ogólne.",
-  "followTheme": "Motyw i przezroczystość systemu",
+  "followTheme": "Kolory powłoki",
+  "autoOpacity": "Krycie jak w Serpantinum",
   "disableAI": "Wyłącz AI"
 }

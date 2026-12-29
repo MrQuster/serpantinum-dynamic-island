@@ -294,8 +294,8 @@ IslandWindow {
                 enabled: root.ms > 0
                 NumberAnimation { duration: Math.min(150, root.ms); easing.type: Easing.OutQuint }
             }
-            design: root.configuring && !root.m.inheritTheme ? {opacity:100, frost:0} : root.d
-            fill: root.configuring || root.m.inheritTheme ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
+            design: root.d
+            fill: root.m.inheritTheme ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
         }
         TapHandler {
             enabled: !root.expanded && root.m.option("gestures")
@@ -354,6 +354,7 @@ IslandWindow {
         Timer { id: trackDelay; interval: 300 }
         ActivityRail {
             id: rail
+            design: root.d
             m: root.m
             outputName: root.outputName
             anchors.verticalCenter: parent.verticalCenter

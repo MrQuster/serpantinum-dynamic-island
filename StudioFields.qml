@@ -35,6 +35,21 @@ ColumnLayout {
             }
         }
     }
+    SettingsRow {
+        visible: fields.studio.section === "paint"
+        title: fields.studio.t("autoOpacity") + (fields.studio.m.autoOpacity
+            ? " · " + Math.round(fields.theme.elementOpacity * 100) + " %" : "")
+        wrapText: true
+        stackBelowWidth: 364
+        searchable: false
+        PluginSwitch {
+            plugin: fields.studio.plugin
+            settingKey: "autoOpacity"
+            defaultValue: true
+            accentColor: fields.studio.accent
+            Accessible.name: fields.studio.t(settingKey)
+        }
+    }
     Repeater {
         model: fields.keys
         delegate: SettingsRow {
@@ -43,6 +58,7 @@ ColumnLayout {
             readonly property string key: modelData
             readonly property var value: fields.d[key]
             readonly property var limits: Design.ranges[key]
+            visible: !fields.studio.m.autoOpacity || (row.key !== "opacity" && row.key !== "frost")
             title: fields.studio.t(row.key)
             wrapText: true
             stackBelowWidth: 364

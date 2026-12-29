@@ -428,6 +428,7 @@
   "apiAccess": "Nur vertrauenswürdige Server verwenden.",
   "barMode": "In der Leiste",
   "barHint": "Dynamic Island unter Einstellungen → Leiste → Allgemein hinzufügen.",
-  "followTheme": "Design und Deckkraft übernehmen",
+  "followTheme": "Shell-Farben verwenden",
+  "autoOpacity": "Deckkraft von Serpantinum",
   "disableAI": "KI deaktivieren"
 }

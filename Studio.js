@@ -7,7 +7,7 @@ const icons = {player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"�
 const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","playPause","next","previous","settings","shelf"]
 const ranges = {
     compactWidth:[180,720,360],compactHeight:[34,96,48],panelWidth:[396,900,470],panelHeight:[180,1000,520],
-    radius:[0,50,24],opacity:[20,100,100],frost:[0,100,0],spacing:[0,22,7],fontSize:[10,22,13],iconSize:[11,25,15],
+    radius:[0,50,24],opacity:[0,100,100],frost:[0,100,0],spacing:[0,22,7],fontSize:[10,22,13],iconSize:[11,25,15],
     speed:[0,650,245],bounce:[0,100,20],smoothness:[0,100,64],
     leftX:[0,16000,18],leftY:[0,16000,10],rightX:[0,16000,18],rightY:[0,16000,10]
 }
@@ -82,6 +82,19 @@ function clean(data) {
     for(const key of colors) result[key]=typeof d[key]==="string" && /^#[0-9a-f]{6}$/i.test(d[key])?d[key]:"";
     result.tabs=entries(d.tabs,tabs,false);
     result.parts=entries(d.parts,parts,true);
+    return result;
+}
+// The saved profile stays manual. The shell can change opacity at any time,
+// including while the settings or the layout preview are open.
+function appearance(raw, followColors, autoOpacity, shellOpacity) {
+    if (!followColors && !autoOpacity) return raw;
+    const result = Object.assign({}, raw);
+    if (followColors) Object.assign(result, {fg:"", bg:"", button:"", highlight:""});
+    if (autoOpacity) {
+        result.opacity = Number.isFinite(shellOpacity) ? Math.max(0, Math.min(1, shellOpacity)) * 100 : 100;
+        // A wallpaper behind the fill would mask the windows underneath.
+        result.frost = 0;
+    }
     return result;
 }
 function pack(data) {return JSON.stringify({format:"dynamic-island-style",version:1,layout:clean(data)},null,2);}

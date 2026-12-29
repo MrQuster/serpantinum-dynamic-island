@@ -45,8 +45,9 @@ BarFace {
         width: face.isVertical ? height : row.implicitWidth + face.s(14)
         height: Math.max(1,face.barHeight-face.s(6))
         radius: Math.min(height/2,face.plugin ? face.plugin.theme.borderRadius : 10)
-        color: !face.d || face.m.inheritTheme ? "transparent" :
-            Qt.alpha(face.d.bg || face.plugin.theme[face.m.option("background")],face.d.opacity/100)
+        // The bar already paints the shell opacity once.
+        color: !face.d || face.m.autoOpacity ? "transparent" :
+            Qt.alpha(face.d.bg || face.plugin.theme[face.m.inheritTheme ? "base" : face.m.option("background")],face.d.opacity/100)
         Behavior on color { ColorAnimation { duration: face.m ? Math.min(145,face.m.motionMs) : 0 } }
         Row {
             id: row

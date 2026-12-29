@@ -428,6 +428,7 @@
   "apiAccess": "فقط به یک سرور که به آن اعتماد دارید متصل شوید.",
   "barMode": "در نوار",
   "barHint": "در تنظیمات ← نوار ← عمومی، Dynamic Island را اضافه کنید.",
-  "followTheme": "پوسته و شفافیت سیستم",
+  "followTheme": "رنگ‌های پوسته",
+  "autoOpacity": "استفاده از میزان کدری Serpantinum",
   "disableAI": "غیرفعال کردن هوش مصنوعی"
 }

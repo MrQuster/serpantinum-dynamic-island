@@ -5,8 +5,9 @@ const languages = {"en": "English", "fr": "Français", "ua": "Українськ
 const pages = [
     { key: "appearance", fields: [
         { key: "language", initial: "systemLanguage", choices: ["systemLanguage"].concat(Object.keys(languages)) },
-        { key: "barMode", initial: false, hint: "barHint" },
+        { key: "autoOpacity", initial: true },
         { key: "followTheme", initial: false },
+        { key: "barMode", initial: false, hint: "barHint" },
         { key: "accent", initial: "blue", swatches: ["blue", "mauve", "teal", "peach", "green", "pink"] },
         { key: "placement", initial: "topCenter", choices: ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
         { key: "islandWidth", initial: 324, min: 280, max: 500, step: 2, unit: "px" },

@@ -428,6 +428,7 @@
   "apiAccess": "Chỉ kết nối với một máy chủ mà bạn tin tưởng.",
   "barMode": "Trên thanh hệ thống",
   "barHint": "Thêm Dynamic Island tại Cài đặt → Thanh → Chung.",
-  "followTheme": "Giao diện và độ trong suốt hệ thống",
+  "followTheme": "Màu của giao diện hệ thống",
+  "autoOpacity": "Độ đục theo Serpantinum",
   "disableAI": "Tắt AI"
 }

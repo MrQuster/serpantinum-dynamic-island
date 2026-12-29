@@ -428,6 +428,7 @@
   "apiAccess": "信頼しているサーバーに接続するだけです。",
   "barMode": "バーに表示",
   "barHint": "設定 → バー → 一般で Dynamic Island を追加してください。",
-  "followTheme": "システムのテーマと透明度を使用",
+  "followTheme": "シェルの色を使う",
+  "autoOpacity": "Serpantinum の不透明度を使う",
   "disableAI": "AI を無効にする"
 }

@@ -4,6 +4,30 @@ import "../Studio.js" as Design
 
 TestCase {
     name: "Studio"
+    function test_shellOpacityDoesNotOverwriteLayout() {
+        const manual = Design.clean({opacity: 37, frost: 52, bg: "#234567", fg: "#ffffff"});
+        const saved = JSON.stringify(manual);
+        for (const alpha of [0, 0.1, 0.43, 0.8, 1]) {
+            const live = Design.appearance(manual, false, true, alpha);
+            compare(live.opacity, 100 * alpha);
+            compare(live.frost, 0);
+            compare(live.bg, manual.bg);
+            compare(Design.appearance(manual, true, true, alpha).opacity, 100 * alpha);
+            const colorsOnly = Design.appearance(manual, true, false, alpha);
+            compare(colorsOnly.bg, "");
+            compare(colorsOnly.opacity, 37);
+            compare(colorsOnly.frost, 52);
+            compare(Design.appearance(manual, false, false, alpha), manual);
+        }
+        compare(JSON.stringify(manual), saved);
+    }
+    function test_manualOpacityRange() {
+        for (const percent of [0, 1, 15, 80, 100])
+            compare(Design.unpack(Design.pack({opacity: percent})).opacity, percent);
+        compare(Design.clean({opacity: -1}).opacity, 0);
+        compare(Design.clean({opacity: 105}).opacity, 100);
+        compare(Design.clean({}).opacity, 100);
+    }
     function test_ai_opt_out_preserves_layout() {
         const d=Design.clean({home:"chat"});
         const before=JSON.stringify(d);

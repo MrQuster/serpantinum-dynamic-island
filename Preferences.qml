@@ -140,7 +140,8 @@ SettingsPage {
                                 Loader {
                                     id: control
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    sourceComponent: fieldRow.field.swatches ? paletteControl :
+                                    sourceComponent: fieldRow.field.key === "autoOpacity" ? opacityControl :
+                                        fieldRow.field.swatches ? paletteControl :
                                         fieldRow.field.choices ? choiceControl :
                                         typeof fieldRow.field.initial === "number" ? numberControl : switchControl
                                 }
@@ -236,6 +237,44 @@ SettingsPage {
                                         implicitWidth: prefs.u(144)
                                         accentColor: prefs.accent
                                         Accessible.name: prefs.tr(settingKey)
+                                    }
+                                }
+                                Component {
+                                    id: opacityControl
+                                    RowLayout {
+                                        id: opacityRow
+                                        readonly property var host: prefs.plugin.main
+                                        readonly property bool automatic: Options.read(prefs.plugin, "autoOpacity")
+                                        spacing: prefs.u(8)
+                                        PluginSlider {
+                                            id: opacitySlider
+                                            visible: !opacityRow.automatic && !!opacityRow.host
+                                            implicitWidth: prefs.u(110)
+                                            from: 0
+                                            to: 100
+                                            stepSize: 1
+                                            accentColor: prefs.accent
+                                            Accessible.name: prefs.tr("opacity")
+                                            Binding on value {
+                                                value: opacityRow.host ? opacityRow.host.design.opacity : 100
+                                                when: !opacitySlider.isDragging
+                                                restoreMode: Binding.RestoreNone
+                                            }
+                                            onMoved: val => opacityRow.host.setManualOpacity(val)
+                                        }
+                                        PluginText {
+                                            text: Math.round(opacityRow.host ? opacityRow.host.design.opacity : prefs.plugin.theme.elementOpacity * 100) + " %"
+                                            color: prefs.plugin.theme.subtext1
+                                            Layout.preferredWidth: prefs.u(50)
+                                            horizontalAlignment: Text.AlignRight
+                                        }
+                                        PluginSwitch {
+                                            plugin: prefs.plugin
+                                            settingKey: fieldRow.field.key
+                                            defaultValue: fieldRow.field.initial
+                                            accentColor: prefs.accent
+                                            Accessible.name: prefs.tr(settingKey)
+                                        }
                                     }
                                 }
                                 Component {

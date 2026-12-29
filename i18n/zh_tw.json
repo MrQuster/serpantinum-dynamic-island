@@ -428,6 +428,7 @@
   "apiAccess": "只連線到您信任的伺服器。",
   "barMode": "在面板中顯示",
   "barHint": "在設定 → 面板 → 一般中新增 Dynamic Island。",
-  "followTheme": "使用系統主題和透明度",
+  "followTheme": "使用系統介面色彩",
+  "autoOpacity": "跟隨 Serpantinum 不透明度",
   "disableAI": "停用 AI"
 }

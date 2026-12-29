@@ -428,6 +428,7 @@
   "apiAccess": "Samo se povezujte sa serverom na koji verujete.",
   "barMode": "На траци",
   "barHint": "Додајте Dynamic Island у Подешавања → Трака → Опште.",
-  "followTheme": "Тема и провидност система",
+  "followTheme": "Боје окружења",
+  "autoOpacity": "Непрозирност као у Serpantinum-у",
   "disableAI": "Искључи ВИ"
 }

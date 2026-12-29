@@ -428,6 +428,7 @@
   "apiAccess": "اتصل فقط بـ خادم تثق به.",
   "barMode": "في الشريط",
   "barHint": "أضف Dynamic Island في الإعدادات ← الشريط ← عام.",
-  "followTheme": "سمة النظام وشفافيته",
+  "followTheme": "ألوان الواجهة",
+  "autoOpacity": "استخدام عتامة Serpantinum",
   "disableAI": "تعطيل الذكاء الاصطناعي"
 }

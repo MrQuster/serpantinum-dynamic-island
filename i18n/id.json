@@ -428,6 +428,7 @@
   "apiAccess": "Hanya menghubungkan ke server yang Anda percayai.",
   "barMode": "Di panel",
   "barHint": "Tambahkan Dynamic Island di Pengaturan → Panel → Umum.",
-  "followTheme": "Tema dan transparansi sistem",
+  "followTheme": "Gunakan warna shell",
+  "autoOpacity": "Gunakan opasitas Serpantinum",
   "disableAI": "Nonaktifkan AI"
 }

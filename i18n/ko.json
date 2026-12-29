@@ -428,6 +428,7 @@
   "apiAccess": "당신이 신뢰하는 서버에만 연결합니다.",
   "barMode": "패널에 표시",
   "barHint": "설정 → 패널 → 일반에서 Dynamic Island를 추가하세요.",
-  "followTheme": "시스템 테마 및 투명도 사용",
+  "followTheme": "셸 색상 사용",
+  "autoOpacity": "Serpantinum 불투명도 사용",
   "disableAI": "AI 끄기"
 }
