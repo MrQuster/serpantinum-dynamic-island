@@ -21,8 +21,7 @@ PluginWindow {
         Qt.callLater(remap);
     }
 
-    // The focused output handles outside clicks on its own surface. On
-    // other outputs, catch the first click even over a fullscreen client.
+    // A compact top-layer island sits below fullscreen apps on other outputs.
     PluginWindow {
         plugin: window.plugin
         screen: window.screen
@@ -33,7 +32,7 @@ PluginWindow {
         WlrLayershell.namespace: "serpantinum-plugin-dynamic-island-dismiss"
         MouseArea {
             anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
+            acceptedButtons: Qt.LeftButton
             onPressed: window.outsidePressed()
         }
     }

@@ -44,6 +44,8 @@ TestCase {
         compare(Options.read(fixture, "language"), "systemLanguage");
         compare(Options.read(fixture, "aiWatch"), false);
         compare(Options.read(fixture, "volumeHud"), false);
+        settings = {language: "es"};
+        compare(Options.read(fixture, "language"), "es");
         settings = {language: "ua", aiWatch: true, volumeHud: true};
         compare(Options.read(fixture, "language"), "ua");
         compare(Options.read(fixture, "aiWatch"), true);

@@ -2,7 +2,7 @@
 
 const pages = [
     { key: "appearance", fields: [
-        { key: "language", initial: "systemLanguage", choices: ["systemLanguage", "en", "ru", "ua", "de"] },
+        { key: "language", initial: "systemLanguage", choices: ["systemLanguage", "en", "ru", "ua", "de", "es"] },
         { key: "accent", initial: "blue", swatches: ["blue", "mauve", "teal", "peach", "green", "pink"] },
         { key: "placement", initial: "topCenter", choices: ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
         { key: "islandWidth", initial: 324, min: 280, max: 500, step: 2, unit: "px" },

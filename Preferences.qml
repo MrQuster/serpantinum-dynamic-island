@@ -26,7 +26,7 @@ SettingsPage {
     function tr(key) { return strings.t(key); }
     function choiceLabel(field, key) {
         if (field === "language" && key !== "systemLanguage")
-            return ({en: "English", ru: "Русский", ua: "Українська", de: "Deutsch"})[key];
+            return ({en: "English", ru: "Русский", ua: "Українська", de: "Deutsch", es: "Español"})[key];
         return tr(key);
     }
     function fieldVisible(field) { return !field.when || Options.read(plugin, field.when); }

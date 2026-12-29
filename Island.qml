@@ -69,6 +69,10 @@ IslandWindow {
     readonly property bool animated: ms > 0
     property bool mounted: false
     property bool revealed: false
+    onShelfOpenChanged: {
+        if (shelfOpen) m.shelfOwner = root;
+        else if (m && m.shelfOwner === root) m.shelfOwner = null;
+    }
     // Arm on the first visit to this output. A shortcut may open the island
     // with the pointer on another screen, including during an earlier timer.
     property bool visited: false
@@ -112,30 +116,39 @@ IslandWindow {
         else linger.restart();
     }
 
+    // Expand the input region only while there is something to fold. Keep
+    // the desktop reachable during native drag-and-drop and Studio edits.
+    readonly property bool catchOutside: !m.sessionLocked && !m.dragging && !incoming
+        && (m.expanded || !!m.shelfOwner) && !plugin.windows.isOpen("studio")
     layer: expanded ? "overlay" : "top"
+    readonly property bool coverOutput: catchOutside && (expanded || !Shell.Compositor.isFullscreenOn(screen))
+    // Reanchoring sends a synthetic leave/enter pair on some compositors.
+    // Only defer a short linger during that configure, never an outside click.
+    onCoverOutputChanged: if (coverOutput) settling.restart()
+    Timer { id: settling; interval: 160 }
     readonly property bool shortcutOpen: m.expanded && !m.sessionLocked && !m.preferencesOpen
         && !!m.keyboardRequest && (m.page === "chat" || m.page === "notes")
     shortcutFocus: expanded && shortcutOpen
-    dismissOnOtherScreen: shortcutOpen && !panelHere
-    onOutsidePressed: if (shortcutOpen) m.expanded = false
+    dismissOnOtherScreen: catchOutside && !coverOutput
+    onOutsidePressed: m.foldOutside()
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
-        top: root.shortcutFocus || !root.bottom
-        bottom: root.shortcutFocus || root.bottom
-        left: root.shortcutFocus || root.left || root.free
-        right: root.shortcutFocus || root.right
+        top: root.coverOutput || !root.bottom
+        bottom: root.coverOutput || root.bottom
+        left: root.coverOutput || root.left || root.free
+        right: root.coverOutput || root.right
     }
     margins {
-        top: root.shortcutFocus || root.bottom ? 0 : root.free ? Math.min(root.d.offsetY,Math.max(0,root.screenH-root.targetHeight)) : root.gap
-        bottom: !root.shortcutFocus && root.bottom ? root.gap : 0
-        left: root.free && !root.shortcutFocus ? Math.min(root.d.offsetX,Math.max(0,root.screenW-root.targetWidth)) : !root.shortcutFocus && root.left ? root.gap : 0
-        right: !root.shortcutFocus && root.right ? root.gap : 0
+        top: root.coverOutput || root.bottom ? 0 : root.free ? Math.min(root.d.offsetY,Math.max(0,root.screenH-root.targetHeight)) : root.gap
+        bottom: !root.coverOutput && root.bottom ? root.gap : 0
+        left: root.free && !root.coverOutput ? Math.min(root.d.offsetX,Math.max(0,root.screenW-root.targetWidth)) : !root.coverOutput && root.left ? root.gap : 0
+        right: !root.coverOutput && root.right ? root.gap : 0
     }
 
     // Resizing a centered layer surface moves its origin a frame before Qt
     // receives the new geometry on some compositors. Reserve the usual panel
-    // footprint once. Only the visible capsule participates in input.
+    // footprint once. The idle input mask only covers the visible capsule.
     readonly property int panelFootprint: Math.max(panelWidth,u(460))
     property real reserveHeight: 0
     property size frameSize: Qt.size(0, 0)
@@ -144,14 +157,13 @@ IslandWindow {
     property real frameCorner: 0
     implicitWidth: animated && !free ? Math.min(maxWidth, Math.max(panelFootprint, targetWidth)) : targetWidth
     implicitHeight: animated && !free ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
-    // Only a shortcut editor owns the keyboard exclusively. Its transparent
-    // margins dismiss it on press, including above a fullscreen application.
+    // Popup menus live above this background, so their entries remain clickable.
     Region { id: capsule; item: shell; radius: shell.radius }
-    mask: shortcutFocus ? null : capsule
+    mask: coverOutput ? null : capsule
     MouseArea {
         anchors.fill: parent
-        enabled: root.shortcutFocus
-        acceptedButtons: Qt.AllButtons
+        enabled: root.coverOutput
+        acceptedButtons: Qt.LeftButton
         onPressed: mouse => {
             const point = mapToItem(shell, mouse.x, mouse.y);
             if (!shell.contains(point)) root.outsidePressed();
@@ -239,11 +251,17 @@ IslandWindow {
     }
     Timer {
         id: linger
-        interval: root.m.option("lingerMs")
+        interval: Math.max(root.m.option("lingerMs"), settling.running ? settling.interval : 0)
         onTriggered: if (!hover.hovered && !root.incoming && !root.m.dragging) root.revealed = false
     }
     Connections {
         target: root.m
+        function onOutsideClicked() {
+            clockClick.stop();
+            reveal.stop();
+            linger.stop();
+            root.revealed = false;
+        }
         function onCommandSerialChanged() {
             if (!root.expanded) return;
             root.visited = hover.hovered;
@@ -263,9 +281,9 @@ IslandWindow {
         id: shell
         width: root.animated ? Math.min(root.maxWidth, root.frameSize.width) : root.targetWidth
         height: root.animated ? Math.min(root.metrics.height, root.frameSize.height) : root.targetHeight
-        readonly property int edgeGap: root.shortcutFocus ? root.gap : 0
-        x: root.free ? (root.shortcutFocus ? Math.min(root.d.offsetX,parent.width-width) : 0) : root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
-        y: root.free ? (root.shortcutFocus ? Math.min(root.d.offsetY,parent.height-height) : 0) : root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
+        readonly property int edgeGap: root.coverOutput ? root.gap : 0
+        x: root.free ? (root.coverOutput ? Math.min(root.d.offsetX,parent.width-width) : 0) : root.left ? edgeGap : root.right ? parent.width - width - edgeGap : Math.round((parent.width - width) / 2)
+        y: root.free ? (root.coverOutput ? Math.min(root.d.offsetY,parent.height-height) : 0) : root.bottom ? Math.round(parent.height - height) - edgeGap : edgeGap
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
         color: "transparent"
         property real extra: rail.implicitWidth > 0 ? rail.implicitWidth + root.u(6) : 0
@@ -319,9 +337,9 @@ IslandWindow {
                 if (active) {
                     clockClick.stop();
                     reveal.stop();
-                    origin=Qt.point(root.free ? root.margins.left : root.left ? root.gap : root.right ?
+                    origin=Qt.point(root.free ? (root.coverOutput ? shell.x : root.margins.left) : root.left ? root.gap : root.right ?
                         root.screenW-root.gap-shell.width : (root.screenW-shell.width)/2,
-                        root.free ? root.margins.top : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
+                        root.free ? (root.coverOutput ? shell.y : root.margins.top) : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
                 } else if(enabled) {
                     root.m.place(root.outputName,"center",Math.min(root.screenW-shell.width,origin.x+(persistentTranslation.x - lastDrop.x)),
                         Math.min(root.screenH-shell.height,origin.y+(persistentTranslation.y - lastDrop.y)));

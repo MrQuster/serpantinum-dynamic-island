@@ -344,6 +344,15 @@ PluginMain {
     }
     Timer { id: dismissNotice; interval: root.preview ? 5500 : 3500; onTriggered: root.clearNotice() }
 
+    // A click on any output cancels both the panel and pending hover actions.
+    property QtObject shelfOwner: null
+    signal outsideClicked()
+    function foldOutside() {
+        if (sessionLocked || dragging) return;
+        expanded = false;
+        outsideClicked();
+    }
+
     property bool keyboardRequest: false
     property int commandSerial: 0
     onExpandedChanged: if (!expanded) {
