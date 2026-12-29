@@ -77,16 +77,14 @@ ColumnLayout {
             onClicked: root.m.back()
         }
         Repeater {
-            model: root.m.design.tabs.filter(t=>(!root.m.aiOff || t.key!=="chat") && (t.key!=="tasks" || root.m.option("liveActivities"))).concat(root.m.shortcuts)
+            model: root.m.visibleTabs.concat(root.m.shortcuts)
             PluginButton {
                 id: pageButton
                 required property var modelData
                 readonly property bool selected: root.m.page === modelData.key
                 readonly property string label: modelData.name || root.m.tr(modelData.key)
-                visible: !root.configuring && (modelData.key === "shortcut" ||
-                    Design.visibleTab(modelData,root.showTrack,root.m.shelfEnabled,!!root.m.notification,root.m.page,!!root.m.live.first))
-                text: root.m.design.labels === "always" || (root.m.design.labels === "smart" && selected
-                    && !root.m.hasFiles && root.width >= root.u(420)) ? label : ""
+                visible: !root.configuring
+                text: Design.tabLabel(root.m.design, selected, root.m.hasFiles, root.width >= root.u(420)) ? label : ""
                 maxTextWidth: root.u(86)
                 // Move adjacent tabs smoothly as the active label changes.
                 clip: true
@@ -184,7 +182,7 @@ ColumnLayout {
         opacity: pageShift.alpha
         transform: PageSlide {
             id: pageShift
-            position: !root.panelExpanded ? -1 : root.configuring ? Design.tabs.length : Design.tabs.indexOf(root.m.page)
+            position: !root.panelExpanded ? -1 : root.configuring ? root.m.visibleTabs.length : root.m.visibleTabs.findIndex(t=>t.key===root.m.page)
             distance: root.u(30)
             ms: root.ms
             onPositionChanged: root.pageMoved()
@@ -208,12 +206,13 @@ ColumnLayout {
             onLoaded: if (root.m.keyboardRequest) Qt.callLater(root.focusInput)
             objectName: "islandToolLoader"
             Layout.fillWidth: true
-            active: root.tools && root.panelExpanded && !(root.m.aiOff && root.m.page==="chat")
+            active: root.tools && root.panelExpanded && root.m.pageAvailable
             visible: active
             sourceComponent: root.m.page === "timer" ? clockView :
                 root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
                 root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
-                root.m.page === "tasks" ? tasksView : root.m.page === "notice" ? noticeView : chatView
+                root.m.page === "tasks" ? tasksView : root.m.page === "notice" ? noticeView :
+                root.m.page === "chat" ? chatView : null
         }
         Component { id: tasksView; LivePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: clockView; ClockPanel { m: root.m } }
@@ -224,7 +223,7 @@ ColumnLayout {
         Component { id: agendaView; AgendaPanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: chatView; ChatPanel { m: root.m; limit: root.available - root.u(70) } }
         PluginText {
-            visible: !root.configuring && !root.tools && !root.showTrack
+            visible: root.m.pageAvailable && !root.configuring && !root.tools && !root.showTrack
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             text: root.m.tr("silentPlayer")
@@ -233,7 +232,7 @@ ColumnLayout {
         ColumnLayout {
             id: detail
             Layout.fillWidth: true
-            visible: !root.configuring && !root.tools && root.showTrack
+            visible: root.m.pageAvailable && !root.configuring && !root.tools && root.showTrack
             spacing: root.u(10)
             RowLayout {
                 id: track

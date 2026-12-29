@@ -4,6 +4,78 @@ import "../Studio.js" as Design
 
 TestCase {
     name: "Studio"
+    function first(d,playing,files,aiOff) {
+        return Design.landing(d,Design.availableTabs(d,{playing,files,aiOff},""),playing);
+    }
+    function test_oldMonitorSnapshotInheritsSharedChanges() {
+        const old=Design.clean({anchor:"bottomLeft",opacity:74,frost:6});
+        old.tabs.pop(); // saved before the tasks tab was introduced
+        const base=Design.clean({tabs:[{key:"notes",name:"Inbox",icon:"N"},
+            {key:"translate",mode:"off"},{key:"calendar",mode:"off"}],
+            designed:true,parts:[{key:"date",mode:"always"},{key:"clock",mode:"off"}]});
+        const local=Design.screenDesign(base,old);
+        compare(local.tabs,base.tabs);
+        compare(local.parts,base.parts);
+        verify(local.designed);
+        compare(local.anchor,"bottomLeft");
+        compare(local.opacity,74);
+        compare(local.frost,6);
+        compare(old.tabs.length,8);
+        compare(Design.screenDesign(base,null),base);
+    }
+    function test_displayChangesByKey() {
+        const shared=Design.clean({tabs:[{key:"notes",mode:"off"}],designed:true});
+        const local=Design.clean(shared);
+        local.tabs[0].mode="auto";
+        local.tabs[0].name="Inbox";
+        local.parts[0].group="rightPod";
+        const diff=JSON.parse(JSON.stringify(Design.screenPatch(shared,local)));
+        compare(diff.tabs,[{key:"notes",name:"Inbox",mode:"auto"}]);
+        compare(diff.parts,[{key:"clock",group:"rightPod"}]);
+        shared.tabs[0].icon="X";
+        shared.parts[0].mode="off";
+        shared.tabs=Design.move(shared.tabs,0,4);
+        shared.parts=Design.move(shared.parts,0,2);
+        const actual=Design.screenDesign(shared,diff);
+        compare(actual.tabs[4],{key:"notes",name:"Inbox",icon:"X",mode:"auto"});
+        compare(actual.parts[2],{key:"clock",group:"rightPod",mode:"off"});
+        compare(Design.screenPatch(shared,shared),null);
+        compare(Design.screenDesign(shared,null).tabs[4].mode,"off");
+    }
+    function test_independentOrdersAndProfileRoundTrip() {
+        const base=Design.clean({});
+        const local=Design.clean({tabs:[{key:"calendar"},{key:"translate",mode:"off"}],
+            parts:[{key:"timer",group:"center",mode:"always"}]});
+        const delta=Design.screenPatch(base,Design.unpack(Design.pack(local)));
+        compare(Design.screenDesign(base,delta),local);
+        base.tabs.find(t=>t.key==="calendar").name="Agenda";
+        const restored=Design.screenDesign(base,delta);
+        compare(restored.tabs[0].name,"Agenda");
+        compare(restored.parts[0].key,"timer");
+        compare(Design.screenDesign(base,null).tabs[0].key,"player");
+    }
+    function test_modesAndActiveFallback() {
+        const state={playing:true,files:true,live:true,notice:true};
+        for (const key of Design.tabs) {
+            const d=Design.clean({home:key});
+            const row=d.tabs.find(t=>t.key===key);
+            row.mode="off";
+            const rows=Design.availableTabs(d,state,key);
+            verify(!rows.some(t=>t.key===key));
+            verify(Design.landing(d,rows,true)!==key);
+            row.mode="always";
+            verify(Design.availableTabs(d,{},"").some(t=>t.key===key));
+            row.mode="auto";
+            verify(Design.availableTabs(d,state,"").some(t=>t.key===key));
+        }
+        const d=Design.clean({});
+        compare(Design.availableTabs(d,{},"").map(t=>t.key),["chat","timer","translate","notes","calendar"]);
+        d.tabs.forEach(t=>t.mode="always");
+        const limited=Design.availableTabs(d,{aiOff:true,activities:false},"tasks");
+        verify(!limited.some(t=>["tasks","chat"].includes(t.key)));
+        verify(!Design.tabLabel(d,true,true,true));
+        verify(Design.tabLabel(d,true,false,true));
+    }
     function test_shellOpacityDoesNotOverwriteLayout() {
         const manual = Design.clean({opacity: 37, frost: 52, bg: "#234567", fg: "#ffffff"});
         const saved = JSON.stringify(manual);
@@ -31,10 +103,10 @@ TestCase {
     function test_ai_opt_out_preserves_layout() {
         const d=Design.clean({home:"chat"});
         const before=JSON.stringify(d);
-        compare(Design.first(d,false,false,false),"chat");
-        verify(Design.first(d,false,false,true)!=="chat");
+        compare(first(d,false,false,false),"chat");
+        verify(first(d,false,false,true)!=="chat");
         compare(JSON.stringify(d),before);
-        compare(Design.first(d,false,false,false),"chat");
+        compare(first(d,false,false,false),"chat");
     }
     function test_legacyPlacementUsesFixedAnchor() {
         const legacy = {anchor:"free", offsetX:799, offsetY:42, moveEnabled:true,
@@ -124,11 +196,11 @@ TestCase {
         const moved=Design.move(d.tabs,0,4);
         compare(d.tabs[0].key,"player");
         compare(moved[4].key,"player");
-        compare(Design.first(d,true,false),"timer");
+        compare(first(d,true,false),"timer");
         d.tabs[2].mode="off";
-        compare(Design.first(d,true,false),"player");
+        compare(first(d,true,false),"player");
         d.tabs.forEach(t=>t.mode="off");
-        compare(Design.first(d,false,true),"settings");
+        compare(first(d,false,true),"settings");
     }
     function test_launcherArguments() {
         compare(Design.argv({kind:"web",target:"file:///tmp/x"}),[]);

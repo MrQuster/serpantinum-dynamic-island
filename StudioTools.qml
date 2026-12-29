@@ -334,7 +334,8 @@ Loader {
                     required property var modelData
                     PluginButton {
                         text: saved.modelData.name
-                        onClicked: tools.studio.updateDraft(saved.modelData.layout)
+                        // Delegate modelData can turn nested arrays into QML sequences.
+                        onClicked: tools.studio.updateDraft(tools.profiles[saved.index].layout)
                     }
                     IconAction {
                         plugin: tools.api

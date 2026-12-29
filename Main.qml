@@ -36,10 +36,6 @@ PluginMain {
     readonly property alias ai: client
     Assistant { id: client; host: root }
     readonly property bool activitiesEnabled: option("liveActivities")
-    onActivitiesEnabledChanged: if (!activitiesEnabled && page==="tasks") {
-        page="timer";
-        if (!preferencesOpen) expanded=false;
-    }
     readonly property bool aiOff: option("disableAI")
     readonly property bool autoOpacity: option("autoOpacity")
     readonly property bool inheritTheme: option("followTheme")
@@ -64,17 +60,10 @@ PluginMain {
         // Update a screen override only if one already exists.
         const key = "screen/" + panelOutput;
         if (panelOutput && Design.valid(screensData[key])) {
-            const screens = Object.assign({}, screensData);
-            screens[key] = Object.assign({}, screens[key], {opacity});
-            plugin.setSetting("studioScreens", screens);
+            saveDesign(panelOutput, Object.assign({}, designFor(panelOutput), {opacity}));
         } else {
             plugin.setSetting("studioLayout", Object.assign({}, layoutData, {opacity}));
         }
-    }
-    onAiOffChanged: {
-        if (!aiOff || page!=="chat") return;
-        keyboardRequest=false;
-        page="timer";
     }
     readonly property bool aiVisible: activitiesEnabled && !aiOff && option("aiIndicator") && !!(ai.primary || ai.feedback)
     readonly property alias notebook: notebookState
@@ -90,15 +79,50 @@ PluginMain {
     readonly property var shortcuts: plugin ? Design.links(plugin.setting("localLaunchers", [])) : []
     readonly property var design: visualDesign(designFor(panelOutput))
     function designFor(output) {
-        return Design.clean(output && Design.valid(screensData["screen/"+output]) ? screensData["screen/"+output] : layoutData);
+        return Design.screenDesign(layoutData, output ? screensData["screen/"+output] : null);
     }
     function saveDesign(output,data) {
         Options.rememberOpacityMode(plugin);
-        if (!output) { plugin.setSetting("studioLayout", Design.clean(data)); return; }
-        const all = Object.assign({},screensData);
-        if (data) all["screen/"+output]=Design.clean(data);
+        const all=Object.assign({},screensData);
+        if (!output) {
+            // Resolve legacy copies against the old base before it changes.
+            let migrated=false;
+            for (const key of Object.keys(all)) {
+                if (!key.startsWith("screen/") || !Design.valid(all[key]) || all[key].overrideVersion===1) continue;
+                const patch=Design.screenPatch(layoutData,Design.screenDesign(layoutData,all[key]));
+                if (patch) all[key]=patch;
+                else delete all[key];
+                migrated=true;
+            }
+            if (migrated) plugin.setSetting("studioScreens",all);
+            plugin.setSetting("studioLayout",Design.clean(data));
+            return;
+        }
+        const patch=data && Design.screenPatch(layoutData,data);
+        if (patch) all["screen/"+output]=patch;
         else delete all["screen/"+output];
-        plugin.setSetting("studioScreens", all);
+        plugin.setSetting("studioScreens",all);
+    }
+    readonly property var tabState: ({
+        playing: visiblePlayer || resumePlayer, files: shelfEnabled, notice: !!notification,
+        live: !!live.first, activities: activitiesEnabled, aiOff: aiOff
+    })
+    // Keep contextual pages open when their last item expires. Ordinary
+    // navigation should not recreate every button and interrupt its animation.
+    readonly property string retainedTab: expanded && ["notice","tasks","phone"].includes(page) ? page : ""
+    readonly property var visibleTabs: Design.availableTabs(design,tabState,retainedTab)
+    readonly property bool pageAvailable: visibleTabs.some(t=>t.key===page)
+    function canOpen(name,layout) {
+        return Design.availableTabs(layout || design,tabState,name).some(t=>t.key===name);
+    }
+    // Wait for screen and settings bindings to settle before changing the
+    // selection. The page loader already excludes unavailable pages.
+    onVisibleTabsChanged: Qt.callLater(ensurePage)
+    function ensurePage() {
+        if (!expanded || pageAvailable) return;
+        keyboardRequest=false;
+        page=Design.landing(design,visibleTabs,tabState.playing);
+        if (page==="settings") preferencesOpen=true;
     }
     readonly property color accent: design.highlight || (plugin ? plugin.theme[option("accent")] : "transparent")
     readonly property color background: design.bg || (plugin ? plugin.theme[inheritTheme ? "base" : option("background")] : "transparent")
@@ -108,7 +132,7 @@ PluginMain {
     function showSettings(fromCommand,section) {
         settingsStart=section || "";
         if (sessionLocked || !plugin) return;
-        if (fromCommand) selectCommandOutput();
+        if (fromCommand) panelOutput=commandOutput();
         hidden = false;
         keyboardRequest = false;
         preferencesOpen = true;
@@ -421,13 +445,10 @@ PluginMain {
     readonly property bool resumePlayer: !!target && (selected === target.dbusName || recent === target.dbusName)
     readonly property bool visiblePlayer: playing || (resumePlayer && (pausedSec === 0 || pauseDelay.running))
     readonly property bool playerPanel: visiblePlayer || (expanded && resumePlayer)
-    onPlayerPanelChanged: if (!playerPanel) Qt.callLater(collapseIfEmpty)
-    function collapseIfEmpty() {
-        if (!preferencesOpen && !playerPanel && expanded && page === "player" && !design.tabs.some(t=>t.key==="player" && t.mode==="always")) expanded = false;
-    }
     function back() {
-        preferencesOpen = false;
-        collapseIfEmpty();
+        if (!visibleTabs.length) { expanded=false; return; }
+        ensurePage();
+        preferencesOpen=false;
     }
     readonly property bool wanted: ready && !hidden && !sessionLocked && (expanded || visiblePlayer
         || design.designed || clock.active || dragging || hasFiles || aiVisible || !!live.first || hud.kind !== "" || option("idleHandle"))
@@ -448,7 +469,7 @@ PluginMain {
     onWantedChanged: Qt.callLater(sync)
     onLoaded: {
         // Initialise the shell monitor tracker before the first shortcut.
-        selectCommandOutput();
+        panelOutput=commandOutput();
         const saved = plugin.setting("pinnedFiles", []);
         pins = Files.uniqueUrls(Array.isArray(saved) ? saved : [], true);
         files = pins.slice();
@@ -458,30 +479,34 @@ PluginMain {
         sync();
     }
     onUnloading: ready = false
-    function selectCommandOutput() {
+    function commandOutput() {
         const focused = Shell.Compositor.focusedScreen();
-        panelOutput = focused ? focused.name : "";
+        return focused ? focused.name : "";
     }
     function showPage(name, fromCommand) {
-        if (sessionLocked || aiOff && name==="chat" || !activitiesEnabled && name==="tasks") return;
-        if (fromCommand) selectCommandOutput();
-        keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
+        if (sessionLocked) return false;
+        const display=fromCommand ? commandOutput() : panelOutput;
+        if (!canOpen(name,designFor(display))) return false;
+        panelOutput=display;
         hidden = false;
         page = name;
+        keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
         preferencesOpen = false;
         expanded = true;
         if (fromCommand) ++commandSerial;
         sync();
+        return true;
     }
     function showChat(fromCommand) {
-        if (aiOff) return;
+        if (!showPage("chat",fromCommand)) return false;
         if (ai.feedback || ai.requestKey) ai.choose(ai.feedback ? ai.feedbackKey : ai.requestKey);
-        showPage("chat", fromCommand);
+        return true;
     }
     function show(fromCommand) {
-        if (fromCommand) selectCommandOutput();
-        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled,aiOff,!!live.first);
-        if (landing==="settings" || landing==="tasks" && !activitiesEnabled) showSettings(false);
+        if (sessionLocked) return;
+        if (fromCommand) panelOutput=commandOutput();
+        const landing=Design.landing(design,Design.availableTabs(design,tabState,""),tabState.playing);
+        if (landing==="settings") showSettings(false);
         else if (landing==="chat") showChat(fromCommand);
         else showPage(landing,fromCommand);
     }
@@ -500,17 +525,13 @@ PluginMain {
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
         function task(source,id,state,done,total) { return root.live.receive(source,id,state,done,total); }
-        function tasks() {
-            if (!root.option("liveActivities") || root.sessionLocked) return "disabled";
-            root.showPage("tasks",true);
-            return "ok";
-        }
-        function timer() { root.showPage("timer", true); return "ok"; }
-        function translate() { root.showPage("translate", true); return "ok"; }
-        function phone() { root.showPage("phone", true); return "ok"; }
-        function notes() { root.showPage("notes", true); return "ok"; }
-        function calendar() { root.showPage("calendar", true); return "ok"; }
-        function chat() { if (root.aiOff) return "disabled"; root.showPage("chat", true); return "ok"; }
+        function tasks() { return root.showPage("tasks", true) ? "ok" : "disabled"; }
+        function timer() { return root.showPage("timer", true) ? "ok" : "disabled"; }
+        function translate() { return root.showPage("translate", true) ? "ok" : "disabled"; }
+        function phone() { return root.showPage("phone", true) ? "ok" : "disabled"; }
+        function notes() { return root.showPage("notes", true) ? "ok" : "disabled"; }
+        function calendar() { return root.showPage("calendar", true) ? "ok" : "disabled"; }
+        function chat() { return root.showPage("chat", true) ? "ok" : "disabled"; }
         function settings() {
             if (root.sessionLocked) return "locked";
             root.showSettings(true);

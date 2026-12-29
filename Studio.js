@@ -85,6 +85,54 @@ function clean(data) {
     result.parts=entries(d.parts,parts,true);
     return result;
 }
+// Store only deliberate display differences. A saved row must not pin
+// unrelated fields (e.g. a local icon must still inherit the global mode).
+function screenPatch(base, layout) {
+    const shared=clean(base), local=clean(layout), patch={};
+    for (const key of Object.keys(shared)) {
+        if (key==="tabs" || key==="parts") continue;
+        if (local[key]!==shared[key]) patch[key]=local[key];
+    }
+    for (const list of ["tabs","parts"]) {
+        const changes=[];
+        const order=local[list].map(row=>row.key);
+        if (order.some((key,i)=>shared[list][i].key!==key)) patch[list+"Order"]=order;
+        for (const row of local[list]) {
+            const old=shared[list].find(r=>r.key===row.key);
+            const fields=Object.keys(row).filter(k=>old[k]!==row[k]);
+            if (!fields.length) continue;
+            const changed={key:row.key};
+            for (const k of fields) changed[k]=row[k];
+            changes.push(changed);
+        }
+        if (changes.length) patch[list]=changes;
+    }
+    return Object.keys(patch).length ? Object.assign({overrideVersion:1},patch) : null;
+}
+function screenDesign(base, saved) {
+    const shared=clean(base);
+    if (!valid(saved)) return shared;
+    // Older versions copied even untouched factory rows into every profile.
+    // Recover their non-default edits, including order, by stable key.
+    let patch=saved;
+    if (saved.overrideVersion!==1) {
+        patch=screenPatch({},saved) || {};
+        for (const key of ["opacity","frost"])
+            if (Number.isFinite(saved[key])) patch[key]=saved[key];
+    }
+    const merged=Object.assign({},shared,patch);
+    for (const list of ["tabs","parts"]) {
+        const edits=Array.isArray(patch[list]) ? patch[list] : [];
+        const order=patch[list+"Order"];
+        const rows=shared[list].map(r=>Object.assign({},r,edits.find(e=>valid(e) && e.key===r.key)));
+        if (Array.isArray(order)) {
+            const rank=k=>order.includes(k) ? order.indexOf(k) : order.length;
+            rows.sort((a,b)=>rank(a.key)-rank(b.key));
+        }
+        merged[list]=rows;
+    }
+    return clean(merged);
+}
 // The saved profile stays manual. The shell can change opacity at any time,
 // including while the settings or the layout preview are open.
 function appearance(raw, followColors, autoOpacity, shellOpacity) {
@@ -127,17 +175,26 @@ function move(rows,from,to) {
     return next;
 }
 function visibleTab(t,playing,files,notice,active,live) {
-    if (t.key==="tasks") return t.mode!=="off" && (!!live || active==="tasks" || t.mode==="always");
-    if(t.mode==="off") return false;
-    if(t.key==="notice") return notice || active==="notice";
-    if(t.key==="player") return playing || t.mode==="always";
-    return t.key!=="phone" || files || active==="phone" || t.mode==="always";
+    if (t.mode==="off") return false;
+    if (t.mode==="always") return true;
+    if (t.key==="tasks") return !!live || active==="tasks";
+    if (t.key==="notice") return !!notice || active==="notice";
+    if (t.key==="player") return !!playing;
+    return t.key!=="phone" || files || active==="phone";
 }
-function first(d,playing,files,aiOff,live) {
-    const keys=d.tabs.filter(t=>(!aiOff || t.key!=="chat") && visibleTab(t,playing,files,false,"",live)).map(t=>t.key);
+function availableTabs(d,state,active) {
+    return d.tabs.filter(t=>(t.key!=="chat" || !state.aiOff) &&
+        (t.key!=="tasks" || state.activities!==false) &&
+        visibleTab(t,state.playing,state.files,state.notice,active,state.live));
+}
+function landing(d,rows,playing) {
+    const keys=rows.map(t=>t.key);
     if(keys.includes(d.home)) return d.home;
     if(playing && keys.includes("player")) return "player";
     return keys.includes("chat")?"chat":keys[0]||"settings";
+}
+function tabLabel(d,selected,files,wide) {
+    return d.labels==="always" || (d.labels==="smart" && selected && !files && wide);
 }
 function links(list) {
     return Array.isArray(list)?list.slice(0,12).filter(x=>valid(x)&&["web","app","command"].includes(x.kind)

@@ -57,9 +57,9 @@ Each Studio tab has a reset button. Preview layout resets before applying them, 
 
 ## Studio · 0.3.0
 
-Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout.
+Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using the current island state. Studio opens the focused display’s layout if customized. Select **All displays** to edit the shared layout. Drag rows by their handles and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout.
 
-- **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. **Tabs** sets the starting page, visibility, order, labels and icons. Hidden tabs remain available via explicit shortcuts.
+- **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. **Tabs** sets the starting page, visibility, order, labels and icons. Off removes the page and disables its shortcuts. If you hide the current tab, the island selects an available page or opens settings when none remain. Display profiles inherit the shared layout except for fields you customize for that display.
 - **Style**, **Position** and **Gestures** control colors, wallpaper blur, dimensions, transitions and pointer actions. The preview illustrates the layout and scales it to fit.
 - **Profiles** includes four presets and up to 24 named local styles. Export fills the JSON box for copying. Paste JSON there and import it to preview a layout. Check custom labels before sharing. Local commands, folders, grants and conversations stay out of the export.
 - The island settings, **Launch** and **AI access** save separately and immediately. Only add trusted launches. A command is a JSON argument list, for example `["kate","/tmp/example.txt"]`. There is no implicit shell expansion.
@@ -156,10 +156,10 @@ serpantinum plugin ipc mrquster.dynamic-island task build 8 success 50 50
 
 ## Конструктор · 0.3.0
 
-Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Выберите экран до начала правки. Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку.
+Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Если у активного экрана есть свои настройки, конструктор открывает его макет. Для изменения общего макета выберите «Все экраны». Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку.
 
 - В «Виджетах» перетащите строку за маркер и выберите капсулу. В режиме «Авто» виджет появляется при наличии данных. Предпросмотр показывает текущие данные и подстраивается под размер окна.
-- Во «Вкладках» меняются порядок, видимость, подписи, значки и стартовая страница. Скрытую вкладку можно открыть явной командой. В отдельных разделах настраиваются цвета, размытие, размеры, анимации и действия мыши.
+- Во «Вкладках» меняются порядок, видимость, подписи, значки и стартовая страница. Отключённые страницы недоступны и по горячим клавишам. Если отключить текущую вкладку, островок выберет доступную или откроет настройки, когда все вкладки отключены. Каждый экран наследует общий макет с учётом своих индивидуальных изменений. В отдельных разделах настраиваются цвета, размытие, размеры, анимации и действия мыши.
 - В «Профилях» есть четыре готовых варианта и до 24 своих. Экспорт заполняет поле JSON для копирования. Для импорта вставьте JSON в это поле и проверьте результат. Перед отправкой проверьте свои подписи. Команды, рабочие папки, права и переписка в профиль не попадают.
 - Настройки внутри островка и изменения в разделах «Запуск» и «Доступ ИИ» сохраняются сразу. Добавляйте только доверенные команды. Аргументы задаются массивом JSON, например `["kate","/tmp/example.txt"]`.
 - Перемотка в Firefox продолжает работать, когда длительность песни меняется при загрузке.

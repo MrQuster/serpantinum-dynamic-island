@@ -20,6 +20,8 @@ Item {
     readonly property int sh: screen ? screen.height : 800
     readonly property bool narrow: width < u(820)
     readonly property var screenNames: Quickshell.screens.map(s => s.name)
+    // Keep the destination explicit if an output disappears mid-edit.
+    readonly property var outputNames: [""].concat(screenNames, output && !screenNames.includes(output) ? [output] : [])
     readonly property var sections: Design.sections.filter(s=>!m.aiOff || s!=="clients")
     onSectionsChanged: if (section==="clients" && m.aiOff) section="arrange"
     readonly property int ms: Math.min(280, draft.customMotion ? draft.speed : m.motionMs)
@@ -135,8 +137,12 @@ Item {
     }
     Component.onCompleted: {
         section = inlineMode || (m.aiOff && m.studioStart==="clients") ? "arrange" : m.studioStart;
-        loadOutput("");
-        Qt.callLater(() => editor.ready = true);
+        const current=Shell.Compositor.focusedScreen() || screen;
+        const name=current ? current.name : "";
+        // A default legacy snapshot should open the shared layout. A display
+        // with its own edits should open exactly what the user sees there.
+        loadOutput(name && Design.screenPatch(m.layoutData,m.designFor(name)) ? name : "");
+        Qt.callLater(() => { if (editor) editor.ready = true; });
     }
     Shortcut {
         enabled: !editor.inlineMode
@@ -167,17 +173,18 @@ Item {
                 PluginText {
                     Layout.fillWidth: true
                     text: editor.t("studio")
+                    Layout.minimumWidth: 0
                     font.pixelSize: editor.u(18)
                     font.weight: Font.Bold
                     elide: Text.ElideRight
                 }
                 PluginDropdown {
                     id: outputs
-                    visible: !editor.narrow
-                    readonly property var names: [""].concat(Quickshell.screens.map(s => s.name))
+                    visible: !editor.narrow || !!editor.output
+                    readonly property var names: editor.outputNames
                     options: [editor.t("allScreens")].concat(names.slice(1))
                     currentIndex: Math.max(0, names.indexOf(editor.output))
-                    implicitWidth: editor.u(172)
+                    implicitWidth: editor.u(editor.narrow ? 112 : 172)
                     enabled: !editor.dirty
                     onValueChanged: index => editor.loadOutput(names[index])
                 }

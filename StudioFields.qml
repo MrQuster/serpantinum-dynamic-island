@@ -20,7 +20,7 @@ ColumnLayout {
         Layout.fillWidth: true
         PluginDropdown {
             id: outputs
-            readonly property var names: [""].concat(fields.studio.screenNames)
+            readonly property var names: fields.studio.outputNames
             options: [fields.studio.t("allScreens")].concat(names.slice(1))
             currentIndex: Math.max(0, names.indexOf(fields.studio.output))
             enabled: !fields.studio.dirty
@@ -31,7 +31,7 @@ ColumnLayout {
             text: fields.studio.t("inherit")
             onClicked: {
                 fields.studio.m.saveDesign(fields.studio.output, null);
-                Qt.callLater(() => fields.studio.loadOutput(fields.studio.output));
+                Qt.callLater(() => { if (fields && fields.studio) fields.studio.loadOutput(fields.studio.output); });
             }
         }
     }

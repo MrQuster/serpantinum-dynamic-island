@@ -20,9 +20,10 @@ Rectangle {
     readonly property color accent: d.highlight || theme[m.option("accent")]
     readonly property color ink: d.fg || theme.text
     readonly property color bg: d.bg || theme[m.inheritTheme ? "base" : m.option("background")]
-    readonly property var tabs: d.tabs.filter(t => (!m.aiOff || t.key!=="chat") &&
-        (t.key!=="tasks" || m.option("liveActivities")) && Design.visibleTab(t,music,m.shelfEnabled,!!m.notification,"",showTask))
-    readonly property string home: Design.first(d, music, m.shelfEnabled, m.aiOff,showTask)
+    readonly property var tabs: Design.availableTabs(d,m.tabState,m.retainedTab)
+    readonly property string home: Design.landing(d,tabs,m.tabState.playing)
+    readonly property bool wide: (d.customSize ? d.panelWidth :
+        Math.max(home==="player" ? 396 : 448,m.option("islandWidth"))) - 2*d.panelPadding >= 420
     function u(n) {
         return studio.u(n);
     }
@@ -168,8 +169,9 @@ Rectangle {
                                     color: tab.active ? preview.theme.crust : preview.ink
                                 }
                                 PluginText {
-                                    visible: pod.d.labels === "always" || (pod.d.labels === "smart" && tab.active)
+                                    visible: Design.tabLabel(pod.d,tab.active,preview.m.hasFiles,preview.wide)
                                     text: tab.modelData.name || preview.studio.t(tab.modelData.key)
+                                    font.pixelSize: preview.u(pod.d.fontSize - 1)
                                     color: tab.active ? preview.theme.crust : preview.ink
                                     textFormat: Text.PlainText
                                 }

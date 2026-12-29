@@ -25,7 +25,7 @@ Item {
         issue = input = "";
     }
     function accept(text) {
-        if (typeof text !== "string" || !text.trim() || text.length > 32000 || host.sessionLocked) return false;
+        if (typeof text !== "string" || !text.trim() || text.length > 32000 || host.sessionLocked || !host.canOpen("translate")) return false;
         clear();
         input = text;
         host.showPage("translate");
@@ -50,7 +50,7 @@ Item {
         onTriggered: if (bridge.handler && !bridge.host.expanded && !bridge.engine.isOpen) bridge.handler.ocr()
     }
     function draft() {
-        if (host.aiOff) return;
+        if (!host.canOpen("chat")) return;
         const text = done ? result : input;
         const next = (host.ai.draft ? host.ai.draft + "\n" : "") + text;
         if (next.length > 8000) { issue = "draftLong"; return; }
@@ -58,6 +58,7 @@ Item {
         host.showPage("chat");
     }
     function note() {
+        if (!host.canOpen("notes")) return;
         if (host.sharedNotes.dirty) { issue = "notesBusy"; return; }
         host.sharedNotes.incomingText = done ? result : input;
         host.showPage("notes");
