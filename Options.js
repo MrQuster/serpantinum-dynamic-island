@@ -45,18 +45,22 @@ const pages = [
     ] },
     { key: "signals", fields: [
         { key: "disableAI", initial: false },
+        { key: "liveActivities", initial: true },
+        { key: "buildWatch", initial: false, when: "liveActivities", hint: "buildHint" },
+        { key: "taskInput", initial: false, when: "liveActivities", hint: "taskHint" },
+        { key: "taskPriority", initial: "build", choices: ["build","download","agent"], when: "liveActivities" },
         { key: "headphones", initial: true, hint: "headphoneHint" },
         { key: "volumeHud", initial: false, hint: "volumeDesc" },
         { key: "capsHud", initial: true },
         { key: "notices", initial: false, hint: "noticesDesc" },
         { key: "noticePreview", initial: false, hint: "previewDesc", when: "notices" },
-        { key: "downloads", initial: false, hint: "downloadDesc" },
+        { key: "downloads", initial: false, when: "liveActivities", hint: "downloadDesc" },
         { key: "downloadNames", initial: false, when: "downloads" }
     ] },
     { key: "assistants", fields: [
         { key: "provider", initial: "codex", choices: [] },
         { key: "saveHistory", initial: false, hint: "saveHint" },
-        { key: "aiWatch", initial: false, hint: "watchDesc" },
+        { key: "aiWatch", initial: false, when: "liveActivities", hint: "watchDesc" },
         { key: "aiIndicator", initial: true, hint: "indicatorDesc" },
         { key: "enterSends", initial: true, hint: "enterDesc" }
     ] }

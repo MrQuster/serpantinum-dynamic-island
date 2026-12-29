@@ -9,7 +9,7 @@ Item {
     readonly property var plugin: host.plugin
     readonly property bool allowed: !host.aiOff && !!plugin && plugin.permissions.has("exec")
     readonly property bool online: !!plugin && plugin.permissions.has("network")
-    readonly property bool watching: host.ready && allowed && host.option("aiWatch")
+    readonly property bool watching: host.ready && allowed && host.option("aiWatch") && host.option("liveActivities") && !host.sessionLocked && !host.hidden
     readonly property bool opened: !host.aiOff && host.expanded && host.page === "chat" && !host.preferencesOpen
     property int selectors: 0
     readonly property bool active: host.ready && allowed && (watching || opened || busy || selectors>0)
@@ -21,6 +21,11 @@ Item {
     }
     function connection(k) { return connections.find(c=>c.id===k); }
     function installed(k) { return !!providers[k] && providers[k].installed !== false && providers[k].state !== "missing"; }
+    function brand(k) {
+        if (host.aiOff) return "";
+        const c=connection(k);
+        return c ? c.service || "" : installed(k) ? k : "";
+    }
     function name(k,shortForm) {
         const c = connection(k), p = providers[k];
         if (c) return c.name;
@@ -89,6 +94,8 @@ Item {
     property string payload: ""
     property string answer: ""
     property string feedback: ""
+    property string feedbackBrand: ""
+    property string feedbackName: ""
     property string feedbackKey: ""
     property string monitorError: ""
     property bool cancelled: false
@@ -177,6 +184,8 @@ Item {
         if (answer) entries.push({role: "assistant", text: answer});
         if (code !== "done") entries.push({role: "status", text: code});
         if (allowed && !wasOpen && code !== "stopped") {
+            feedbackBrand = brand(requestKey);
+            feedbackName = name(requestKey,true);
             feedbackKey = requestKey;
             feedback = code === "done" || code === "handoff" ? code : "failed";
             dismiss.restart();

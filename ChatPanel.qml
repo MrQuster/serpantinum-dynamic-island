@@ -137,6 +137,12 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: chat.u(6)
+        BrandIcon {
+            visible: chat.ai.present
+            brand: chat.ai.brand(chat.ai.provider)
+            size: chat.u(20)
+            ink: chat.m.foreground
+        }
         PluginButton {
             id: providersButton
             objectName: "providersButton"
@@ -204,7 +210,15 @@ ColumnLayout {
             id: otherActivity
             visible: !chat.picking && !chat.choosingAccess && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
             readonly property string other: chat.ai.activity.find(key => key !== chat.ai.provider) || ""
-            icon: "󰚩"
+            BrandIcon {
+                anchors.left: parent.left
+                anchors.leftMargin: chat.u(10)
+                anchors.verticalCenter: parent.verticalCenter
+                brand: chat.ai.brand(otherActivity.other)
+                size: chat.u(17)
+                ink: chat.m.foreground
+            }
+            maxTextWidth: Math.max(1,width-chat.u(64))
             text: other ? chat.ai.name(other) + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
             Layout.fillWidth: true
             accentColor: chat.api.theme.surface0
@@ -231,12 +245,12 @@ ColumnLayout {
                 anchors.centerIn: parent
                 width: parent.width - chat.u(36)
                 spacing: chat.u(6)
-                PluginIcon {
+                BrandIcon {
                     Layout.alignment: Qt.AlignHCenter
                     visible: transcript.height > chat.u(102)
-                    text: chat.issue ? "󰀦" : "󰚩"
-                    font.pixelSize: chat.u(28)
-                    color: chat.m.tint
+                    brand: chat.ai.brand(chat.ai.provider)
+                    size: chat.u(30)
+                    ink: chat.m.foreground
                 }
                 PluginText {
                     Layout.fillWidth: true

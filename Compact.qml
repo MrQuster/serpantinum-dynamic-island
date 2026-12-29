@@ -11,6 +11,7 @@ RowLayout {
     required property var m
     required property string outputName
     property bool splitAgent: false
+    property bool readOnly: false
     required property bool showTrack
     required property bool showBars
     required property bool atBottom
@@ -31,13 +32,14 @@ RowLayout {
         implicitHeight: row.u(row.controls ? 38 : 34)
         Accessible.role: Accessible.Button
         Accessible.name: row.m.tr(row.showTrack || row.m.resumePlayer || row.m.aiOff ? "expand" : "chat") + " · " + compactTitle.text
-        Accessible.onPressAction: { row.m.panelOutput = row.outputName; row.m.show(); }
+        Accessible.onPressAction: { if (row.readOnly) return; row.m.panelOutput = row.outputName; row.m.show(); }
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: row.coverVisible ? 0 : row.u(7)
             spacing: row.u(10)
             Cover {
                 visible: row.coverVisible
+                ms: row.ms
                 plugin: row.plugin
                 url: visible && row.visible ? row.m.cover : ""
                 Layout.preferredWidth: titleArea.implicitHeight
@@ -115,6 +117,7 @@ RowLayout {
         onShowShelf: row.reveal()
     }
     SpectrumBars {
+        passive: row.readOnly
         plugin: row.plugin
         active: row.showBars && row.width >= row.u(270) && (row.controls || !row.m.canToggle)
         visible: active
@@ -135,6 +138,7 @@ RowLayout {
         }
         contentItem: Item {
             SpectrumBars {
+                passive: row.readOnly
                 plugin: row.plugin
                 anchors.centerIn: parent
                 height: row.u(25)
@@ -153,7 +157,7 @@ RowLayout {
         }
         scale: pressed && row.ms ? 0.88 : 1
         Behavior on scale { NumberAnimation { duration: Math.round(row.ms * 0.5); easing.type: Easing.OutQuad } }
-        onClicked: row.m.togglePlayback()
+        onClicked: if (!row.readOnly) row.m.togglePlayback()
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
     IconAction {

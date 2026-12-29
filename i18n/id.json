@@ -431,5 +431,20 @@
   "barHint": "Tambahkan Dynamic Island di Pengaturan → Panel → Umum.",
   "followTheme": "Gunakan warna shell",
   "autoOpacity": "Gunakan opasitas Serpantinum",
-  "disableAI": "Nonaktifkan AI"
+  "disableAI": "Nonaktifkan AI",
+  "liveActivities": "Aktivitas langsung",
+  "buildWatch": "Pantau kompilasi",
+  "buildHint": "Kenali kompilator dari nama proses.",
+  "taskInput": "Tugas via IPC",
+  "taskHint": "Terima progres dari alat lokal.",
+  "taskPriority": "Tampilkan dahulu",
+  "build": "Kompilasi",
+  "tasks": "Tugas",
+  "noTasks": "Tidak ada tugas aktif",
+  "starting": "Memulai",
+  "waiting": "Menunggu",
+  "taskError": "Gagal",
+  "compactPadding": "Jarak dalam kapsul",
+  "panelPadding": "Jarak dalam panel",
+  "resetConfirm": "Setel ulang bagian ini?"
 }

@@ -6,19 +6,22 @@ Row {
     id: bars
     required property var plugin
     required property bool active
-    property bool demo: false
+    property bool passive: false
     property color tint: plugin.main.tint
     readonly property int count: plugin.main.option("barsCount")
     spacing: Math.max(1, Math.round(plugin.s(2)))
     property bool subscribed: false
     function update() {
-        if (subscribed === active) return;
-        if (active) Shell.Spectrum.registerConsumer();
+        const wants=active && !passive;
+        if (subscribed === wants) return;
+        if (wants) Shell.Spectrum.registerConsumer();
         else Shell.Spectrum.unregisterConsumer();
-        subscribed = active;
+        subscribed = wants;
     }
-    onActiveChanged: update()
-    Component.onCompleted: update()
+    property bool mounted: false
+    onActiveChanged: if (mounted) update()
+    onPassiveChanged: if (mounted) update()
+    Component.onCompleted: { mounted=true; update(); }
     Component.onDestruction: if (subscribed) Shell.Spectrum.unregisterConsumer()
 
     Repeater {
@@ -26,7 +29,6 @@ Row {
         Rectangle {
             required property int index
             readonly property real energy: {
-                if (bars.demo) return [0.35,0.65,1,0.48,0.8,0.62,0.24][index%7];
                 if (!bars.active) return 0;
                 const levels = Shell.Spectrum.barLevels || [];
                 if (!levels.length) return 0;

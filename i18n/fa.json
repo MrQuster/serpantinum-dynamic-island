@@ -431,5 +431,20 @@
   "barHint": "در تنظیمات ← نوار ← عمومی، Dynamic Island را اضافه کنید.",
   "followTheme": "رنگ‌های پوسته",
   "autoOpacity": "استفاده از میزان کدری Serpantinum",
-  "disableAI": "غیرفعال کردن هوش مصنوعی"
+  "disableAI": "غیرفعال کردن هوش مصنوعی",
+  "liveActivities": "فعالیت‌های زنده",
+  "buildWatch": "پایش ساخت",
+  "buildHint": "شناسایی کامپایلر از روی نام فرایند.",
+  "taskInput": "کارها از طریق IPC",
+  "taskHint": "دریافت پیشرفت از ابزارهای محلی.",
+  "taskPriority": "نمایش در ابتدا",
+  "build": "ساخت",
+  "tasks": "کارها",
+  "noTasks": "کار فعالی نیست",
+  "starting": "در حال شروع",
+  "waiting": "در انتظار",
+  "taskError": "ناموفق",
+  "compactPadding": "فاصلهٔ داخلی کپسول",
+  "panelPadding": "فاصلهٔ داخلی پنل",
+  "resetConfirm": "این بخش بازنشانی شود؟"
 }

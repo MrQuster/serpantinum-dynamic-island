@@ -16,7 +16,7 @@ AbstractButton {
     readonly property bool working: !ai.feedback && app !== "" && ai.clientState(app) === "busy"
     readonly property string statusText: ai.feedback ? badge.m.tr("ai_" + ai.feedback) :
         working ? badge.m.tr("busy") : badge.m.tr("recent")
-    readonly property string title: (ai.name(app,true) || badge.m.tr("chat")) +
+    readonly property string title: (ai.feedback ? ai.feedbackName : ai.name(app,true) || badge.m.tr("chat")) +
         (!ai.feedback && ai.activity.length > 1 ? " +" + (ai.activity.length - 1) : "")
     function u(n) { return Math.round(api.s(n)); }
     hoverEnabled: true
@@ -36,12 +36,11 @@ AbstractButton {
             Layout.preferredHeight: badge.u(23)
             Layout.alignment: Qt.AlignCenter
             Layout.leftMargin: badge.full ? badge.u(4) : 0
-            PluginIcon {
+            BrandIcon {
                 anchors.centerIn: parent
-                text: badge.ai.feedback === "failed" ? "󰀦" : badge.ai.feedback ? "󰄬" : "󰚩"
-                color: badge.ai.feedback === "failed" ? badge.api.theme.red :
-                    badge.full && !badge.hovered ? badge.m.tint : badge.m.accent
-                font.pixelSize: badge.u(17)
+                brand: badge.ai.feedback ? badge.ai.feedbackBrand : badge.ai.brand(badge.app)
+                ink: badge.m.foreground
+                size: badge.u(18)
             }
             Rectangle {
                 id: activityDot

@@ -35,7 +35,14 @@ Row {
         Row {
             anchors.centerIn: parent
             spacing: rail.u(5)
-            PluginIcon { text: chip.icon; color: rail.m.accent; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: rail.u(16) }
+            BrandIcon {
+                visible: chip.page==="chat"
+                brand: rail.m.ai.feedback ? rail.m.ai.feedbackBrand : rail.m.ai.brand(rail.m.ai.primary)
+                size: rail.u(17)
+                ink: rail.m.foreground
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            PluginIcon { visible: chip.page!=="chat"; text: chip.icon; color: rail.m.accent; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: rail.u(16) }
             PluginText {
                 visible: !!chip.value
                 text: chip.value

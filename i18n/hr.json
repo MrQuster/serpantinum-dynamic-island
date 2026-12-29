@@ -431,5 +431,20 @@
   "barHint": "Dodajte Dynamic Island u Postavke → Traka → Općenito.",
   "followTheme": "Boje ljuske",
   "autoOpacity": "Neprozirnost kao u Serpantinumu",
-  "disableAI": "Isključi AI"
+  "disableAI": "Isključi AI",
+  "liveActivities": "Aktivnosti uživo",
+  "buildWatch": "Prati izgradnje",
+  "buildHint": "Prepoznaj prevoditelje po nazivu procesa.",
+  "taskInput": "Zadaci putem IPC-a",
+  "taskHint": "Primaj napredak lokalnih alata.",
+  "taskPriority": "Prikaži prvo",
+  "build": "Izgradnja",
+  "tasks": "Zadaci",
+  "noTasks": "Nema aktivnih zadataka",
+  "starting": "Pokretanje",
+  "waiting": "Čekanje",
+  "taskError": "Pogreška",
+  "compactPadding": "Razmak u kapsuli",
+  "panelPadding": "Razmak u ploči",
+  "resetConfirm": "Ponovno postaviti odjeljak?"
 }

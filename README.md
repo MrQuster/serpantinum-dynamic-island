@@ -2,7 +2,7 @@
 
 A compact panel for Serpantinum 2.8.0 and later. Control the current track, drop files for later, open a shared note or switch to a chat without leaving the desktop. The interface follows Serpantinum by default and falls back to English. Choose any of the 26 bundled languages under **Settings → Style → Language** to override the shell language.
 
-![Dynamic Island showing playback controls on the Serpantinum desktop](preview.png)
+![Dynamic Island showing Live Activities on the Serpantinum desktop](preview.png)
 
 ## Install
 
@@ -15,6 +15,19 @@ serpantinum plugin install MrQuster/serpantinum-dynamic-island@main
 Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation at a time. For development, run `serpantinum plugin link .` in a local checkout instead of installing a second copy.
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
+
+## Dynamic Island 0.4.0
+
+- **Live Activities** groups downloads, builds and AI activity. Click the live row to see concurrent tasks. Choose a preferred source under **System → Show first**. Errors and completions briefly take priority. Monitoring builds, downloads and external AI clients is opt-in. Turning off AI removes its rows and controls. [Brand icons](brands/NOTICE.md) are bundled locally.
+- Build detection checks the current user's process names and status without reading command lines. Very short builds can be missed. A disappearing process does not prove success. Download size and speed are measured from partial files. A recent session timestamp alone only indicates recent activity.
+- **Builder** opens inside plugin settings. Drag items or use the keyboard-accessible arrows, adjust spacing, size, placement and motion, then apply the layout globally or to a display. Reset requires confirmation. The compact and expanded previews reflect current data, including playback, cover changes, timers and tasks. The preview uses existing sources, sends no commands and stays idle when data is unavailable.
+- Enable **Task updates via IPC** to report progress from your own scripts. Send `task <build|download> <numeric ID> <start|running|paused|success|error> [done total]`. Use a nonnegative integer ID and omit both counters when the total is unknown. Up to 32 reports are kept in memory. Refresh active tasks within ten minutes. Final states expire after six seconds.
+
+```sh
+serpantinum plugin ipc mrquster.dynamic-island task build 8 running 34 50
+serpantinum plugin ipc mrquster.dynamic-island tasks
+serpantinum plugin ipc mrquster.dynamic-island task build 8 success 50 50
+```
 
 ## Dynamic Island 0.3.5
 
@@ -46,7 +59,7 @@ Each Studio tab has a reset button. Preview layout resets before applying them, 
 
 Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout.
 
-- **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. Switch between the clock and track in the preview. **Tabs** sets the starting page, visibility, order, labels and icons. Hidden tabs remain available via explicit shortcuts.
+- **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. **Tabs** sets the starting page, visibility, order, labels and icons. Hidden tabs remain available via explicit shortcuts.
 - **Style**, **Position** and **Gestures** control colors, wallpaper blur, dimensions, transitions and pointer actions. The preview illustrates the layout and scales it to fit.
 - **Profiles** includes four presets and up to 24 named local styles. Export fills the JSON box for copying. Paste JSON there and import it to preview a layout. Check custom labels before sharing. Local commands, folders, grants and conversations stay out of the export.
 - The island settings, **Launch** and **AI access** save separately and immediately. Only add trusted launches. A command is a JSON argument list, for example `["kate","/tmp/example.txt"]`. There is no implicit shell expansion.
@@ -102,6 +115,19 @@ serpantinum plugin link .
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
 
+## Изменения в 0.4.0
+
+- **Активные задачи** объединяют загрузки, сборки и работу ИИ. Нажмите на строку в капсуле, чтобы увидеть все задачи. В разделе «Система» выберите, что показывать первым. Ошибки и завершённые задачи ненадолго получают приоритет. Отслеживание сборок, загрузок и внешних ИИ-клиентов включается отдельно. При отключении ИИ его строки и элементы управления исчезают. [Логотипы](brands/NOTICE.md) хранятся локально.
+- Для сборок плагин проверяет имена и состояние процессов текущего пользователя без чтения командной строки. Короткую сборку можно пропустить. Если код выхода неизвестен, исчезновение процесса не считается успехом. Для загрузок плагин измеряет размер и скорость по временным файлам. Если о сеансе ИИ известно только время обновления, он показывается как недавний.
+- В настройках плагина откройте «Конструктор». Перетаскивайте элементы или используйте кнопки со стрелками с клавиатуры. Меняйте размеры, отступы, положение и скорость переходов для всех экранов или отдельного монитора. Сброс требует подтверждения. В компактном и раскрытом предпросмотре видны текущие данные, включая обложку, воспроизведение, таймеры и задачи. Предпросмотр использует существующие источники и не отправляет команды. Без данных он остаётся в состоянии покоя.
+- Включите «Задачи через IPC», чтобы передавать ход работы из скриптов. Формат команды — `task <build|download> <номер> <start|running|paused|success|error> [готово всего]`. Номер — целое число от нуля. Если объём работы неизвестен, пропустите оба счётчика. В памяти хранится до 32 таких задач. Обновляйте активные задачи чаще чем раз в десять минут. Итог виден шесть секунд.
+
+```sh
+serpantinum plugin ipc mrquster.dynamic-island task build 8 running 34 50
+serpantinum plugin ipc mrquster.dynamic-island tasks
+serpantinum plugin ipc mrquster.dynamic-island task build 8 success 50 50
+```
+
 ## Изменения в 0.3.5
 
 - Выбранный режим непрозрачности сохраняется. Если режим ещё не задан, макеты с заданной непрозрачностью или размытием остаются в ручном режиме. Это касается и макетов отдельных экранов. При новой установке действует настройка оболочки.
@@ -132,7 +158,7 @@ serpantinum plugin link .
 
 Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Выберите экран до начала правки. Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку.
 
-- В «Виджетах» перетащите строку за маркер и выберите капсулу. В режиме «Авто» виджет появляется при наличии данных. В примере можно переключаться между музыкой и часами. Предпросмотр использует тестовые данные и подстраивается под размер окна.
+- В «Виджетах» перетащите строку за маркер и выберите капсулу. В режиме «Авто» виджет появляется при наличии данных. Предпросмотр показывает текущие данные и подстраивается под размер окна.
 - Во «Вкладках» меняются порядок, видимость, подписи, значки и стартовая страница. Скрытую вкладку можно открыть явной командой. В отдельных разделах настраиваются цвета, размытие, размеры, анимации и действия мыши.
 - В «Профилях» есть четыре готовых варианта и до 24 своих. Экспорт заполняет поле JSON для копирования. Для импорта вставьте JSON в это поле и проверьте результат. Перед отправкой проверьте свои подписи. Команды, рабочие папки, права и переписка в профиль не попадают.
 - Настройки внутри островка и изменения в разделах «Запуск» и «Доступ ИИ» сохраняются сразу. Добавляйте только доверенные команды. Аргументы задаются массивом JSON, например `["kate","/tmp/example.txt"]`.

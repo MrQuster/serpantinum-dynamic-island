@@ -431,5 +431,20 @@
   "barHint": "在设置 → 面板 → 常规中添加 Dynamic Island。",
   "followTheme": "使用系统界面颜色",
   "autoOpacity": "跟随 Serpantinum 不透明度",
-  "disableAI": "禁用 AI"
+  "disableAI": "禁用 AI",
+  "liveActivities": "实时活动",
+  "buildWatch": "监控构建",
+  "buildHint": "通过进程名称识别本地编译器。",
+  "taskInput": "通过 IPC 更新任务",
+  "taskHint": "允许本地工具报告进度。",
+  "taskPriority": "优先显示",
+  "build": "构建",
+  "tasks": "任务",
+  "noTasks": "没有正在运行的任务",
+  "starting": "正在启动",
+  "waiting": "等待中",
+  "taskError": "失败",
+  "compactPadding": "胶囊内边距",
+  "panelPadding": "面板内边距",
+  "resetConfirm": "重置此部分？"
 }

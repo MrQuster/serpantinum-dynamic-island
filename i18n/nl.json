@@ -431,5 +431,20 @@
   "barHint": "Voeg Dynamic Island toe via Instellingen → Balk → Algemeen.",
   "followTheme": "Shellkleuren gebruiken",
   "autoOpacity": "Dekking van Serpantinum",
-  "disableAI": "AI uitschakelen"
+  "disableAI": "AI uitschakelen",
+  "liveActivities": "Liveactiviteiten",
+  "buildWatch": "Compilaties volgen",
+  "buildHint": "Herken compilers aan de procesnaam.",
+  "taskInput": "Taken via IPC",
+  "taskHint": "Ontvang voortgang van lokale hulpmiddelen.",
+  "taskPriority": "Eerst tonen",
+  "build": "Compilatie",
+  "tasks": "Taken",
+  "noTasks": "Geen actieve taken",
+  "starting": "Starten",
+  "waiting": "Wachten",
+  "taskError": "Mislukt",
+  "compactPadding": "Ruimte in capsule",
+  "panelPadding": "Ruimte in paneel",
+  "resetConfirm": "Deze sectie herstellen?"
 }

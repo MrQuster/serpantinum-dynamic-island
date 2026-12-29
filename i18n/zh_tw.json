@@ -431,5 +431,20 @@
   "barHint": "在設定 → 面板 → 一般中新增 Dynamic Island。",
   "followTheme": "使用系統介面色彩",
   "autoOpacity": "跟隨 Serpantinum 不透明度",
-  "disableAI": "停用 AI"
+  "disableAI": "停用 AI",
+  "liveActivities": "即時動態",
+  "buildWatch": "監控建置",
+  "buildHint": "依程序名稱辨識本機編譯器。",
+  "taskInput": "透過 IPC 更新工作",
+  "taskHint": "允許本機工具回報進度。",
+  "taskPriority": "優先顯示",
+  "build": "建置",
+  "tasks": "工作",
+  "noTasks": "沒有進行中的工作",
+  "starting": "啟動中",
+  "waiting": "等待中",
+  "taskError": "失敗",
+  "compactPadding": "膠囊內距",
+  "panelPadding": "面板內距",
+  "resetConfirm": "重設此區段？"
 }

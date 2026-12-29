@@ -77,14 +77,14 @@ ColumnLayout {
             onClicked: root.m.back()
         }
         Repeater {
-            model: root.m.design.tabs.filter(t=>!root.m.aiOff || t.key!=="chat").concat(root.m.shortcuts)
+            model: root.m.design.tabs.filter(t=>(!root.m.aiOff || t.key!=="chat") && (t.key!=="tasks" || root.m.option("liveActivities"))).concat(root.m.shortcuts)
             PluginButton {
                 id: pageButton
                 required property var modelData
                 readonly property bool selected: root.m.page === modelData.key
                 readonly property string label: modelData.name || root.m.tr(modelData.key)
                 visible: !root.configuring && (modelData.key === "shortcut" ||
-                    Design.visibleTab(modelData,root.showTrack,root.m.shelfEnabled,!!root.m.notification,root.m.page))
+                    Design.visibleTab(modelData,root.showTrack,root.m.shelfEnabled,!!root.m.notification,root.m.page,!!root.m.live.first))
                 text: root.m.design.labels === "always" || (root.m.design.labels === "smart" && selected
                     && !root.m.hasFiles && root.width >= root.u(420)) ? label : ""
                 maxTextWidth: root.u(86)
@@ -94,7 +94,17 @@ ColumnLayout {
                     enabled: root.panelExpanded && root.ms > 0
                     NumberAnimation { duration: Math.round(root.ms * 0.72); easing.type: Easing.OutCubic }
                 }
-                icon: modelData.icon || Design.icons[modelData.key]
+                readonly property bool branded: modelData.key==="chat" && !modelData.icon && root.m.ai.present
+                icon: branded ? "　" : modelData.icon || Design.icons[modelData.key]
+                BrandIcon {
+                    visible: pageButton.branded
+                    anchors.left: parent.left
+                    anchors.leftMargin: pageButton.horizontalPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    brand: pageButton.branded ? root.m.ai.brand(root.m.ai.provider) : ""
+                    ink: pageButton.textColor
+                    size: pageButton.iconFontSize
+                }
                 iconFontSize: root.u(root.m.design.iconSize)
                 textFontSize: root.u(root.m.design.fontSize - 1)
                 implicitHeight: root.u(30)
@@ -174,8 +184,7 @@ ColumnLayout {
         opacity: pageShift.alpha
         transform: PageSlide {
             id: pageShift
-            position: !root.panelExpanded ? -1 : root.configuring ? 8 :
-                ["player", "chat", "timer", "translate", "notes", "calendar", "phone", "notice"].indexOf(root.m.page)
+            position: !root.panelExpanded ? -1 : root.configuring ? Design.tabs.length : Design.tabs.indexOf(root.m.page)
             distance: root.u(30)
             ms: root.ms
             onPositionChanged: root.pageMoved()
@@ -204,8 +213,9 @@ ColumnLayout {
             sourceComponent: root.m.page === "timer" ? clockView :
                 root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
                 root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
-                root.m.page === "notice" ? noticeView : chatView
+                root.m.page === "tasks" ? tasksView : root.m.page === "notice" ? noticeView : chatView
         }
+        Component { id: tasksView; LivePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: clockView; ClockPanel { m: root.m } }
         Component { id: textView; TextPanel { m: root.m } }
         Component { id: phoneView; PhonePanel { m: root.m; limit: root.available - root.u(70) } }

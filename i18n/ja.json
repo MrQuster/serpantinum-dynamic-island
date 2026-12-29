@@ -431,5 +431,20 @@
   "barHint": "設定 → バー → 一般で Dynamic Island を追加してください。",
   "followTheme": "シェルの色を使う",
   "autoOpacity": "Serpantinum の不透明度を使う",
-  "disableAI": "AI を無効にする"
+  "disableAI": "AI を無効にする",
+  "liveActivities": "ライブアクティビティ",
+  "buildWatch": "ビルドを監視",
+  "buildHint": "プロセス名でコンパイラを検出します。",
+  "taskInput": "IPC でタスクを更新",
+  "taskHint": "ローカルツールから進捗を受け取ります。",
+  "taskPriority": "優先表示",
+  "build": "ビルド",
+  "tasks": "タスク",
+  "noTasks": "実行中のタスクはありません",
+  "starting": "開始中",
+  "waiting": "待機中",
+  "taskError": "失敗",
+  "compactPadding": "カプセルの余白",
+  "panelPadding": "パネルの余白",
+  "resetConfirm": "このセクションをリセットしますか？"
 }

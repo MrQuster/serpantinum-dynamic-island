@@ -431,5 +431,20 @@
   "barHint": "Добавете Dynamic Island в Настройки → Панел → Общи.",
   "followTheme": "Цветове на обвивката",
   "autoOpacity": "Непрозрачност като в Serpantinum",
-  "disableAI": "Изключи ИИ"
+  "disableAI": "Изключи ИИ",
+  "liveActivities": "Дейности на живо",
+  "buildWatch": "Следене на компилации",
+  "buildHint": "Откриване на компилатори по име на процеса.",
+  "taskInput": "Задачи чрез IPC",
+  "taskHint": "Получаване на напредък от локални инструменти.",
+  "taskPriority": "Показване първо",
+  "build": "Компилация",
+  "tasks": "Задачи",
+  "noTasks": "Няма активни задачи",
+  "starting": "Стартиране",
+  "waiting": "Изчакване",
+  "taskError": "Грешка",
+  "compactPadding": "Отстояние в капсулата",
+  "panelPadding": "Отстояние в панела",
+  "resetConfirm": "Нулиране на раздела?"
 }

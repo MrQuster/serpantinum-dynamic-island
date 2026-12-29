@@ -431,5 +431,20 @@
   "barHint": "सेटिंग्स → पैनल → सामान्य में Dynamic Island जोड़ें।",
   "followTheme": "शेल के रंग अपनाएँ",
   "autoOpacity": "Serpantinum की अपारदर्शिता अपनाएँ",
-  "disableAI": "AI बंद करें"
+  "disableAI": "AI बंद करें",
+  "liveActivities": "लाइव गतिविधियाँ",
+  "buildWatch": "बिल्ड की निगरानी",
+  "buildHint": "प्रक्रिया के नाम से कंपाइलर पहचानें।",
+  "taskInput": "IPC से कार्य अपडेट",
+  "taskHint": "स्थानीय टूल से प्रगति स्वीकार करें।",
+  "taskPriority": "पहले दिखाएँ",
+  "build": "बिल्ड",
+  "tasks": "कार्य",
+  "noTasks": "कोई सक्रिय कार्य नहीं",
+  "starting": "शुरू हो रहा है",
+  "waiting": "प्रतीक्षा",
+  "taskError": "विफल",
+  "compactPadding": "कैप्सूल का अंदरूनी अंतर",
+  "panelPadding": "पैनल का अंदरूनी अंतर",
+  "resetConfirm": "इस अनुभाग को रीसेट करें?"
 }

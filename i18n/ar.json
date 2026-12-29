@@ -431,5 +431,20 @@
   "barHint": "أضف Dynamic Island في الإعدادات ← الشريط ← عام.",
   "followTheme": "ألوان الواجهة",
   "autoOpacity": "استخدام عتامة Serpantinum",
-  "disableAI": "تعطيل الذكاء الاصطناعي"
+  "disableAI": "تعطيل الذكاء الاصطناعي",
+  "liveActivities": "الأنشطة المباشرة",
+  "buildWatch": "متابعة عمليات البناء",
+  "buildHint": "التعرّف على المترجمات باسم العملية.",
+  "taskInput": "المهام عبر IPC",
+  "taskHint": "السماح للأدوات المحلية بإرسال التقدم.",
+  "taskPriority": "العرض أولاً",
+  "build": "بناء",
+  "tasks": "المهام",
+  "noTasks": "لا توجد مهام نشطة",
+  "starting": "جارٍ البدء",
+  "waiting": "في الانتظار",
+  "taskError": "فشل",
+  "compactPadding": "حشوة الكبسولة",
+  "panelPadding": "حشوة اللوحة",
+  "resetConfirm": "إعادة ضبط هذا القسم؟"
 }

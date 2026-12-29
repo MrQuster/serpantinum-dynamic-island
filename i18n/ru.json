@@ -431,5 +431,20 @@
   "barHint": "Добавьте Dynamic Island в «Настройки → Панель → Основные».",
   "followTheme": "Цвета оболочки",
   "autoOpacity": "Непрозрачность как в Serpantinum",
-  "disableAI": "Отключить ИИ"
+  "disableAI": "Отключить ИИ",
+  "liveActivities": "Активные задачи",
+  "buildWatch": "Следить за сборками",
+  "buildHint": "Определять компиляторы по имени процесса.",
+  "taskInput": "Задачи через IPC",
+  "taskHint": "Принимать прогресс от локальных программ.",
+  "taskPriority": "Показывать первыми",
+  "build": "Сборка",
+  "tasks": "Задачи",
+  "noTasks": "Нет активных задач",
+  "starting": "Запуск",
+  "waiting": "Ожидание",
+  "taskError": "Ошибка",
+  "compactPadding": "Отступы в капсуле",
+  "panelPadding": "Отступы панели",
+  "resetConfirm": "Сбросить этот раздел?"
 }

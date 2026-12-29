@@ -431,5 +431,20 @@
   "barHint": "Dynamic Island unter Einstellungen → Leiste → Allgemein hinzufügen.",
   "followTheme": "Shell-Farben verwenden",
   "autoOpacity": "Deckkraft von Serpantinum",
-  "disableAI": "KI deaktivieren"
+  "disableAI": "KI deaktivieren",
+  "liveActivities": "Live-Aktivitäten",
+  "buildWatch": "Builds verfolgen",
+  "buildHint": "Compiler am Prozessnamen erkennen.",
+  "taskInput": "Aufgaben über IPC",
+  "taskHint": "Fortschritt lokaler Programme empfangen.",
+  "taskPriority": "Zuerst anzeigen",
+  "build": "Build",
+  "tasks": "Aufgaben",
+  "noTasks": "Keine aktiven Aufgaben",
+  "starting": "Startet",
+  "waiting": "Wartet",
+  "taskError": "Fehlgeschlagen",
+  "compactPadding": "Kapsel-Innenabstand",
+  "panelPadding": "Panel-Innenabstand",
+  "resetConfirm": "Abschnitt zurücksetzen?"
 }

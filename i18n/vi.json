@@ -431,5 +431,20 @@
   "barHint": "Thêm Dynamic Island tại Cài đặt → Thanh → Chung.",
   "followTheme": "Màu của giao diện hệ thống",
   "autoOpacity": "Độ đục theo Serpantinum",
-  "disableAI": "Tắt AI"
+  "disableAI": "Tắt AI",
+  "liveActivities": "Hoạt động trực tiếp",
+  "buildWatch": "Theo dõi biên dịch",
+  "buildHint": "Nhận diện trình biên dịch theo tên tiến trình.",
+  "taskInput": "Tác vụ qua IPC",
+  "taskHint": "Nhận tiến độ từ công cụ cục bộ.",
+  "taskPriority": "Hiển thị trước",
+  "build": "Biên dịch",
+  "tasks": "Tác vụ",
+  "noTasks": "Không có tác vụ đang chạy",
+  "starting": "Đang bắt đầu",
+  "waiting": "Đang chờ",
+  "taskError": "Thất bại",
+  "compactPadding": "Lề trong viên nang",
+  "panelPadding": "Lề trong bảng",
+  "resetConfirm": "Đặt lại phần này?"
 }

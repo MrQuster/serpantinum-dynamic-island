@@ -10,6 +10,7 @@ ColumnLayout {
     readonly property bool tabs: studio.section === "tabs"
     readonly property string kind: tabs ? "tabs" : "parts"
     readonly property var rows: studio.draft[kind]
+    readonly property var shown: rows.map((r,i)=>i).filter(i=>(!studio.m.aiOff || !["agent","chat"].includes(rows[i].key)) && (studio.m.activitiesEnabled || rows[i].key!=="tasks"))
     function u(n) {
         return studio.u(n);
     }
@@ -31,14 +32,19 @@ ColumnLayout {
             required property int index
             readonly property var entry: list.rows[index] || {}
             readonly property string key: entry.key || ""
-            visible: !list.studio.m.aiOff || (key !== "agent" && key !== "chat")
+            visible: list.shown.includes(index)
+            readonly property int position: list.shown.indexOf(index)
+            function moveBy(offset) {
+                const dest = Design.clamp(position + offset, 0, list.shown.length - 1);
+                list.studio.move(list.kind, index, list.shown[dest]);
+            }
             readonly property real stride: height + list.spacing
             function edit(key, v) {
                 list.studio.editRow(list.kind, index, key, v);
             }
             Layout.fillWidth: true
             implicitHeight: list.u(38)
-            radius: list.u(12)
+            radius: list.studio.theme.borderRadius
             z: grip.pressed ? 2 : 0
             color: grip.pressed ? list.studio.theme.surface1 : over.hovered ? list.studio.theme.mantle : "transparent"
             HoverHandler { id: over }
@@ -62,7 +68,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.leftMargin: list.u(9)
                 anchors.rightMargin: list.u(9)
-                spacing: list.u(7)
+                spacing: list.u(list.studio.tiny ? 3 : 7)
                 PluginIcon {
                     text: "󰇝"
                     color: list.studio.theme.subtext0
@@ -81,9 +87,9 @@ ColumnLayout {
                         }
                         onCanceled: shift.y = 0
                         onReleased: {
-                            const dest = Design.clamp(row.index + shift.y / row.stride, 0, list.rows.length - 1);
+                            const delta = Math.round(shift.y / row.stride);
                             shift.y = 0;
-                            list.studio.move(list.kind, row.index, dest);
+                            row.moveBy(delta);
                         }
                     }
                 }
@@ -116,7 +122,7 @@ ColumnLayout {
                 PluginInput {
                     id: glyph
                     visible: list.tabs
-                    implicitWidth: list.u(78)
+                    implicitWidth: list.u(list.studio.tiny ? 40 : 78)
                     maximumLength: 6
                     placeholderText: Design.icons[row.key] || ""
                     Binding on text {
@@ -129,7 +135,7 @@ ColumnLayout {
                 }
                 PluginDropdown {
                     visible: !list.tabs
-                    implicitWidth: list.u(list.studio.narrow ? 114 : 174)
+                    implicitWidth: list.u(list.studio.tiny ? 87 : list.studio.narrow ? 114 : 174)
                     options: Design.groups.map(k => list.studio.t(k))
                     Binding on currentIndex {
                         value: Math.max(0, Design.groups.indexOf(row.entry.group))
@@ -137,7 +143,7 @@ ColumnLayout {
                     onValueChanged: i => row.edit("group", Design.groups[i])
                 }
                 PluginDropdown {
-                    implicitWidth: list.u(list.studio.narrow ? 105 : 142)
+                    implicitWidth: list.u(list.studio.tiny ? 85 : list.studio.narrow ? 105 : 142)
                     options: Design.modes.map(k => list.studio.t(k === "auto" ? "access_auto" : k))
                     Binding on currentIndex {
                         value: Math.max(0, Design.modes.indexOf(row.entry.mode))
@@ -151,8 +157,9 @@ ColumnLayout {
                         plugin: list.studio.plugin
                         label: list.studio.t(modelData < 0 ? "moveUp" : "moveDown")
                         icon: modelData < 0 ? "󰅃" : "󰅀"
-                        enabled: row.index + modelData >= 0 && row.index + modelData < list.rows.length
-                        onClicked: list.studio.move(list.kind, row.index, row.index + modelData)
+                        size: list.u(list.studio.tiny ? 25 : 32)
+                        enabled: row.position + modelData >= 0 && row.position + modelData < list.shown.length
+                        onClicked: row.moveBy(modelData)
                     }
                 }
             }

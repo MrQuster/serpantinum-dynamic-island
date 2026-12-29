@@ -12,6 +12,8 @@ TestCase {
     property bool networkOk: true
     property bool execOk: true
     property bool aiOff: false
+    property bool sessionLocked: false
+    property bool hidden: false
     property bool watchOn: false
     property string page: "chat"
     property var plugin: h
@@ -33,7 +35,7 @@ TestCase {
     function has(key) { return key === "network" ? networkOk : execOk; }
     function setting(k,d) { return settings[k] === undefined ? d : settings[k]; }
     function setSetting(k,v) { const n=Object.assign({},settings); n[k]=v; settings=n; }
-    function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:false; }
+    function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:k==="liveActivities"; }
     property var queries: []
     function exec(args,cb) {
         cb(0,JSON.stringify({event:"providers",data:{codex:{available:true,state:"ready"},claude:{available:true,state:"ready"},ollama:{available:true,state:"ready"},antigravity:{available:true,state:"ready"}}})); }
@@ -129,6 +131,27 @@ TestCase {
         frames(proc, req.requestId, [{event:"handoff"}]);
         finishProc(proc);
     }
+    function test_brandSelection() {
+        ai.providers={codex:{installed:true,state:"busy"},claude:{installed:true,state:"busy"},
+            cursor:{installed:false,state:"busy"}};
+        compare(Chat.activity(ai.providers,""),["codex","claude"]);
+        compare(ai.brand("codex"),"codex");
+        compare(ai.brand("cursor"),"");
+        const id = "api_" + "a".repeat(32);
+        setSetting("apiConnections",[{id:id,service:"anthropic",name:"Anthropic"}]);
+        compare(ai.brand(id),"anthropic");
+        const mark = brandFactory.createObject(panel,{brand:ai.brand(id),ink:"#111111"});
+        compare(mark.asset,"claude.svg");
+        mark.brand="custom";
+        compare(mark.asset,"");
+        mark.brand="../../private";
+        compare(mark.asset,"");
+        mark.destroy();
+        aiOff=true;
+        compare(ai.brand(id),"");
+        compare(ai.brand("codex"),"");
+    }
+    Component { id: brandFactory; BrandIcon {} }
     function test_apiEditorFontAndRejection() {
         panel.picking = true;
         const picker = findChild(panel, "providerPicker");

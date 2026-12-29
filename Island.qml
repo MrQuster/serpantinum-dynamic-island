@@ -37,9 +37,11 @@ IslandWindow {
     readonly property bool shelfOpen: m.shelfEnabled && !configuring && (incoming || revealed || docked && expanded && m.hasFiles)
     readonly property bool showTrack: m.playerPanel
     readonly property bool showBars: showTrack && !configuring && !toolsOpen && m.playing && m.audioAllowed && m.option("spectrum")
-    readonly property bool brief: !configuring && !!m.hud.kind
-    readonly property bool solo: !customized && brief && !expanded && !showTrack && !shelfOpen && !m.hasFiles && !m.aiVisible
-    readonly property bool activityOnly: !customized && !expanded && !showTrack && m.aiVisible
+    readonly property bool showTask: !expanded && !m.hud.kind && !!m.live.first &&
+        d.tabs.some(t=>t.key==="tasks" && t.mode!=="off")
+    readonly property bool brief: !configuring && (!!m.hud.kind || showTask)
+    readonly property bool solo: !customized && brief && !expanded && !showTrack && (!shelfOpen || showTask) && !m.hasFiles && (!m.aiVisible || showTask)
+    readonly property bool activityOnly: !customized && !expanded && !showTrack && m.aiVisible && !showTask
     readonly property bool small: !customized && !expanded && !showTrack && !brief && !shelfOpen && !activityOnly
     readonly property bool clockEnabled: !!m.option("idleClock") && !!m.option("idleHandle")
     readonly property bool compact: !expanded && !small && !solo && !activityOnly
@@ -500,11 +502,12 @@ IslandWindow {
             ms: root.ms
             inset: root.u(7)
             atBottom: root.bottom
-            width: Math.max(1, root.compactWidth - root.u(18))
+            width: Math.max(1, root.compactWidth - root.u(root.d.compactPadding*2))
             height: root.customized || root.d.customSize ? root.u(root.d.compactHeight-14) : strip.implicitHeight
             StudioStrip {
                 anchors.fill: parent
                 visible: root.customized
+                monitorAudio: root.compact && !root.suppressed
                 d: root.d
                 group: "center"
                 m: root.m
@@ -519,13 +522,13 @@ IslandWindow {
                 id: strip
                 visible: !root.customized
                 onIdleClick: doubleClick => root.idleClick(doubleClick)
-                splitAgent: rail.showAgent
+                splitAgent: rail.showAgent || root.showTask
                 outputName: root.outputName
                 anchors.fill: parent
                 plugin: root.plugin
                 m: root.m
                 atBottom: root.bottom
-                showBars: root.showBars && root.compact
+                showBars: root.ms>0 && root.showBars && root.compact && !root.customized && !root.suppressed
                 showTrack: root.showTrack
                 ms: root.ms
                 onReveal: root.revealed = true
@@ -537,7 +540,7 @@ IslandWindow {
             ms: root.ms
             inset: root.u(13)
             atBottom: root.bottom
-            width: Math.max(1, root.panelWidth - root.u(28))
+            width: Math.max(1, root.panelWidth - root.u(root.configuring ? 28 : root.d.panelPadding*2))
             height: Math.max(1, Math.min(!root.configuring && root.d.customSize ? root.u(root.d.panelHeight-26) : playerPanel.implicitHeight,
                 root.available - root.infoHeight - (root.shelfOpen ? root.u(74) : 0)))
             Flickable {
@@ -585,7 +588,17 @@ IslandWindow {
             width: Math.max(1, root.targetWidth - root.u(34))
             height: root.u(28)
             atBottom: root.bottom
+            LiveRow {
+                anchors.fill: parent
+                visible: root.showTask
+                animate: root.showTask && !root.suppressed
+                m: root.m
+                ms: root.ms
+                task: root.m.live.first
+                extra: root.m.live.rows.length-1
+            }
             Brief {
+                visible: !root.showTask
                 anchors.fill: parent
                 m: root.m
                 plugin: root.plugin
@@ -593,9 +606,10 @@ IslandWindow {
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: root.m.hud.kind === "notice" && root.m.preview && !!root.m.notification
+                enabled: root.showTask || (root.m.hud.kind === "notice" && root.m.preview && !!root.m.notification)
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
+                    if (root.showTask) { root.m.perform("tasks",root.outputName); return; }
                     root.m.notice = "";
                     root.m.panelOutput = root.outputName;
                     root.m.showPage("notice");

@@ -431,5 +431,20 @@
   "barHint": "Ajoutez Dynamic Island dans Paramètres → Barre → Général.",
   "followTheme": "Couleurs du système",
   "autoOpacity": "Opacité de Serpantinum",
-  "disableAI": "Désactiver l’IA"
+  "disableAI": "Désactiver l’IA",
+  "liveActivities": "Activités en direct",
+  "buildWatch": "Suivre les compilations",
+  "buildHint": "Détecter les compilateurs par nom de processus.",
+  "taskInput": "Tâches via IPC",
+  "taskHint": "Accepter la progression des outils locaux.",
+  "taskPriority": "Afficher en premier",
+  "build": "Compilation",
+  "tasks": "Tâches",
+  "noTasks": "Aucune tâche active",
+  "starting": "Démarrage",
+  "waiting": "En attente",
+  "taskError": "Échec",
+  "compactPadding": "Marge de la capsule",
+  "panelPadding": "Marge du panneau",
+  "resetConfirm": "Réinitialiser cette section ?"
 }

@@ -431,5 +431,20 @@
   "barHint": "Parametrlər → Panel → Ümumi bölməsinə Dynamic Island əlavə edin.",
   "followTheme": "Örtük rəngləri",
   "autoOpacity": "Serpantinum ilə eyni qeyri-şəffaflıq",
-  "disableAI": "Süni intellekti söndür"
+  "disableAI": "Süni intellekti söndür",
+  "liveActivities": "Canlı fəaliyyətlər",
+  "buildWatch": "Yığmaları izlə",
+  "buildHint": "Kompilyatorları proses adına görə tanı.",
+  "taskInput": "IPC ilə tapşırıqlar",
+  "taskHint": "Yerli vasitələrdən gedişat məlumatı al.",
+  "taskPriority": "Əvvəl göstər",
+  "build": "Yığma",
+  "tasks": "Tapşırıqlar",
+  "noTasks": "Aktiv tapşırıq yoxdur",
+  "starting": "Başlayır",
+  "waiting": "Gözləyir",
+  "taskError": "Xəta",
+  "compactPadding": "Kapsulun daxili boşluğu",
+  "panelPadding": "Panelin daxili boşluğu",
+  "resetConfirm": "Bu bölmə sıfırlansın?"
 }

@@ -1,17 +1,18 @@
 .pragma library
 
-const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice"]
+const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice","tasks"]
 const parts = ["clock","date","music","visualizer","agent","timer","charge","files"]
-const icons = {player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
+const icons = {tasks:"󰄬",player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
     clock:"󰥔",date:"󰃭",music:"󰎆",visualizer:"󰝚",agent:"󰚩",charge:"󰋋",files:"󰈔",shortcuts:"󰌷"}
 const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","playPause","next","previous","settings","shelf"]
 const ranges = {
     compactWidth:[180,720,360],compactHeight:[34,96,48],panelWidth:[396,900,470],panelHeight:[180,1000,520],
+    compactPadding:[4,24,9],panelPadding:[6,28,14],
     radius:[0,50,24],opacity:[0,100,100],frost:[0,100,0],spacing:[0,22,7],fontSize:[10,22,13],iconSize:[11,25,15],
     speed:[0,650,245],bounce:[0,100,20],smoothness:[0,100,64],
     leftX:[0,16000,18],leftY:[0,16000,10],rightX:[0,16000,18],rightY:[0,16000,10]
 }
-const enums = {labels:["smart","iconOnly","always"],home:["default"].concat(tabs.slice(0,7)),
+const enums = {labels:["smart","iconOnly","always"],home:["default"].concat(tabs.filter(k=>k!=="notice")),
     click:actions,doubleClick:actions,rightClick:actions,middleClick:actions,
     wheel:["volume","tracks","none"],sideways:["tracks","volume","none"],
     anchor:["follow","topLeft","topCenter","topRight","bottomLeft","bottomCenter","bottomRight"]}
@@ -25,7 +26,7 @@ const controls = {
     arrange: ["designed"],
     tabs: ["home","labels"],
     paint: ["bg","fg","highlight","button","opacity","frost","customCorners","radius","fontSize","iconSize","spacing"],
-    display: ["anchor","customSize","compactWidth","compactHeight","panelWidth","panelHeight","leftX","leftY","rightX","rightY"],
+    display: ["anchor","customSize","compactPadding","panelPadding","compactWidth","compactHeight","panelWidth","panelHeight","leftX","leftY","rightX","rightY"],
     behavior: ["click","doubleClick","rightClick","middleClick","wheel","sideways","customMotion","speed","smoothness","bounce","trackFlip","animatePods"]
 }
 function resetLayout(data, section) {
@@ -125,14 +126,15 @@ function move(rows,from,to) {
     if(from>=0 && to>=0 && from<rows.length && to<rows.length && from!==to) next.splice(to,0,next.splice(from,1)[0]);
     return next;
 }
-function visibleTab(t,playing,files,notice,active) {
+function visibleTab(t,playing,files,notice,active,live) {
+    if (t.key==="tasks") return t.mode!=="off" && (!!live || active==="tasks" || t.mode==="always");
     if(t.mode==="off") return false;
     if(t.key==="notice") return notice || active==="notice";
     if(t.key==="player") return playing || t.mode==="always";
     return t.key!=="phone" || files || active==="phone" || t.mode==="always";
 }
-function first(d,playing,files,aiOff) {
-    const keys=d.tabs.filter(t=>(!aiOff || t.key!=="chat") && visibleTab(t,playing,files,false,"")).map(t=>t.key);
+function first(d,playing,files,aiOff,live) {
+    const keys=d.tabs.filter(t=>(!aiOff || t.key!=="chat") && visibleTab(t,playing,files,false,"",live)).map(t=>t.key);
     if(keys.includes(d.home)) return d.home;
     if(playing && keys.includes("player")) return "player";
     return keys.includes("chat")?"chat":keys[0]||"settings";

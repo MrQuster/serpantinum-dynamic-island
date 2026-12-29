@@ -29,10 +29,17 @@ PluginMain {
         }
     }
     TextBridge { id: textState; host: root }
+    readonly property alias live: activityFeed
+    LiveTasks { id: activityFeed; host: root }
     readonly property alias hud: statusDisplay
     Indicators { id: statusDisplay; host: root }
     readonly property alias ai: client
     Assistant { id: client; host: root }
+    readonly property bool activitiesEnabled: option("liveActivities")
+    onActivitiesEnabledChanged: if (!activitiesEnabled && page==="tasks") {
+        page="timer";
+        if (!preferencesOpen) expanded=false;
+    }
     readonly property bool aiOff: option("disableAI")
     readonly property bool autoOpacity: option("autoOpacity")
     readonly property bool inheritTheme: option("followTheme")
@@ -69,7 +76,7 @@ PluginMain {
         keyboardRequest=false;
         page="timer";
     }
-    readonly property bool aiVisible: !aiOff && option("aiIndicator") && !!(ai.primary || ai.feedback)
+    readonly property bool aiVisible: activitiesEnabled && !aiOff && option("aiIndicator") && !!(ai.primary || ai.feedback)
     readonly property alias notebook: notebookState
     Notebook { id: notebookState; host: root }
     readonly property alias sharedNotes: nativeStore
@@ -97,7 +104,9 @@ PluginMain {
     readonly property color background: design.bg || (plugin ? plugin.theme[inheritTheme ? "base" : option("background")] : "transparent")
     readonly property color foreground: design.fg || (plugin ? plugin.theme.text : "transparent")
     readonly property color buttonColor: design.button || (plugin ? plugin.theme.surface0 : "transparent")
-    function showSettings(fromCommand) {
+    property string settingsStart: ""
+    function showSettings(fromCommand,section) {
+        settingsStart=section || "";
         if (sessionLocked || !plugin) return;
         if (fromCommand) selectCommandOutput();
         hidden = false;
@@ -421,7 +430,7 @@ PluginMain {
         collapseIfEmpty();
     }
     readonly property bool wanted: ready && !hidden && !sessionLocked && (expanded || visiblePlayer
-        || design.designed || clock.active || dragging || hasFiles || aiVisible || hud.kind !== "" || option("idleHandle"))
+        || design.designed || clock.active || dragging || hasFiles || aiVisible || !!live.first || hud.kind !== "" || option("idleHandle"))
     function updatePause() {
         if (playing || !resumePlayer || !pausedSec) pauseDelay.stop();
         else if (ready) pauseDelay.restart();
@@ -454,7 +463,7 @@ PluginMain {
         panelOutput = focused ? focused.name : "";
     }
     function showPage(name, fromCommand) {
-        if (sessionLocked || aiOff && name==="chat") return;
+        if (sessionLocked || aiOff && name==="chat" || !activitiesEnabled && name==="tasks") return;
         if (fromCommand) selectCommandOutput();
         keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
         hidden = false;
@@ -471,8 +480,8 @@ PluginMain {
     }
     function show(fromCommand) {
         if (fromCommand) selectCommandOutput();
-        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled,aiOff);
-        if (landing==="settings") showSettings(false);
+        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled,aiOff,!!live.first);
+        if (landing==="settings" || landing==="tasks" && !activitiesEnabled) showSettings(false);
         else if (landing==="chat") showChat(fromCommand);
         else showPage(landing,fromCommand);
     }
@@ -490,6 +499,12 @@ PluginMain {
         function playPause() { root.togglePlayback(); return "ok"; }
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
+        function task(source,id,state,done,total) { return root.live.receive(source,id,state,done,total); }
+        function tasks() {
+            if (!root.option("liveActivities") || root.sessionLocked) return "disabled";
+            root.showPage("tasks",true);
+            return "ok";
+        }
         function timer() { root.showPage("timer", true); return "ok"; }
         function translate() { root.showPage("translate", true); return "ok"; }
         function phone() { root.showPage("phone", true); return "ok"; }
@@ -508,6 +523,8 @@ PluginMain {
         }
         function status() {
             return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, studio: root.plugin.windows.isOpen("studio"), playing: root.playing,
+                taskCount: root.live.rows.length, taskState: root.live.first?.state || "",
+                taskPercent: root.live.first?.percent ?? -1,
                 autoOpacity: root.autoOpacity, opacity: Math.round(root.design.opacity),
                 page: root.page, barModules: root.barMode ? root.barFaces.filter(f=>f && f.live).length : 0, aiDisabled:root.aiOff, aiBusy: root.ai.busy, activity: root.ai.activity,
                 hasChats: Object.values(root.ai.threads).some(rows => rows.length > 0) || Object.values(root.ai.drafts).some(text => !!text),

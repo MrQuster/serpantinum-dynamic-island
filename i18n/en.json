@@ -431,5 +431,20 @@
   "barHint": "Add Dynamic Island under Settings → Bar → General.",
   "followTheme": "Use shell colors",
   "autoOpacity": "Use Serpantinum opacity",
-  "disableAI": "Disable AI"
+  "disableAI": "Disable AI",
+  "liveActivities": "Live Activities",
+  "buildWatch": "Monitor builds",
+  "buildHint": "Detect local compilers by process name.",
+  "taskInput": "Task updates via IPC",
+  "taskHint": "Allow local tools to report progress.",
+  "taskPriority": "Show first",
+  "build": "Build",
+  "tasks": "Tasks",
+  "noTasks": "No active tasks",
+  "starting": "Starting",
+  "waiting": "Waiting",
+  "taskError": "Failed",
+  "compactPadding": "Compact padding",
+  "panelPadding": "Panel padding",
+  "resetConfirm": "Reset this section?"
 }

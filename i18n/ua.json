@@ -431,5 +431,20 @@
   "barHint": "Додайте Dynamic Island у «Налаштування → Панель → Загальні».",
   "followTheme": "Кольори оболонки",
   "autoOpacity": "Непрозорість як у Serpantinum",
-  "disableAI": "Вимкнути ШІ"
+  "disableAI": "Вимкнути ШІ",
+  "liveActivities": "Активні завдання",
+  "buildWatch": "Стежити за збірками",
+  "buildHint": "Визначати компілятори за назвою процесу.",
+  "taskInput": "Завдання через IPC",
+  "taskHint": "Приймати прогрес від локальних програм.",
+  "taskPriority": "Показувати першими",
+  "build": "Збірка",
+  "tasks": "Завдання",
+  "noTasks": "Немає активних завдань",
+  "starting": "Запуск",
+  "waiting": "Очікування",
+  "taskError": "Помилка",
+  "compactPadding": "Відступи капсули",
+  "panelPadding": "Відступи панелі",
+  "resetConfirm": "Скинути цей розділ?"
 }

@@ -300,7 +300,7 @@ Loader {
                     delegate: PluginButton {
                         required property string modelData
                         text: tools.t(modelData === "minimal" ? "minimalProfile" : modelData)
-                        onClicked: tools.studio.update(Design.preset(modelData))
+                        onClicked: tools.studio.updateDraft(Design.preset(modelData))
                     }
                 }
             }
@@ -334,7 +334,7 @@ Loader {
                     required property var modelData
                     PluginButton {
                         text: saved.modelData.name
-                        onClicked: tools.studio.update(saved.modelData.layout)
+                        onClicked: tools.studio.updateDraft(saved.modelData.layout)
                     }
                     IconAction {
                         plugin: tools.api
@@ -360,7 +360,7 @@ Loader {
                     onClicked: {
                         const next = Design.unpack(jsonBox.text);
                         if (next)
-                            tools.studio.update(next);
+                            tools.studio.updateDraft(next);
                         else
                             tools.studio.tell(tools.t("invalidEntry"));
                     }

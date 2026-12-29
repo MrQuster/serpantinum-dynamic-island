@@ -431,5 +431,20 @@
   "barHint": "সেটিংস → প্যানেল → সাধারণ থেকে Dynamic Island যোগ করুন।",
   "followTheme": "শেলের রং ব্যবহার করুন",
   "autoOpacity": "Serpantinum-এর অস্বচ্ছতা ব্যবহার করুন",
-  "disableAI": "AI বন্ধ করুন"
+  "disableAI": "AI বন্ধ করুন",
+  "liveActivities": "সরাসরি কার্যকলাপ",
+  "buildWatch": "বিল্ড পর্যবেক্ষণ",
+  "buildHint": "প্রক্রিয়ার নাম দিয়ে কম্পাইলার শনাক্ত করুন।",
+  "taskInput": "IPC দিয়ে কাজের আপডেট",
+  "taskHint": "স্থানীয় সরঞ্জাম থেকে অগ্রগতি নিন।",
+  "taskPriority": "আগে দেখান",
+  "build": "বিল্ড",
+  "tasks": "কাজ",
+  "noTasks": "কোনো সক্রিয় কাজ নেই",
+  "starting": "শুরু হচ্ছে",
+  "waiting": "অপেক্ষায়",
+  "taskError": "ব্যর্থ",
+  "compactPadding": "ক্যাপসুলের ভেতরের ফাঁক",
+  "panelPadding": "প্যানেলের ভেতরের ফাঁক",
+  "resetConfirm": "এই বিভাগ রিসেট করবেন?"
 }

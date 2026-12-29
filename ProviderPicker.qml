@@ -118,6 +118,12 @@ ColumnLayout {
             label: picker.m.tr("backSettings")
             onClicked: picker.change(picker.editing && !picker.existing ? 2 : 0)
         }
+        BrandIcon {
+            visible: picker.editing || picker.listing
+            brand: picker.editing ? picker.service.service || picker.service.id || "" : picker.ai.brand(picker.chosen)
+            size: picker.u(18)
+            ink: picker.api.theme.text
+        }
         PluginText {
             visible: picker.editing
             Layout.fillWidth: true
@@ -230,8 +236,17 @@ ColumnLayout {
                         button.hovered || (models.activeFocus && row.ListView.isCurrentItem) ? picker.api.theme.surface1 : picker.api.theme.surface0
                     Behavior on color { ColorAnimation { duration: Math.min(110,picker.m.motionMs) } }
                 }
-                contentItem: ColumnLayout {
-                    spacing: 0
+                contentItem: RowLayout {
+                    spacing: picker.u(9)
+                    BrandIcon {
+                        visible: !picker.listing
+                        brand: picker.listing ? "" : row.modelData.service ? row.modelData.id : picker.ai.brand(row.modelData.id)
+                        ink: row.selected && button.enabled ? picker.api.theme.crust : picker.api.theme.text
+                        size: picker.u(18)
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
                     PluginText {
                         Layout.fillWidth: true
                         text: row.modelData.label
@@ -248,6 +263,7 @@ ColumnLayout {
                         color: row.selected && button.enabled ? picker.api.theme.crust : picker.api.theme.subtext0
                         font.pixelSize: picker.u(11)
                         elide: Text.ElideRight
+                    }
                     }
                 }
             }

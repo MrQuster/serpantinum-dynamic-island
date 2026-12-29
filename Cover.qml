@@ -18,7 +18,7 @@ Item {
     onUrlChanged: reload()
     onRevisionChanged: if (url && url.startsWith("file:///")) reload()
     readonly property int corner: Math.round(width * 0.26)
-    readonly property int ms: plugin.main.motionMs
+    property int ms: plugin.main.motionMs
     Rectangle {
         anchors.fill: parent
         radius: cover.corner

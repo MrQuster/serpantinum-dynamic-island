@@ -431,5 +431,20 @@
   "barHint": "Ayarlar → Panel → Genel bölümüne Dynamic Island ekleyin.",
   "followTheme": "Kabuk renklerini kullan",
   "autoOpacity": "Serpantinum opaklığını kullan",
-  "disableAI": "Yapay zekâyı kapat"
+  "disableAI": "Yapay zekâyı kapat",
+  "liveActivities": "Canlı etkinlikler",
+  "buildWatch": "Derlemeleri izle",
+  "buildHint": "Derleyicileri işlem adından algıla.",
+  "taskInput": "IPC ile görevler",
+  "taskHint": "Yerel araçlardan ilerleme bilgisi al.",
+  "taskPriority": "Önce göster",
+  "build": "Derleme",
+  "tasks": "Görevler",
+  "noTasks": "Etkin görev yok",
+  "starting": "Başlatılıyor",
+  "waiting": "Bekliyor",
+  "taskError": "Başarısız",
+  "compactPadding": "Kapsül iç boşluğu",
+  "panelPadding": "Panel iç boşluğu",
+  "resetConfirm": "Bu bölüm sıfırlansın mı?"
 }

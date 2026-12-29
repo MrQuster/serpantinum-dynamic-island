@@ -26,7 +26,7 @@ RowLayout {
     spacing: u(10)
     PluginIcon {
         color: brief.m.tint
-        text: brief.kind === "lock" ? "󰌌" : brief.kind === "download" ? (brief.m.hud.finished ? "󰄬" : "󰇚") :
+        text: brief.kind === "lock" ? "󰌌" :
             !brief.volume ? "󰂚" : brief.m.muted ? "󰝟" : brief.m.volumePercent > 60 ? "󰕾" : "󰖀"
         font.pixelSize: brief.u(20)
     }
@@ -47,7 +47,7 @@ RowLayout {
     PluginText {
         Layout.fillWidth: !brief.volume || brief.m.muted
         textFormat: Text.PlainText
-        elide: brief.kind === "download" ? Text.ElideMiddle : Text.ElideRight
+        elide: Text.ElideRight
         text: !brief.volume ? brief.message :
             brief.m.muted ? brief.m.tr("muted") : brief.m.volumePercent + "%"
         color: brief.m.foreground

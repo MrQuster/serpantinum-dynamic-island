@@ -50,7 +50,7 @@ function activity(providers, requestKey) {
     const result = requestKey ? [requestKey] : [];
     for (const state of ["busy", "recent"]) {
         for (const key of Object.keys(providers)) {
-            if (key !== requestKey && providers[key] && providers[key].state === state)
+            if (key !== requestKey && providers[key] && providers[key].installed !== false && providers[key].state === state)
                 result.push(key);
         }
     }

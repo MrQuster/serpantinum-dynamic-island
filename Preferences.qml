@@ -10,6 +10,18 @@ SettingsPage {
     id: prefs
     property int section: 0
     property bool embedded: false
+    property bool editingLayout: false
+    Loader {
+        active: prefs.editingLayout && !!prefs.plugin.main && !prefs.embedded
+        visible: active
+        Layout.fillWidth: true
+        Layout.preferredHeight: prefs.u(648)
+        sourceComponent: StudioEditor {
+            inlineMode: true
+            plugin: prefs.plugin
+            onClosed: prefs.editingLayout = false
+        }
+    }
     // The SDK popup lives in the window overlay, outside the capsule's hover area.
     // Keep the actual control so closing, filtering and unloading all update us.
     property PluginDropdown activeDropdown: null
@@ -34,18 +46,23 @@ SettingsPage {
     readonly property bool aiOff: Options.read(plugin,"disableAI")
     readonly property var pages: Options.pages.filter(p=>!aiOff || p.key !== "assistants")
     onPagesChanged: if (section >= pages.length) section = Math.max(0,pages.length-1)
-    function fieldVisible(field) { return !field.when || Options.read(plugin, field.when); }
+    function fieldVisible(field) {
+        if (field.key==="downloadNames" && !Options.read(plugin,"liveActivities")) return false;
+        return !field.when || Options.read(plugin, field.when);
+    }
 
     PluginButton {
-        visible: !prefs.embedded
+        visible: !prefs.embedded && !prefs.editingLayout
+        enabled: !!prefs.plugin.main
         Layout.fillWidth: true
         text: prefs.tr("studio")
         icon: "󰒓"
         accentColor: prefs.accent
         textColor: prefs.plugin.theme.crust
-        onClicked: prefs.plugin.main.studio()
+        onClicked: prefs.editingLayout=true
     }
     RowLayout {
+        visible: !prefs.editingLayout
         Layout.fillWidth: true
         spacing: prefs.u(5)
         Repeater {
@@ -68,6 +85,7 @@ SettingsPage {
     // different row count cannot resize the island or move its navigation.
     Item {
         id: viewport
+        visible: !prefs.editingLayout
         Layout.fillWidth: true
         implicitHeight: Math.max(prefs.u(90), Math.min(prefs.u(390), prefs.viewportLimit - prefs.u(44)))
         clip: true
@@ -201,6 +219,7 @@ SettingsPage {
                                         plugin: prefs.plugin
                                         settingKey: fieldRow.field.key
                                         values: {
+                                            if (settingKey === "taskPriority" && prefs.aiOff) return ["build","download"];
                                             if (settingKey !== "provider") return fieldRow.field.choices;
                                             const ai = prefs.detector;
                                             if (!ai) return [];

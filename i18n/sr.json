@@ -431,5 +431,20 @@
   "barHint": "Додајте Dynamic Island у Подешавања → Трака → Опште.",
   "followTheme": "Боје окружења",
   "autoOpacity": "Непрозирност као у Serpantinum-у",
-  "disableAI": "Искључи ВИ"
+  "disableAI": "Искључи ВИ",
+  "liveActivities": "Активности уживо",
+  "buildWatch": "Прати изградње",
+  "buildHint": "Препознај компајлере по имену процеса.",
+  "taskInput": "Задаци преко IPC-а",
+  "taskHint": "Примај напредак локалних алата.",
+  "taskPriority": "Прикажи прво",
+  "build": "Изградња",
+  "tasks": "Задаци",
+  "noTasks": "Нема активних задатака",
+  "starting": "Покретање",
+  "waiting": "Чекање",
+  "taskError": "Грешка",
+  "compactPadding": "Размак у капсули",
+  "panelPadding": "Размак у панелу",
+  "resetConfirm": "Вратити подешавања одељка?"
 }

@@ -4,20 +4,22 @@ import QtQuick.Layouts
 import qs as Shell
 import qs.sdk
 import "Studio.js" as Design
+import "Options.js" as Options
 
 Item {
     id: strip
     required property var m
     required property var d
     required property string group
-    property bool sample: false
-    property bool sampleMusic: true
+    property bool previewOnly: false
+    readonly property int ms: d.customMotion ? d.speed : Options.motionMs(api)
     property bool interactive: false
+    property bool monitorAudio: true
     readonly property var api: m.plugin
     readonly property var bt: m.clock.devices[0]
     readonly property color ink: d.fg || api.theme.text
     readonly property color colorKey: d.highlight || api.theme[m.option("accent")]
-    readonly property bool playing: sample ? sampleMusic : m.playerPanel
+    readonly property bool playing: m.playerPanel
     readonly property var list: d.parts.filter(p => (!m.aiOff || p.key!=="agent") && p.group === group && (p.mode === "always" || (p.mode === "auto" && present(p.key))))
     signal reorder(int from, int to)
     signal activate(string part)
@@ -31,15 +33,15 @@ Item {
         case "music":
             return playing;
         case "visualizer":
-            return playing && m.option("spectrum") && (sample || (m.playing && m.audioAllowed));
+            return playing && m.option("spectrum") && m.playing && m.audioAllowed;
         case "agent":
-            return sample || m.aiVisible;
+            return m.aiVisible;
         case "timer":
-            return sample || m.clock.active;
+            return m.clock.active;
         case "charge":
-            return sample || !!bt;
+            return !!bt;
         case "files":
-            return m.hasFiles || (sample && !sampleMusic);
+            return m.hasFiles;
         default:
             return true;
         }
@@ -51,15 +53,15 @@ Item {
         case "date":
             return Shell.DateTime.now.toLocaleDateString(m.dateLocale(), "dd MMM");
         case "music":
-            return m.title || (sample ? "Midnight" : "Dynamic Island");
+            return playing ? m.title || m.sourceName : "—";
         case "agent":
-            return m.tr(m.ai.busy ? "busy" : "chat");
+            return m.aiVisible ? (m.ai.feedback ? m.ai.feedbackName : m.ai.name(m.ai.primary,true)) : m.tr("chat");
         case "timer":
-            return sample ? "04:32" : m.clock.label;
+            return m.clock.label;
         case "charge":
-            return bt ? bt.charge || bt.name : sample ? "86%" : "—";
+            return bt ? bt.charge || bt.name : "—";
         case "files":
-            return String(sample && !m.hasFiles ? 2 : m.files.length);
+            return String(m.hasFiles ? m.files.length : 0);
         default:
             return "";
         }
@@ -98,8 +100,15 @@ Item {
                     id: content
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: strip.u(5)
+                    BrandIcon {
+                        visible: tile.key==="agent"
+                        brand: strip.m.ai.feedback ? strip.m.ai.feedbackBrand : strip.m.ai.brand(strip.m.ai.primary || strip.m.ai.provider)
+                        ink: strip.ink
+                        size: strip.u(strip.d.iconSize)
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                     PluginIcon {
-                        visible: !tile.spectrum && tile.key !== "clock" && tile.key !== "date" && !art.visible
+                        visible: tile.key!=="agent" && !tile.spectrum && tile.key !== "clock" && tile.key !== "date" && !art.visible
                         text: Design.icons[tile.key] || ""
                         font.pixelSize: strip.u(strip.d.iconSize)
                         color: strip.colorKey
@@ -108,7 +117,8 @@ Item {
                     Cover {
                         id: art
                         plugin: strip.api
-                        visible: tile.song && !!strip.m.cover && strip.m.option("showCover")
+                        ms: strip.ms
+                        visible: tile.song && strip.playing && !!strip.m.cover && strip.m.option("showCover")
                         width: strip.u(Math.min(34, strip.d.compactHeight - 16))
                         height: width
                         url: visible ? strip.m.cover : ""
@@ -125,20 +135,21 @@ Item {
                             font.weight: Font.DemiBold
                             color: strip.ink
                             elide: Text.ElideRight
-                            onTextChanged: if (tile.song && strip.d.trackFlip && strip.visible && strip.d.speed)
+                            onTextChanged: if (tile.song && strip.d.trackFlip && strip.visible && strip.ms)
                                 flip.restart()
                             NumberAnimation {
                                 id: flip
+                                onStopped: caption.opacity=1
                                 target: caption
                                 property: "opacity"
                                 from: 0.2
                                 to: 1
-                                duration: strip.d.speed
+                                duration: strip.ms
                             }
                         }
                         PluginText {
                             visible: tile.song && strip.d.compactHeight >= 44
-                            text: strip.m.subtitle || (strip.sample ? "Serpantinum" : "")
+                            text: strip.playing ? strip.m.subtitle : ""
                             textFormat: Text.PlainText
                             font.pixelSize: strip.u(Math.max(10, strip.d.fontSize - 2))
                             color: strip.ink
@@ -149,14 +160,28 @@ Item {
                     }
                 }
                 Loader {
-                    active: tile.spectrum && strip.visible
+                    active: tile.spectrum && strip.visible && strip.ms>0
                     anchors.centerIn: parent
                     sourceComponent: SpectrumBars {
                         plugin: strip.api
                         height: strip.u(22)
-                        demo: strip.sample
+                        passive: strip.previewOnly
                         tint: strip.colorKey
-                        active: !strip.sample && strip.m.audioAllowed && strip.m.playing
+                        active: strip.monitorAudio && strip.ms>0 && strip.m.audioAllowed && strip.m.playing
+                    }
+                }
+                Rectangle {
+                    visible: tile.song && strip.playing && strip.m.showProgress
+                    anchors.bottom: parent.bottom
+                    height: Math.max(1,strip.u(2))
+                    width: parent.width
+                    radius: height/2
+                    color: strip.api.theme.surface1
+                    Rectangle {
+                        width: parent.width * Math.min(1,strip.m.position/Math.max(1,strip.m.duration))
+                        height: parent.height
+                        radius: parent.radius
+                        color: strip.colorKey
                     }
                 }
                 MouseArea {
@@ -185,7 +210,7 @@ Item {
                     }
                 }
                 TapHandler {
-                    enabled: !strip.interactive && strip.group !== "center"
+                    enabled: !strip.previewOnly && !strip.interactive && strip.group !== "center"
                     onTapped: strip.activate(tile.key)
                 }
             }
