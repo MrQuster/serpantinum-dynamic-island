@@ -17,7 +17,6 @@ ColumnLayout {
     StudioFields {
         Layout.fillWidth: true
         studio: list.studio
-        subset: list.tabs ? ["home", "labels"] : ["designed"]
     }
     PluginText {
         Layout.fillWidth: true
@@ -40,7 +39,21 @@ ColumnLayout {
             implicitHeight: list.u(38)
             radius: list.u(12)
             z: grip.pressed ? 2 : 0
-            color: grip.pressed ? list.studio.theme.surface1 : "transparent"
+            color: grip.pressed ? list.studio.theme.surface1 : over.hovered ? list.studio.theme.mantle : "transparent"
+            HoverHandler { id: over }
+            Behavior on color { ColorAnimation { duration: Math.min(145,list.studio.ms) } }
+            scale: grip.pressed ? 0.988 : 1
+            Behavior on scale { NumberAnimation { duration: Math.min(165, list.studio.ms); easing.type: Easing.OutQuint } }
+            onKeyChanged: if (list.studio.ready && list.studio.ms > 0 && visible) settle.restart()
+            NumberAnimation {
+                id: settle
+                target: row
+                property: "opacity"
+                from: 0.58
+                to: 1
+                duration: Math.min(list.studio.ms, 180)
+                easing.type: Easing.OutCubic
+            }
             transform: Translate {
                 id: shift
             }

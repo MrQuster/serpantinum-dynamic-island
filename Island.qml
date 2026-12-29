@@ -275,6 +275,11 @@ IslandWindow {
             width: shell.bodyWidth
             height: shell.height
             radius: shell.radius
+            scale: !root.expanded && press.active && !moveIsland.active && shell.inHeader(press.point.pressPosition) ? 0.985 : 1
+            Behavior on scale {
+                enabled: root.ms > 0
+                NumberAnimation { duration: Math.min(150, root.ms); easing.type: Easing.OutQuint }
+            }
             design: root.configuring ? {opacity:100, frost:0} : root.d
             fill: root.configuring ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
         }
@@ -284,31 +289,43 @@ IslandWindow {
             onTapped: (point,button)=>root.runGesture(button===Qt.MiddleButton?root.d.middleClick:root.d.rightClick,
                 button===Qt.MiddleButton?"playPause":"settings")
         }
-        // Limit the move gesture to the header so the shelf can drag files.
-        Item {
-            z: 100
+        // Observe the same pointer stream as the controls. A raised sibling
+        // with its own DragHandler consumes presses before MouseArea sees them.
+        function inHeader(point) {
+            if (point.x >= bodyWidth) return false;
+            const y = root.bottom ? height - point.y : point.y;
+            return y >= 0 && y < root.primaryHeight + root.padY * 2;
+        }
+        // Fill the gaps around the title and clock, behind all actual buttons.
+        MouseArea {
+            enabled: !root.expanded
             width: shell.bodyWidth
-            height: root.shelfOpen ? mini.height + root.u(14) : shell.height
+            height: Math.min(shell.height, root.primaryHeight + root.padY * 2)
             y: root.bottom ? shell.height - height : 0
-            DragHandler {
-                id: moveIsland
-                enabled: !root.expanded && root.d.moveEnabled && !root.incoming && !root.m.dragging
-                target: null
-                property vector2d lastDrop: Qt.vector2d(0, 0)
-                dragThreshold: root.u(9)
-                property point origin
-                onActiveChanged: {
-                    if (active) {
-                        clockClick.stop();
-                        reveal.stop();
-                        origin=Qt.point(root.free ? root.margins.left : root.left ? root.gap : root.right ?
-                            root.screenW-root.gap-shell.width : (root.screenW-shell.width)/2,
-                            root.free ? root.margins.top : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
-                    } else if(enabled) {
-                        root.m.place(root.outputName,"center",Math.min(root.screenW-shell.width,origin.x+(persistentTranslation.x - lastDrop.x)),
-                            Math.min(root.screenH-shell.height,origin.y+(persistentTranslation.y - lastDrop.y)));
-                        lastDrop = persistentTranslation;
-                    }
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.idleClick(false)
+            onDoubleClicked: root.idleClick(true)
+        }
+        DragHandler {
+            id: moveIsland
+            enabled: !root.expanded && root.d.moveEnabled && !root.incoming && !root.m.dragging
+                && (!press.active || shell.inHeader(press.point.pressPosition))
+            acceptedButtons: Qt.LeftButton
+            target: null
+            property vector2d lastDrop: Qt.vector2d(0, 0)
+            dragThreshold: root.u(9)
+            property point origin
+            onActiveChanged: {
+                if (active) {
+                    clockClick.stop();
+                    reveal.stop();
+                    origin=Qt.point(root.free ? root.margins.left : root.left ? root.gap : root.right ?
+                        root.screenW-root.gap-shell.width : (root.screenW-shell.width)/2,
+                        root.free ? root.margins.top : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
+                } else if(enabled) {
+                    root.m.place(root.outputName,"center",Math.min(root.screenW-shell.width,origin.x+(persistentTranslation.x - lastDrop.x)),
+                        Math.min(root.screenH-shell.height,origin.y+(persistentTranslation.y - lastDrop.y)));
+                    lastDrop = persistentTranslation;
                 }
             }
         }

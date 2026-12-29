@@ -86,7 +86,17 @@ Rectangle {
                 readonly property real py: !main ? (leftSide ? d.leftY : d.rightY) * pod.sy : side === "free" ? d.offsetY * pod.sy : side.startsWith("bottom") ? scene.height - height : 0
                 design: d
                 fill: preview.bg
-                visible: main || (!preview.expanded && d.designed && strip.list.length > 0)
+                readonly property bool shown: main || (!preview.expanded && d.designed && strip.list.length > 0)
+                opacity: shown ? 1 : 0
+                visible: opacity > 0
+                enabled: shown
+                scale: 0.91 + 0.09 * opacity
+                Behavior on opacity {
+                    enabled: pod.d.animatePods && !preview.map
+                    NumberAnimation { duration: preview.studio.ms; easing.type: Easing.OutCubic }
+                }
+                Behavior on fill { ColorAnimation { duration: Math.min(155, preview.studio.ms) } }
+                Behavior on radius { NumberAnimation { duration: Math.min(165, preview.studio.ms); easing.type: Easing.OutCubic } }
                 radius: Math.min(height / 2, d.customCorners ? preview.u(d.radius) : preview.m.option("shape") === "theme" ? preview.theme.borderRadius : preview.u(preview.m.option("shape") === "soft" ? 12 : open ? 25 : 32))
                 width: Math.min(preview.map ? scene.width * 0.58 : scene.width * (open ? 0.98 : main && d.designed ? 0.6 : main ? 1 : 0.18), main ? preview.u(open ? d.panelWidth : d.designed || d.customSize ? d.compactWidth : preview.m.option("islandWidth")) : strip.implicitWidth + preview.u(24))
                 height: Math.min(scene.height, preview.u(open ? Math.min(124, d.panelHeight / 3) : d.compactHeight))
@@ -108,7 +118,10 @@ Rectangle {
                 }
                 Row {
                     id: tabs
-                    visible: pod.open
+                    opacity: pod.open ? 1 : 0
+                    enabled: pod.open
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: Math.min(135,preview.studio.ms); easing.type: Easing.OutQuad } }
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: preview.u(9)
                     spacing: preview.u(4)
@@ -129,6 +142,9 @@ Rectangle {
                                 id: offset
                             }
                             z: handle.pressed ? 2 : 0
+                            scale: handle.pressed ? 0.955 : handle.containsMouse ? 1.03 : 1
+                            Behavior on scale { NumberAnimation { duration: Math.min(155,preview.studio.ms); easing.type: Easing.OutQuint } }
+                            Behavior on color { ColorAnimation { duration: Math.min(145,preview.studio.ms) } }
                             Row {
                                 id: label
                                 spacing: preview.u(4)
@@ -147,6 +163,7 @@ Rectangle {
                             }
                             MouseArea {
                                 id: handle
+                                hoverEnabled: true
                                 anchors.fill: parent
                                 cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                                 property real start
@@ -181,7 +198,9 @@ Rectangle {
                     sampleMusic: preview.music
                     interactive: !preview.map
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: pod.open ? preview.u(21) : 0
+                    property real verticalInset: pod.open ? preview.u(21) : 0
+                    anchors.verticalCenterOffset: verticalInset
+                    Behavior on verticalInset { NumberAnimation { duration: preview.studio.ms; easing.type: Easing.OutCubic } }
                     width: Math.max(1, pod.width - preview.u(20))
                     height: Math.max(1, Math.min(implicitHeight, pod.height - (pod.open ? preview.u(44) : 0)))
                     onReorder: (a, b) => preview.studio.move("parts", a, b)

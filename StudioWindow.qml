@@ -16,7 +16,33 @@ PluginWindow {
     readonly property int sh: screen ? screen.height : 800
     readonly property bool narrow: width < u(820)
     readonly property var screenNames: Quickshell.screens.map(s => s.name)
-    readonly property var sections: ["arrange", "tabs", "paint", "display", "behavior", "profiles", "shortcuts", "clients"]
+    readonly property var sections: Design.sections
+    readonly property int ms: Math.min(280, m.motionMs)
+    readonly property bool instant: section === "clients" || section === "shortcuts"
+    property string confirmingReset: ""
+    property bool ready: false
+    signal localReset(string scope)
+    function resetPage() {
+        if (instant) {
+            if (section === "clients" && m.ai.busy) return;
+            if (confirmingReset !== section) {
+                confirmingReset = section;
+                discard = false;
+                return;
+            }
+            // End any editing before clearing the local fields, so a later
+            // focus-out cannot restore a folder from an old draft.
+            surface.forceActiveFocus();
+            Design.resetLocal(plugin, section);
+            localReset(section);
+            confirmingReset = "";
+        } else {
+            surface.forceActiveFocus();
+            update(Design.resetLayout(draft, section));
+        }
+        tell(t(!instant && dirty ? "resetPending" : "resetDone"));
+        slide.enter(-1);
+    }
     property string section: "arrange"
     property string output: ""
     property var draft: Design.clean({})
@@ -24,7 +50,11 @@ PluginWindow {
     property var undoStack: []
     property string message: ""
     property bool expandedPreview: false
-    onSectionChanged: expandedPreview = section === "tabs"
+    onSectionChanged: {
+        expandedPreview = section === "tabs";
+        confirmingReset = "";
+        message = "";
+    }
     property bool discard: false
     readonly property bool dirty: JSON.stringify(draft) !== JSON.stringify(baseline)
     readonly property color accent: theme[m.option("accent")]
@@ -85,6 +115,7 @@ PluginWindow {
         tell(t("applied"));
     }
     function exitWindow() {
+        if (confirmingReset) { confirmingReset = ""; return; }
         if (dirty && !discard) {
             discard = true;
             return;
@@ -111,6 +142,7 @@ PluginWindow {
             screen = target;
         section = m.studioStart;
         loadOutput("");
+        Qt.callLater(() => editor.ready = true);
     }
     Shortcut {
         sequence: "Escape"
@@ -121,6 +153,10 @@ PluginWindow {
         anchors.fill: parent
         color: editor.theme.base
         radius: editor.u(22)
+        opacity: editor.ready ? 1 : 0
+        scale: editor.ready ? 1 : 0.978
+        Behavior on opacity { NumberAnimation { duration: Math.min(170, editor.ms); easing.type: Easing.OutQuad } }
+        Behavior on scale { NumberAnimation { duration: editor.ms; easing.type: Easing.OutQuint } }
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: editor.u(17)
@@ -182,10 +218,13 @@ PluginWindow {
                 rowSpacing: columnSpacing
                 Repeater {
                     model: editor.sections
-                    delegate: PluginButton {
+                    delegate: StudioTab {
                         id: category
                         required property string modelData
-                        readonly property bool selected: editor.section === modelData
+                        selected: editor.section === modelData
+                        theme: editor.theme
+                        highlight: editor.accent
+                        duration: editor.ms
                         readonly property var labels: ({
                                 paint: "styleTab",
                                 display: "positionTab",
@@ -193,19 +232,9 @@ PluginWindow {
                                 shortcuts: "launchTab",
                                 clients: "accessTab"
                             })
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: 0
                         horizontalPadding: editor.u(4)
                         text: editor.t(labels[modelData] || modelData)
-                        textColor: selected ? editor.theme.crust : editor.theme.text
-                        accentColor: selected ? editor.accent : editor.theme.surface0
                         Accessible.name: editor.t(modelData)
-                        Accessible.role: Accessible.PageTab
-                        Accessible.selected: selected
-                        Accessible.onPressAction: clicked()
-                        Keys.onReturnPressed: clicked()
-                        Keys.onSpacePressed: clicked()
                         onClicked: {
                             editor.section = modelData;
                             view.contentY = 0;
@@ -218,30 +247,67 @@ PluginWindow {
                 spacing: editor.u(10)
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                StudioPreview {
+                Item {
+                    id: previewSlot
                     Layout.fillWidth: true
-                    Layout.preferredHeight: editor.u(editor.sh < editor.u(635) ? 124 : 152)
-                    studio: editor
-                    visible: !["clients", "shortcuts"].includes(editor.section)
+                    readonly property int fullHeight: editor.u(editor.sh < editor.u(635) ? 124 : 152)
+                    property real amount: editor.instant ? 0 : 1
+                    Layout.preferredHeight: fullHeight * amount
+                    Layout.minimumHeight: 0
+                    clip: true
+                    opacity: amount
+                    Behavior on amount {
+                        enabled: editor.ready && editor.ms > 0
+                        NumberAnimation { duration: editor.ms; easing.type: Easing.OutCubic }
+                    }
+                    StudioPreview {
+                        width: parent.width
+                        height: previewSlot.fullHeight
+                        visible: previewSlot.amount > 0
+                        studio: editor
+                    }
                 }
                 RowLayout {
                     Layout.fillWidth: true
+                    spacing: editor.u(9)
                     PluginText {
                         Layout.fillWidth: true
-                        text: editor.t(editor.section)
+                        text: editor.confirmingReset ? editor.t(editor.section === "clients" ? "confirmClients" : "confirmLaunchers") : editor.t(editor.section)
                         font.weight: Font.Bold
-                        font.pixelSize: editor.u(16)
+                        font.pixelSize: editor.u(editor.confirmingReset ? 12 : 16)
                         elide: Text.ElideRight
+                        wrapMode: editor.confirmingReset ? Text.Wrap : Text.NoWrap
+                        maximumLineCount: 2
+                        opacity: slide.alpha
                     }
                     PluginText {
-                        visible: !editor.narrow
-                        text: editor.message || editor.t(["clients", "shortcuts"].includes(editor.section) ? "instant" : editor.dirty ? "pending" : "livePreview")
+                        visible: !editor.narrow && !editor.confirmingReset
+                        text: editor.message || editor.t(editor.instant ? "instant" : editor.dirty ? "pending" : "livePreview")
                         color: editor.message ? editor.accent : editor.theme.subtext0
                         font.pixelSize: editor.u(11)
+                        Behavior on color { ColorAnimation { duration: Math.min(editor.ms,150) } }
+                    }
+                    PluginButton {
+                        visible: !!editor.confirmingReset
+                        text: editor.t("accessCancel")
+                        onClicked: editor.confirmingReset = ""
+                    }
+                    PluginButton {
+                        objectName: "resetStudioPage"
+                        icon: "󰑐"
+                        text: editor.t(editor.confirmingReset ? "resetTimer" : editor.section === "profiles" ? "resetLayout" : "resetPage")
+                        enabled: editor.section !== "clients" || !editor.m.ai.busy
+                        horizontalPadding: editor.u(10)
+                        accentColor: editor.confirmingReset ? editor.theme.red : editor.theme.surface0
+                        textColor: editor.confirmingReset ? editor.theme.crust : editor.theme.text
+                        onClicked: editor.resetPage()
                     }
                 }
                 Flickable {
                     id: view
+                    enabled: !editor.confirmingReset
+                    opacity: enabled ? 1 : 0.54
+                    Behavior on opacity { NumberAnimation { duration: Math.min(150, editor.ms); easing.type: Easing.OutQuad } }
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -268,8 +334,8 @@ PluginWindow {
                         transform: PageSlide {
                             id: slide
                             position: editor.sections.indexOf(editor.section)
-                            distance: editor.u(26)
-                            ms: editor.m.motionMs
+                            distance: editor.u(32)
+                            ms: editor.ms
                         }
                         opacity: slide.alpha
                     }

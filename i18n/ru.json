@@ -401,5 +401,10 @@
   "positionTab": "Позиция",
   "gestureTab": "Жесты",
   "launchTab": "Запуск",
-  "accessTab": "Доступ ИИ"
+  "accessTab": "Доступ ИИ",
+  "confirmClients": "Сбросить права и папки всех клиентов?",
+  "confirmLaunchers": "Удалить все ярлыки быстрого запуска?",
+  "resetLayout": "Сбросить макет",
+  "resetDone": "Настройки сброшены",
+  "resetPending": "Сброшено в примере · Нажмите «Применить»"
 }

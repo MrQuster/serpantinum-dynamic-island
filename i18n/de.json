@@ -401,5 +401,10 @@
   "positionTab": "Position",
   "gestureTab": "Gesten",
   "launchTab": "Start",
-  "accessTab": "KI-Zugriff"
+  "accessTab": "KI-Zugriff",
+  "confirmClients": "Rechte und Ordner aller Clients zurücksetzen?",
+  "confirmLaunchers": "Alle Schnellstarts entfernen?",
+  "resetLayout": "Layout zurücksetzen",
+  "resetDone": "Standardwerte wiederhergestellt",
+  "resetPending": "Vorschau zurückgesetzt · Jetzt anwenden"
 }

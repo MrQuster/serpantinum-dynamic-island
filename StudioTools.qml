@@ -22,6 +22,16 @@ Loader {
     function saveLinks(a) {
         api.setSetting("localLaunchers", Design.links(a));
     }
+    Connections {
+        target: tools.studio
+        function onLocalReset(scope) {
+            // Clear unfinished confirmations, edits and unsubmitted launcher forms.
+            if (tools.studio.section === scope) {
+                tools.active = false;
+                tools.active = true;
+            }
+        }
+    }
     sourceComponent: studio.section === "clients" ? clients : studio.section === "shortcuts" ? shortcuts : profilesView
     Component {
         id: clients
@@ -52,11 +62,18 @@ Loader {
                     Layout.fillWidth: true
                     implicitHeight: box.implicitHeight + tools.u(20)
                     radius: tools.u(14)
-                    color: tools.theme.mantle
+                    color: confirming ? tools.theme.surface0 : tools.theme.mantle
+                    clip: true
+                    Behavior on color { ColorAnimation { duration: Math.min(tools.studio.ms,150) } }
+                    Behavior on implicitHeight {
+                        enabled: tools.studio.ready && tools.studio.ms > 0
+                        NumberAnimation { duration: Math.min(210, tools.studio.ms); easing.type: Easing.OutCubic }
+                    }
                     enabled: !tools.ai.busy
                     ColumnLayout {
                         id: box
-                        anchors.centerIn: parent
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: tools.u(10)
                         width: parent.width - tools.u(26)
                         spacing: tools.u(6)
                         RowLayout {
@@ -228,6 +245,7 @@ Loader {
                 model: tools.links
                 delegate: RowLayout {
                     id: link
+                    Layout.fillWidth: true
                     required property var modelData
                     required property int index
                     PluginIcon {
@@ -309,6 +327,7 @@ Loader {
                 model: tools.profiles
                 delegate: RowLayout {
                     id: saved
+                    Layout.fillWidth: true
                     required property int index
                     required property var modelData
                     PluginButton {

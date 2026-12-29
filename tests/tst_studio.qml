@@ -4,6 +4,43 @@ import "../Studio.js" as Design
 
 TestCase {
     name: "Studio"
+    function test_resetEachPageIndependently() {
+        const saved = Design.clean({designed:true, home:"notes", labels:"always",
+            click:"none", moveEnabled:false, customSize:true, panelHeight:700,
+            anchor:"free", offsetX:16, bg:"#112233", customMotion:true, speed:45,
+            tabs:[{key:"notes",name:"Home"}], parts:[{key:"timer",mode:"always"}]});
+        const untouched = JSON.stringify(saved);
+        const base = Design.clean({});
+        const fields = [];
+        for (const section of Object.keys(Design.controls)) {
+            const owned = Design.controls[section].slice();
+            if (section === "tabs") owned.push("tabs");
+            if (section === "arrange") owned.push("parts");
+            const result = Design.resetLayout(saved, section);
+            for (const key of Object.keys(base))
+                compare(result[key], owned.includes(key) ? base[key] : saved[key], section + "/" + key);
+            fields.push(...owned);
+        }
+        compare(fields.sort(), Object.keys(base).sort());
+        compare(Design.resetLayout(saved, "profiles"), base);
+        compare(Design.resetLayout(saved, "unknown"), saved);
+        compare(JSON.stringify(saved), untouched);
+    }
+    function test_localResetsKeepContentAndOtherScopes() {
+        const data = {clientGrants:{codex:{mode:"ask"}}, clientFolders:{codex:"/example"},
+            localLaunchers:[{target:"example"}], studioProfiles:[{name:"Custom"}],
+            pinnedFiles:["file:///tmp/example"], saveHistory:true};
+        const plugin = {setSetting:(k,v)=>{ data[k] = v; }};
+        Design.resetLocal(plugin, "clients");
+        compare(data.clientGrants, {});
+        compare(data.clientFolders, {});
+        compare(data.localLaunchers.length, 1);
+        Design.resetLocal(plugin, "shortcuts");
+        compare(data.localLaunchers.length, 0);
+        compare(data.studioProfiles[0].name, "Custom");
+        compare(data.pinnedFiles.length, 1);
+        verify(data.saveHistory);
+    }
     function test_profilesRoundTrip() {
         for(const key of ["serpantinum","apple","minimal","gaming"]) {
             const p=Design.preset(key);

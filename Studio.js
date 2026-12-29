@@ -18,6 +18,34 @@ const enums = {labels:["smart","iconOnly","always"],home:["default"].concat(tabs
 const flags = {designed:false,customSize:false,customMotion:false,customCorners:false,moveEnabled:true,trackFlip:true,animatePods:true}
 const colors = ["bg","fg","highlight","button"]
 const modes = ["auto","always","off"]
+// Each draft property belongs to exactly one reset scope. The profile
+// button restores the whole layout but never deletes the saved presets.
+const sections = ["arrange","tabs","paint","display","behavior","profiles","shortcuts","clients"]
+const controls = {
+    arrange: ["designed"],
+    tabs: ["home","labels"],
+    paint: ["bg","fg","highlight","button","opacity","frost","customCorners","radius","fontSize","iconSize","spacing"],
+    display: ["moveEnabled","anchor","offsetX","offsetY","customSize","compactWidth","compactHeight","panelWidth","panelHeight","leftX","leftY","rightX","rightY"],
+    behavior: ["click","doubleClick","rightClick","middleClick","wheel","sideways","customMotion","speed","smoothness","bounce","trackFlip","animatePods"]
+}
+function resetLayout(data, section) {
+    const defaults = clean({});
+    if (section === "profiles") return defaults;
+    const result = clean(data);
+    if (!Object.prototype.hasOwnProperty.call(controls, section)) return result;
+    for (const key of controls[section]) result[key] = defaults[key];
+    if (section === "arrange") result.parts = defaults.parts;
+    if (section === "tabs") result.tabs = defaults.tabs;
+    return result;
+}
+function resetLocal(plugin, section) {
+    if (section === "clients") {
+        plugin.setSetting("clientGrants", {});
+        plugin.setSetting("clientFolders", {});
+    } else if (section === "shortcuts") {
+        plugin.setSetting("localLaunchers", []);
+    }
+}
 const groups = ["center","leftPod","rightPod"]
 // Share the timing curve between the preview and the live window.
 function timing(d) {

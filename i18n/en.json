@@ -401,5 +401,10 @@
   "positionTab": "Position",
   "gestureTab": "Gestures",
   "launchTab": "Launch",
-  "accessTab": "AI access"
+  "accessTab": "AI access",
+  "confirmClients": "Reset permissions and folders for all clients?",
+  "confirmLaunchers": "Remove all launchers?",
+  "resetLayout": "Reset layout",
+  "resetDone": "Defaults restored",
+  "resetPending": "Defaults in preview · Apply to save"
 }

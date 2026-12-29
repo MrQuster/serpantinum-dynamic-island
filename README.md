@@ -16,6 +16,12 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Click outside the panel on either display or press Escape to release the keyboard. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Controls and resets · 0.3.1
+
+By default, left-click opens the island, right-click opens settings and double-clicking the clock opens the calendar. Dragging the capsule no longer blocks clicks. Settings transitions and button feedback follow the motion preference.
+
+Each Studio tab has a reset button. Preview layout resets before applying them, or use Undo. Resetting the layout in Profiles keeps saved profiles. Launch and AI access require a second click to confirm. The former clears saved shortcuts, the latter clears client permissions and working folders. Both take effect immediately.
+
 ## Studio · 0.3.0
 
 Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout. Dragging a capsule on the desktop saves a layout for that display on release.
@@ -75,6 +81,12 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Управление и сброс · 0.3.1
+
+По умолчанию левый клик открывает островок, правый — настройки, двойной клик по часам — календарь. Перетаскивание капсулы больше не блокирует клики. Переходы в настройках и отклик кнопок учитывают выбранный режим анимации.
+
+В каждой вкладке конструктора есть кнопка сброса. Изменения макета можно посмотреть и отменить до применения. В «Профилях» сброс макета сохраняет именованные профили. В «Запуске» повторное нажатие сразу удаляет ярлыки, в «Доступе ИИ» — сбрасывает права и рабочие папки клиентов.
 
 ## Конструктор · 0.3.0
 

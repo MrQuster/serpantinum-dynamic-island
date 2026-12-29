@@ -10,14 +10,13 @@ ColumnLayout {
     required property var studio
     readonly property var d: studio.draft
     readonly property var theme: studio.theme
-    property var subset: []
-    readonly property var keys: subset.length ? subset : studio.section === "paint" ? ["bg", "fg", "highlight", "button", "opacity", "frost", "customCorners", "radius", "fontSize", "iconSize", "spacing"] : studio.section === "display" ? ["moveEnabled", "anchor", "offsetX", "offsetY", "customSize", "compactWidth", "compactHeight", "panelWidth", "panelHeight", "leftX", "leftY", "rightX", "rightY"] : ["click", "doubleClick", "rightClick", "middleClick", "wheel", "sideways", "customMotion", "speed", "smoothness", "bounce", "trackFlip", "animatePods"]
+    readonly property var keys: Design.controls[studio.section] || []
     function u(n) {
         return studio.u(n);
     }
     spacing: u(10)
     RowLayout {
-        visible: !fields.subset.length && fields.studio.section === "display"
+        visible: fields.studio.section === "display"
         Layout.fillWidth: true
         PluginDropdown {
             id: outputs
@@ -115,7 +114,13 @@ ColumnLayout {
                     Repeater {
                         model: ["#101114", "#ffffff", "#88b9ff", "#77dbc5", "#c5a6ff", "#fd9eaa", "#ffd890"]
                         delegate: Rectangle {
+                            id: chip
                             required property string modelData
+                            scale: tap.pressed ? 0.9 : tap.containsMouse ? 1.1 : 1
+                            Behavior on scale {
+                                enabled: fields.studio.ms > 0
+                                NumberAnimation { duration: Math.min(165, fields.studio.ms); easing.type: Easing.OutQuint }
+                            }
                             visible: !fields.studio.narrow
                             width: fields.u(22)
                             height: width
@@ -123,10 +128,15 @@ ColumnLayout {
                             color: modelData
                             PluginIcon {
                                 anchors.centerIn: parent
-                                text: row.value === parent.modelData ? "󰄬" : ""
+                                text: "󰄬"
+                                opacity: String(row.value).toLowerCase() === chip.modelData ? 1 : 0
+                                scale: 0.75 + 0.25 * opacity
+                                Behavior on opacity { NumberAnimation { duration: Math.min(145, fields.studio.ms); easing.type: Easing.OutQuad } }
                                 color: parent.modelData === "#101114" ? "white" : "black"
                             }
                             MouseArea {
+                                id: tap
+                                hoverEnabled: true
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: fields.studio.change(row.key, parent.modelData)

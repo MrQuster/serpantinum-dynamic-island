@@ -16,7 +16,7 @@ SettingsPage {
     readonly property bool menuOpen: !!activeDropdown && activeDropdown.visible
         && (activeDropdown.isOpen || activeDropdown.isEditing)
     property int viewportLimit: u(460)
-    readonly property int duration: Options.motionMs(plugin)
+    readonly property int duration: plugin.main ? plugin.main.motionMs : Options.motionMs(plugin)
     property bool animatePages: false
     Component.onCompleted: Qt.callLater(() => prefs.animatePages = true)
     readonly property color accent: plugin.theme[Options.read(plugin, "accent")]
@@ -45,24 +45,15 @@ SettingsPage {
         spacing: prefs.u(5)
         Repeater {
             model: Options.pages
-            PluginButton {
-                id: sectionButton
+            StudioTab {
                 required property int index
                 required property var modelData
-                readonly property bool current: index === prefs.section
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.minimumWidth: 0
+                selected: index === prefs.section
+                duration: prefs.duration
+                highlight: prefs.accent
+                theme: prefs.plugin.theme
                 horizontalPadding: prefs.u(5)
                 text: prefs.tr(modelData.key)
-                textColor: current ? prefs.plugin.theme.crust : prefs.plugin.theme.text
-                accentColor: current ? prefs.accent : prefs.plugin.theme.surface0
-                Accessible.role: Accessible.PageTab
-                Accessible.name: text
-                Accessible.selected: current
-                Accessible.onPressAction: clicked()
-                Keys.onReturnPressed: clicked()
-                Keys.onSpacePressed: clicked()
                 onClicked: prefs.section = index
             }
         }
@@ -126,7 +117,17 @@ SettingsPage {
                                 readonly property var field: modelData
                                 title: prefs.tr(field.key)
                                 description: field.hint ? prefs.tr(field.hint) : ""
-                                visible: prefs.fieldVisible(field)
+                                readonly property bool shown: prefs.fieldVisible(field)
+                                property real progress: shown ? 1 : 0
+                                visible: progress > 0
+                                enabled: shown
+                                clip: progress < 1
+                                opacity: progress
+                                Layout.preferredHeight: implicitHeight * progress
+                                Behavior on progress {
+                                    enabled: prefs.animatePages && pane.selected && prefs.duration > 0
+                                    NumberAnimation { duration: Math.min(210,prefs.duration); easing.type: Easing.OutCubic }
+                                }
                                 wrapText: true
                                 stackBelowWidth: 364
                                 searchable: false
@@ -154,14 +155,21 @@ SettingsPage {
                                                 Accessible.name: prefs.tr(modelData)
                                                 Accessible.checked: current
                                                 hoverEnabled: true
-                                                scale: hovered ? 1.09 : 1
+                                                scale: pressed ? 0.91 : hovered ? 1.09 : 1
+                                                Behavior on scale {
+                                                    enabled: prefs.duration > 0
+                                                    NumberAnimation { duration: Math.min(160,prefs.duration); easing.type: Easing.OutQuint }
+                                                }
                                                 onClicked: prefs.plugin.setSetting("accent", modelData)
                                                 background: Rectangle {
                                                     radius: width / 2
                                                     color: prefs.plugin.theme[swatch.modelData]
                                                 }
                                                 contentItem: PluginIcon {
-                                                    text: swatch.current ? "󰄬" : ""
+                                                    text: "󰄬"
+                                                    opacity: swatch.current ? 1 : 0
+                                                    scale: 0.75 + 0.25 * opacity
+                                                    Behavior on opacity { NumberAnimation { duration: Math.min(145,prefs.duration); easing.type: Easing.OutQuad } }
                                                     color: prefs.plugin.theme.crust
                                                     font.pixelSize: prefs.u(16)
                                                 }
