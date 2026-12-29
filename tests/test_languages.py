@@ -20,6 +20,8 @@ class Languages(unittest.TestCase):
             catalog = json.loads((CATALOGS / f"{lang}.json").read_text(encoding="utf-8"))
             with self.subTest(language=lang):
                 self.assertEqual(catalog.keys(), english.keys())
+                self.assertIn("API", catalog["ai_apiAuth"])
+                self.assertNotEqual(catalog["ai_auth"], catalog["ai_apiAuth"])
                 for key, value in catalog.items():
                     self.assertIsInstance(value, str, key)
                     self.assertTrue(value.strip(), key)

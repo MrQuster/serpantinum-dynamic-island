@@ -140,6 +140,7 @@
   "ai_missing": "Klient nie znalazł. wybierz inną.",
   "ai_model": "Wybierz inny model z listy lub przejdź do Auto.",
   "ai_ollamaOffline": "Rozpocznij Ollama za pomocą zainstalowanego lokalnego modelu.",
+  "ai_apiAuth": "Sprawdź klucz API tego połączenia i spróbuj ponownie.",
   "ai_auth": "Zaloguj się do wybranego klienta i spróbuj ponownie.",
   "ai_quota": "Wniosek został osiągnięty. spróbuj innego klienta.",
   "ai_network": "Nie ma połączenia - sprawdź sieć.",

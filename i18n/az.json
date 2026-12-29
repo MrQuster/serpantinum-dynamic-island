@@ -140,6 +140,7 @@
   "ai_missing": "Müşteri bulamadı, bir daha seçin.",
   "ai_model": "Bir model seçin və ya Auto-da dəyişin.",
   "ai_ollamaOffline": "Qadınlar yerel modellə başlamaq üçün hazırdır.",
+  "ai_apiAuth": "Bu bağlantının API açarını yoxlayın və yenidən cəhd edin.",
   "ai_auth": "Seçilmiş müştərinin qapı ilə giriş olun və tekrar deneyin.",
   "ai_quota": "Qadınlar üçün bir problem var.Bir müştərinin daha çox danışması lazım.",
   "ai_network": "İnternetin qalıbını kontrol edin.",

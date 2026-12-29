@@ -53,6 +53,7 @@ PluginMain {
         if (!plugin || autoOpacity || !Number.isFinite(percent)) return;
         const opacity = Math.max(0, Math.min(100, Math.round(percent)));
         if (design.opacity === opacity) return;
+        Options.rememberOpacityMode(plugin);
         // Update a screen override only if one already exists.
         const key = "screen/" + panelOutput;
         if (panelOutput && Design.valid(screensData[key])) {
@@ -85,6 +86,7 @@ PluginMain {
         return Design.clean(output && Design.valid(screensData["screen/"+output]) ? screensData["screen/"+output] : layoutData);
     }
     function saveDesign(output,data) {
+        Options.rememberOpacityMode(plugin);
         if (!output) { plugin.setSetting("studioLayout", Design.clean(data)); return; }
         const all = Object.assign({},screensData);
         if (data) all["screen/"+output]=Design.clean(data);

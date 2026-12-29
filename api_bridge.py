@@ -150,16 +150,10 @@ class Client:
             conn = http.client.HTTPConnection(host, url.port, timeout=timeout)
         try:
             conn.request("GET" if payload is None else "POST", url.path + path, payload, headers)
-            reply = conn.getresponse()
-            if reply.status != 200:
-                if reply.status in (401,403):
-                    raise Failure("auth")
-                if reply.status == 429:
-                    raise Failure("quota")
-                if body is None and reply.status in (404,405,501):
-                    raise Failure("apiStatus")
-                raise Failure("model" if reply.status in (400,404,422) else "network")
-            yield reply
+            with conn.getresponse() as reply:
+                if reply.status != 200:
+                    raise Failure(response_error(reply, listing=body is None))
+                yield reply
         finally:
             conn.close()
 
@@ -173,6 +167,8 @@ class Client:
             seen.add(path)
             with self.request(path) as r:
                 page = read_json(r)
+            if key_rejected(page):
+                raise Failure("apiAuth")
             items = page if isinstance(page,list) else page.get("models",page.get("data",[]))
             for rec in items:
                 if not isinstance(rec,dict):
@@ -269,7 +265,41 @@ def read_json(reply):
     return json.loads(raw)
 
 
+def response_error(reply, *, listing):
+    if reply.status in (401, 403):
+        return "apiAuth"
+    if reply.status == 400:
+        # Some providers return an invalid key as a bad request. Inspect
+        # only structured identifiers, never forward server text to the UI.
+        try:
+            details = json.loads(reply.read(65536))
+        except (ValueError, RecursionError):
+            details = None
+        if key_rejected(details):
+            return "apiAuth"
+    if reply.status == 429:
+        return "quota"
+    if listing and reply.status in (404, 405, 501):
+        return "apiStatus"
+    return "model" if reply.status in (400, 404, 422) else "network"
+
+
+def key_rejected(data):
+    error = data.get("error") if isinstance(data, dict) else None
+    if not isinstance(error, dict):
+        return False
+    codes = ("invalid_api_key", "authentication_error", "api_key_invalid", "unauthenticated", "401", "403")
+    if any(str(error.get(k, "")).lower() in codes for k in ("code", "type", "status")):
+        return True
+    details = error.get("details")
+    return isinstance(details, list) and any(
+        isinstance(d, dict) and d.get("reason") == "API_KEY_INVALID" for d in details
+    )
+
+
 def extract(data,protocol):
+    if key_rejected(data):
+        raise Failure("apiAuth")
     if not isinstance(data,dict) or "error" in data or data.get("type")=="error":
         raise Failure("failed")
     if protocol=="gemini":

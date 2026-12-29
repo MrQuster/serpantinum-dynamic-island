@@ -105,6 +105,38 @@ class Api(unittest.TestCase):
                 self.assertTrue(headers[header].endswith(self.secret))
                 self.assertNotIn(self.secret,out.getvalue()+url+payload.decode())
 
+    def test_rejected_keys_in_model_list_and_chat(self):
+        for service, status, details in (
+            ("custom", 401, {}),
+            ("messages", 403, {}),
+            ("generate", 400, {"details": [{"reason": "API_KEY_INVALID"}]}),
+            ("custom", 200, {"code": "invalid_api_key"}),
+        ):
+            with self.subTest(service=service, status=status):
+                cfg = self.config(service)
+                output = io.StringIO()
+                failure = {"error": dict(details, message=self.secret)}
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                    self.reply(failure, status)
+                    with self.assertRaises(api.Failure) as listing:
+                        api.manage(dict(op="models", connection=cfg))
+                    self.reply(failure, status)
+                    with self.assertRaises(assistant.RequestError) as answer:
+                        assistant.chat(dict(provider=cfg["id"], model="demo", connection=cfg, prompt="test"))
+                self.assertEqual(output.getvalue(), "")
+                self.assertEqual(api.error_code(listing.exception), "apiAuth")
+                self.assertEqual(str(answer.exception), "apiAuth")
+        self.assertEqual(assistant.classify("not signed in"), "auth")
+
+    def test_stream_key_rejection_and_model_error(self):
+        client = api.Client(self.config("messages"))
+        self.stream({"type": "error", "error": {"type": "authentication_error", "message": self.secret}})
+        with self.assertRaisesRegex(api.Failure, "^apiAuth$"):
+            client.chat("demo", [], "hi", lambda part: self.fail("unexpected output"))
+        self.reply({"error": {"status": "INVALID_ARGUMENT"}}, 400)
+        with self.assertRaisesRegex(api.Failure, "^model$"):
+            client.models()
+
     def test_no_redirect_no_reflected_secret(self):
         c = api.Client(self.config("custom"))
         for status in (302,401,429,500):

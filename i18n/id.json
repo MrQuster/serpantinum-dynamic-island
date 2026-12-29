@@ -140,6 +140,7 @@
   "ai_missing": "Tidak ada pelanggan yang bisa memilih yang lain.",
   "ai_model": "Pilih model lain dari daftar atau pindah ke Auto.",
   "ai_ollamaOffline": "Mulai Ollama dengan model lokal yang terinstal.",
+  "ai_apiAuth": "Periksa kunci API untuk koneksi ini, lalu coba lagi.",
   "ai_auth": "Tuliskan pada klien yang dipilih dan coba lagi.",
   "ai_quota": "Tentu saja, Anda sudah bisa mencoba klien lain.",
   "ai_network": "Kegagalan jaringan, periksa jaringan Anda.",

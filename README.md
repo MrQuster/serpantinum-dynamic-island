@@ -16,6 +16,11 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Dynamic Island 0.3.5
+
+- An explicit opacity mode takes priority. If the mode was never set, saved layouts with opacity or wallpaper blur keep manual control, including per-screen layouts. New installations follow the shell.
+- The API key field uses the shell font. If a provider rejects a key, the message asks you to check the key. CLI sign-in errors keep their own message.
+
 ## Dynamic Island 0.3.4
 
 - Choose one of six fixed positions under **Settings → Style → Placement**. Older free-position layouts follow this setting, which defaults to top center.
@@ -96,6 +101,11 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Изменения в 0.3.5
+
+- Выбранный режим непрозрачности сохраняется. Если режим ещё не задан, макеты с заданной непрозрачностью или размытием остаются в ручном режиме. Это касается и макетов отдельных экранов. При новой установке действует настройка оболочки.
+- Поле API-ключа использует шрифт оболочки. Если провайдер отклонил ключ, плагин предлагает проверить его. Для входа в клиент командной строки остаётся отдельная подсказка.
 
 ## Изменения в 0.3.4
 

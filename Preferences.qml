@@ -271,7 +271,7 @@ SettingsPage {
                                         PluginSwitch {
                                             plugin: prefs.plugin
                                             settingKey: fieldRow.field.key
-                                            defaultValue: fieldRow.field.initial
+                                            defaultValue: opacityRow.automatic
                                             accentColor: prefs.accent
                                             Accessible.name: prefs.tr(settingKey)
                                         }

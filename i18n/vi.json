@@ -140,6 +140,7 @@
   "ai_missing": "Khách hàng không tìm thấy. chọn một khác.",
   "ai_model": "Chọn một mô hình khác từ danh sách hoặc chuyển sang Auto.",
   "ai_ollamaOffline": "Bắt đầu Ollama với một mô hình địa phương được cài đặt.",
+  "ai_apiAuth": "Kiểm tra khóa API của kết nối này rồi thử lại.",
   "ai_auth": "Đăng nhập vào khách hàng đã chọn và thử lại.",
   "ai_quota": "+ Đã có giới hạn yêu cầu, hãy thử thêm khách hàng khác.",
   "ai_network": "Kết nối không thành công. kiểm tra mạng của bạn.",

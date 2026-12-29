@@ -140,6 +140,7 @@
   "ai_missing": "Müşteri bulamadı. başka birini seçin.",
   "ai_model": "Listeden başka bir model seçin veya Auto'ya geçin.",
   "ai_ollamaOffline": "Ollama'yı yerel bir modelle başlatın.",
+  "ai_apiAuth": "Bu bağlantının API anahtarını kontrol edip tekrar deneyin.",
   "ai_auth": "Seçilen müşteriye giriş yapın ve tekrar deneyin.",
   "ai_quota": "Başvuru sınırı ulaştı. başka bir müşteri deneyin.",
   "ai_network": "Bağlantı başarısız oldu. ağınızı kontrol edin.",

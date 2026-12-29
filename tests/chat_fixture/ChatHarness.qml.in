@@ -129,6 +129,31 @@ TestCase {
         frames(proc, req.requestId, [{event:"handoff"}]);
         finishProc(proc);
     }
+    function test_apiEditorFontAndRejection() {
+        panel.picking = true;
+        const picker = findChild(panel, "providerPicker");
+        picker.edit({id:"custom", protocol:"openai"});
+        const input = findChild(picker, "connectionSecret");
+        verify(!!input);
+        const savedTheme = theme;
+        try {
+            theme = Object.assign({}, savedTheme, {fontFamily:"monospace"});
+            compare(input.font.family, theme.fontFamily);
+            compare(input.echoMode, TextInput.Password);
+            compare(input.passwordMaskDelay, 0);
+            input.text = "fixture";
+            verify(!input.displayText.includes("fixture"));
+            picker.change(1);
+            compare(input.length, 0);
+            ai.managementSerial = ai.catalogSequence;
+            ai.managementOp = "models";
+            ai.result(JSON.stringify({error:"apiAuth"}));
+            compare(picker.hint, "ai_apiAuth");
+        } finally {
+            theme = savedTheme;
+            ai.managementError = "";
+        }
+    }
     function test_modelPickerWithDelayedReplies() {
         ai.saveDraft("old");
         panel.picking = true;

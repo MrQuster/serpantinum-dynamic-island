@@ -24,13 +24,35 @@ TestCase {
     }
     Plugin.Notebook { id: book; host: fixture }
 
-    function test_opacityDefaultsIndependentOfPalette() {
-        for (const colors of [true, false]) {
-            settings = {followTheme: colors, studioLayout: {opacity: 100}};
-            verify(Options.read(plugin, "autoOpacity"));
-            setSetting("autoOpacity", false);
-            verify(!Options.read(plugin, "autoOpacity"));
-            compare(Options.read(plugin, "followTheme"), colors);
+    function test_opacityMigration_data() {
+        return [
+            {tag:"fresh", config:{}, automatic:true},
+            {tag:"legacy placement only", config:{studioLayout:{anchor:"topRight"}}, automatic:true},
+            {tag:"opacity zero", config:{studioLayout:{opacity:0}}, automatic:false},
+            {tag:"opacity full", config:{studioLayout:{opacity:100}}, automatic:false},
+            {tag:"blur", config:{studioLayout:{frost:39}}, automatic:false},
+            {tag:"blur zero", config:{studioLayout:{frost:0}}, automatic:false},
+            {tag:"screen", config:{studioScreens:{"screen/DP-2":{opacity:57}}}, automatic:false},
+            {tag:"other screen", config:{studioScreens:{"screen/a":{},"screen/b":{frost:6}}}, automatic:false},
+            {tag:"malformed", config:{studioLayout:{opacity:null},studioScreens:{"screen/a":{frost:"oops"}}}, automatic:true},
+            {tag:"explicit manual", config:{autoOpacity:false}, automatic:false},
+            {tag:"explicit auto", config:{autoOpacity:true,studioLayout:{opacity:58,frost:12}}, automatic:true}
+        ];
+    }
+    function test_opacityMigration(data) {
+        for (const colors of [true,false]) {
+            settings = Object.assign({followTheme:colors},data.config);
+            const before = JSON.stringify(settings);
+            compare(Options.read(plugin,"autoOpacity"),data.automatic);
+            compare(JSON.stringify(settings),before);
+            Options.rememberOpacityMode(plugin);
+            compare(settings.autoOpacity,data.automatic);
+            compare(Options.read(plugin,"followTheme"),colors);
+            setSetting("studioLayout",{opacity:100,frost:0});
+            compare(Options.read(plugin,"autoOpacity"),data.automatic);
+            setSetting("autoOpacity",!data.automatic);
+            Options.rememberOpacityMode(plugin);
+            compare(Options.read(plugin,"autoOpacity"),!data.automatic);
         }
         settings = {};
     }

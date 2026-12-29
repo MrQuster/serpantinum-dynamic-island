@@ -140,6 +140,7 @@
   "ai_missing": "Klant niet gevonden. kies een andere.",
   "ai_model": "Kies een ander model uit de lijst of ga naar Auto.",
   "ai_ollamaOffline": "Start Ollama met een geïnstalleerd lokale model.",
+  "ai_apiAuth": "Controleer de API-sleutel voor deze verbinding en probeer het opnieuw.",
   "ai_auth": "Meld je aan bij de gekozen klant en probeer het nogmaals.",
   "ai_quota": "De aanvraag is bereikt. probeer een andere klant.",
   "ai_network": "Het verbinding is niet goed, controleer het netwerk.",

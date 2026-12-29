@@ -283,6 +283,7 @@ ColumnLayout {
             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhHiddenText | Qt.ImhNoPredictiveText
             color: picker.m.foreground
             placeholderTextColor: picker.m.secondary
+            font.family: picker.api.theme.fontFamily
             font.pixelSize: picker.u(12)
             background: Rectangle { color: picker.api.theme.surface0; radius: picker.api.theme.borderRadius }
         }

@@ -140,6 +140,7 @@
   "ai_missing": "Kupac nije pronađen. izaberite još jedan.",
   "ai_model": "Izaberite drugi model s popisa ili prebacite na Auto.",
   "ai_ollamaOffline": "Počnite s Ollama s instaliranim lokalnim modelom.",
+  "ai_apiAuth": "Provjerite API ključ za ovu vezu i pokušajte ponovno.",
   "ai_auth": "Prijavite se na odabranog klijenta i pokušajte ponovno.",
   "ai_quota": "Pokušajte još jedan korisnik.",
   "ai_network": "Neuspjeh povezivanja: provjerite svoju mrežu.",

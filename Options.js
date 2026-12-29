@@ -67,7 +67,28 @@ for (const page of pages) {
     for (const field of page.fields) fields[field.key] = field;
 }
 
+// Read the raw profiles: Studio.clean fills in both fields even for a new layout.
+function hasSurface(layout) {
+    return !!layout && (Number.isFinite(layout.opacity) || Number.isFinite(layout.frost));
+}
+
+function automaticOpacity(plugin) {
+    const selected = plugin.setting("autoOpacity", null);
+    if (typeof selected === "boolean") return selected;
+    if (hasSurface(plugin.setting("studioLayout", null))) return false;
+    const screens = plugin.setting("studioScreens", null);
+    return !screens || !Object.keys(screens).some(key => key.startsWith("screen/") && hasSurface(screens[key]));
+}
+
+// A first save adds opacity and frost even when only a tab was edited.
+// Record the current mode before changing the data used for inference.
+function rememberOpacityMode(plugin) {
+    if (typeof plugin.setting("autoOpacity", null) !== "boolean")
+        plugin.setSetting("autoOpacity", automaticOpacity(plugin));
+}
+
 function read(plugin, key) {
+    if (key === "autoOpacity" && plugin) return automaticOpacity(plugin);
     const field = fields[key];
     const value = plugin ? plugin.setting(key, field.initial) : field.initial;
     if (key === "provider") return typeof value === "string" && /^[a-z][a-z0-9_-]{0,47}$/.test(value) && value !== "constructor" ? value : field.initial;

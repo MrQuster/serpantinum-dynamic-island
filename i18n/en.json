@@ -140,6 +140,7 @@
   "ai_missing": "Client not found. Choose another one.",
   "ai_model": "Choose another model from the list or switch to Auto.",
   "ai_ollamaOffline": "Start Ollama with an installed local model.",
+  "ai_apiAuth": "Check the API key for this connection and try again.",
   "ai_auth": "Sign in to the selected client and try again.",
   "ai_quota": "Request limit reached. Try another client.",
   "ai_network": "Connection failed. Check your network.",

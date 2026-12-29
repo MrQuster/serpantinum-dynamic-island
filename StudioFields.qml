@@ -45,7 +45,7 @@ ColumnLayout {
         PluginSwitch {
             plugin: fields.studio.plugin
             settingKey: "autoOpacity"
-            defaultValue: true
+            defaultValue: fields.studio.m.autoOpacity
             accentColor: fields.studio.accent
             Accessible.name: fields.studio.t(settingKey)
         }
