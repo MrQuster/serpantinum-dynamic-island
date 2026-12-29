@@ -12,10 +12,25 @@ TestCase {
         compare(JSON.stringify(d),before);
         compare(Design.first(d,false,false,false),"chat");
     }
+    function test_legacyPlacementUsesFixedAnchor() {
+        const legacy = {anchor:"free", offsetX:799, offsetY:42, moveEnabled:true,
+                        customSize:true, compactWidth:326, bg:"#223344"};
+        const result = Design.clean(legacy);
+        compare(result.anchor, "follow");
+        compare(result.compactWidth,326);
+        compare(result.bg,legacy.bg);
+        for (const key of ["moveEnabled","offsetX","offsetY"]) {
+            verify(!(key in result));
+            verify(!Design.controls.display.includes(key));
+        }
+        compare(Design.unpack(Design.pack(legacy)),result);
+        compare(Design.enums.anchor,["follow","topLeft","topCenter","topRight","bottomLeft","bottomCenter","bottomRight"]);
+        for (const anchor of Design.enums.anchor) compare(Design.clean({anchor:anchor}).anchor,anchor);
+    }
     function test_resetEachPageIndependently() {
         const saved = Design.clean({designed:true, home:"notes", labels:"always",
-            click:"none", moveEnabled:false, customSize:true, panelHeight:700,
-            anchor:"free", offsetX:16, bg:"#112233", customMotion:true, speed:45,
+            click:"none", customSize:true, panelHeight:700,
+            anchor:"bottomRight", bg:"#112233", customMotion:true, speed:45,
             tabs:[{key:"notes",name:"Home"}], parts:[{key:"timer",mode:"always"}]});
         const untouched = JSON.stringify(saved);
         const base = Design.clean({});

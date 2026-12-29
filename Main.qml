@@ -77,13 +77,6 @@ PluginMain {
         else delete all["screen/"+output];
         plugin.setSetting("studioScreens", all);
     }
-    function place(output,group,x,y) {
-        const d=designFor(output);
-        if (group==="center") { d.anchor="free"; d.offsetX=x; d.offsetY=y; }
-        else if (group==="leftPod") { d.leftX=x; d.leftY=y; }
-        else { d.rightX=x; d.rightY=y; }
-        saveDesign(output,d);
-    }
     readonly property color accent: design.highlight || (plugin ? plugin.theme[option("accent")] : "transparent")
     readonly property color background: design.bg || (plugin ? plugin.theme[inheritTheme ? "base" : option("background")] : "transparent")
     readonly property color foreground: design.fg || (plugin ? plugin.theme.text : "transparent")

@@ -18,8 +18,8 @@ The compact island uses the shell theme and stays behind fullscreen applications
 
 ## Dynamic Island 0.3.4
 
-- Free placement keeps a stable anchor in logical pixels per output. Drag a compact header and release at the guide. The six edge positions remain available in Settings.
-- To dock, add Dynamic Island in **Serpantinum → Settings → Bar → General**, then enable **Style → Bar module** in the plugin. Outputs without a module keep the floating island. Left click opens the panel, right click opens settings and middle click toggles playback. The shell owns bar placement.
+- Choose one of six fixed positions under **Settings → Style → Placement**. Older free-position layouts follow this setting, which defaults to top center.
+- To dock, add Dynamic Island in **Serpantinum → Settings → Bar → General**, then enable **Style → Bar module** in the plugin. Outputs without a module use the fixed position. Left click opens the panel, right click opens settings and middle click toggles playback. The shell owns bar placement.
 - **Use shell theme and opacity** follows the shell palette and element opacity. Switch it off to restore manual colors and opacity.
 - **System → Disable AI** removes the AI settings page, chat, activity and permission controls. It cancels plugin requests and stops discovery and monitoring. Existing settings and grants are retained. A task already handed off to another application belongs to that application.
 - The selector lists detected clients. Search by name, use the wheel or swipe. Unsupported installations such as desktop-only Cursor or Copilot CLI have a status instead of a send action. Refresh OpenCode to query its CLI. Codex uses its local catalog, Claude and Gemini CLI use aliases. Detection checks executable paths without starting clients.
@@ -33,13 +33,13 @@ The island stays anchored when the file shelf opens. A separate transparent wind
 
 ## Controls and resets · 0.3.1
 
-By default, left-click opens the island, right-click opens settings and double-clicking the clock opens the calendar. Dragging the capsule no longer blocks clicks. Settings transitions and button feedback follow the motion preference.
+By default, left-click opens the island, right-click opens settings and double-clicking the clock opens the calendar. Settings transitions and button feedback follow the motion preference.
 
 Each Studio tab has a reset button. Preview layout resets before applying them, or use Undo. Resetting the layout in Profiles keeps saved profiles. Launch and AI access require a second click to confirm. The former clears saved shortcuts, the latter clears client permissions and working folders. Both take effect immediately.
 
 ## Studio · 0.3.0
 
-Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout. Dragging a capsule on the desktop saves a layout for that display on release.
+Use the gear or the `settings` IPC command for the five settings tabs in the island. Choose **Builder** there, select **Dynamic Island Studio** in the menu or use the `studio` IPC command to edit layouts. This separate window stays open when the pointer leaves. Layout edits are previewed using sample data. Select a display before editing, drag rows by their handles, and press **Apply** to save. Undo walks back recent layout edits. Under Position, choose a display and restore its defaults to inherit the global layout.
 
 - **Widgets** assigns each item to the main, left or right capsule. Auto hides unavailable data. Switch between the clock and track in the preview. **Tabs** sets the starting page, visibility, order, labels and icons. Hidden tabs remain available via explicit shortcuts.
 - **Style**, **Position** and **Gestures** control colors, wallpaper blur, dimensions, transitions and pointer actions. The preview illustrates the layout and scales it to fit.
@@ -99,8 +99,8 @@ serpantinum plugin link .
 
 ## Изменения в 0.3.4
 
-- Положение островка сохраняется для каждого экрана. При перемещении тяните за заголовок, ориентируясь на метку места отпускания. При раскрытии сохраняется центр или привязка к краю.
-- Добавьте Dynamic Island в **Serpantinum → Настройки → Панель → Основные**. Затем в настройках островка включите **Вид → В системной панели**. На экранах без модуля останется плавающий островок. Левый клик открывает меню, правый открывает настройки, средний переключает воспроизведение.
+- Выберите одну из шести фиксированных позиций в разделе **Настройки → Вид → Расположение**. Старые макеты со свободным размещением используют эту настройку. По умолчанию островок закреплён сверху по центру.
+- Добавьте Dynamic Island в **Serpantinum → Настройки → Панель → Основные**. Затем в настройках островка включите **Вид → В системной панели**. На экранах без модуля островок останется на выбранной фиксированной позиции. Левый клик открывает меню, правый открывает настройки, средний переключает воспроизведение.
 - В разделе «Вид» можно включить наследование темы и прозрачности оболочки. При отключении вернутся ручные значения.
 - **Система → Отключить ИИ** убирает чат и настройки ИИ, останавливает мониторинг, поиск клиентов и запросы плагина. При включении восстанавливаются прежние настройки и разрешения. Плагин не управляет задачами, уже переданными другому приложению.
 - Список клиентов обновляется автоматически. У приложений без поддержки чата есть отдельная пометка. В меню можно искать по имени, листать колесом и тачпадом. Кнопка обновления у OpenCode запрашивает список через CLI.
@@ -114,13 +114,13 @@ serpantinum plugin link .
 
 ## Управление и сброс · 0.3.1
 
-По умолчанию левый клик открывает островок, правый — настройки, двойной клик по часам — календарь. Перетаскивание капсулы больше не блокирует клики. Переходы в настройках и отклик кнопок учитывают выбранный режим анимации.
+По умолчанию левый клик открывает островок, правый — настройки, двойной клик по часам — календарь. Переходы в настройках и отклик кнопок учитывают выбранный режим анимации.
 
 В каждой вкладке конструктора есть кнопка сброса. Изменения макета можно посмотреть и отменить до применения. В «Профилях» сброс макета сохраняет именованные профили. В «Запуске» повторное нажатие сразу удаляет ярлыки, в «Доступе ИИ» — сбрасывает права и рабочие папки клиентов.
 
 ## Конструктор · 0.3.0
 
-Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Выберите экран до начала правки. Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку. Перетаскивание капсулы на рабочем столе сохраняет её позицию для текущего экрана.
+Шестерёнка или команда IPC `settings` открывает пять вкладок настроек внутри островка. Кнопка «Конструктор» открывает отдельное окно редактирования макета. Его можно открыть и из меню Serpantinum или командой IPC `studio`. Выберите экран до начала правки. Для сохранения макета нажмите «Применить». В разделе «Позиция» кнопка «По умолчанию» возвращает выбранному экрану общую раскладку.
 
 - В «Виджетах» перетащите строку за маркер и выберите капсулу. В режиме «Авто» виджет появляется при наличии данных. В примере можно переключаться между музыкой и часами. Предпросмотр использует тестовые данные и подстраивается под размер окна.
 - Во «Вкладках» меняются порядок, видимость, подписи, значки и стартовая страница. Скрытую вкладку можно открыть явной командой. В отдельных разделах настраиваются цвета, размытие, размеры, анимации и действия мыши.

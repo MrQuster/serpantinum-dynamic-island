@@ -95,8 +95,6 @@ PluginWindow {
             next.customCorners = true;
         if (["parts", "spacing", "compactWidth", "compactHeight", "fontSize", "iconSize"].includes(key))
             next.designed = true;
-        if (key === "offsetX" || key === "offsetY")
-            next.anchor = "free";
         update(next);
     }
     function editRow(list, index, key, value) {

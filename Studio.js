@@ -8,14 +8,14 @@ const actions = ["default","none","open","chat","timer","translate","notes","cal
 const ranges = {
     compactWidth:[180,720,360],compactHeight:[34,96,48],panelWidth:[396,900,470],panelHeight:[180,1000,520],
     radius:[0,50,24],opacity:[20,100,100],frost:[0,100,0],spacing:[0,22,7],fontSize:[10,22,13],iconSize:[11,25,15],
-    speed:[0,650,245],bounce:[0,100,20],smoothness:[0,100,64],offsetX:[0,16000,0],offsetY:[0,16000,10],
+    speed:[0,650,245],bounce:[0,100,20],smoothness:[0,100,64],
     leftX:[0,16000,18],leftY:[0,16000,10],rightX:[0,16000,18],rightY:[0,16000,10]
 }
 const enums = {labels:["smart","iconOnly","always"],home:["default"].concat(tabs.slice(0,7)),
     click:actions,doubleClick:actions,rightClick:actions,middleClick:actions,
     wheel:["volume","tracks","none"],sideways:["tracks","volume","none"],
-    anchor:["follow","topLeft","topCenter","topRight","bottomLeft","bottomCenter","bottomRight","free"]}
-const flags = {designed:false,customSize:false,customMotion:false,customCorners:false,moveEnabled:true,trackFlip:true,animatePods:true}
+    anchor:["follow","topLeft","topCenter","topRight","bottomLeft","bottomCenter","bottomRight"]}
+const flags = {designed:false,customSize:false,customMotion:false,customCorners:false,trackFlip:true,animatePods:true}
 const colors = ["bg","fg","highlight","button"]
 const modes = ["auto","always","off"]
 // Each draft property belongs to exactly one reset scope. The profile
@@ -25,7 +25,7 @@ const controls = {
     arrange: ["designed"],
     tabs: ["home","labels"],
     paint: ["bg","fg","highlight","button","opacity","frost","customCorners","radius","fontSize","iconSize","spacing"],
-    display: ["moveEnabled","anchor","offsetX","offsetY","customSize","compactWidth","compactHeight","panelWidth","panelHeight","leftX","leftY","rightX","rightY"],
+    display: ["anchor","customSize","compactWidth","compactHeight","panelWidth","panelHeight","leftX","leftY","rightX","rightY"],
     behavior: ["click","doubleClick","rightClick","middleClick","wheel","sideways","customMotion","speed","smoothness","bounce","trackFlip","animatePods"]
 }
 function resetLayout(data, section) {

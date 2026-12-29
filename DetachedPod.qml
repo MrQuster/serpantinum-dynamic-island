@@ -54,29 +54,6 @@ PluginWindow {
             d: pod.d
             onActivate: key => pod.island.activatePart(key)
         }
-        DragHandler {
-            enabled: pod.d.moveEnabled
-            target: null
-            id: drag
-            acceptedButtons: Qt.LeftButton
-            property bool armed: false
-            property vector2d delta: Qt.vector2d(0,0)
-            onActiveTranslationChanged: if (active) drag.delta = activeTranslation
-            onCanceled: armed = false
-            onActiveChanged: {
-                if (active) {
-                    delta = activeTranslation;
-                    armed = true;
-                } else {
-                    if (armed && enabled && pod.shown) {
-                        const inset = pod.leftSide ? pod.margins.left + delta.x : pod.margins.right - delta.x;
-                        const x = Math.max(0, Math.min(pod.island.screenW - pod.width, inset));
-                        const y = Math.max(0, Math.min(pod.island.screenH - pod.height, pod.margins.top + delta.y));
-                        pod.island.m.place(pod.island.outputName, pod.group, x, y);
-                    }
-                    armed = false;
-                }
-            }
-        }
+
     }
 }

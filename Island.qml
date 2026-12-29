@@ -44,8 +44,7 @@ IslandWindow {
     readonly property bool clockEnabled: !!m.option("idleClock") && !!m.option("idleHandle")
     readonly property bool compact: !expanded && !small && !solo && !activityOnly
     readonly property string placement: docked ? barFace.popupSide : d.anchor==="follow" ? m.option("placement") : d.anchor
-    readonly property bool free: placement==="free"
-    readonly property bool bottom: free ? floating.bottom : placement.startsWith("bottom")
+    readonly property bool bottom: placement.startsWith("bottom")
     readonly property bool left: placement.endsWith("Left")
     readonly property bool right: placement.endsWith("Right")
     readonly property int screenW: screen && screen.width > 0 ? screen.width : u(1024)
@@ -126,39 +125,18 @@ IslandWindow {
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
-        top: root.free || !root.bottom
-        bottom: root.free || root.bottom
-        left: root.left || root.free
+        top: !root.bottom
+        bottom: root.bottom
+        left: root.left
         right: root.right
     }
     margins {
-        top: root.free || root.bottom ? 0 : root.gap
-        bottom: root.bottom && !root.free ? root.gap : 0
-        left: root.free ? root.floating.left : root.left ? root.gap : 0
+        top: root.bottom ? 0 : root.gap
+        bottom: root.bottom ? root.gap : 0
+        left: root.left ? root.gap : 0
         right: root.right ? root.gap : 0
     }
 
-    // A non-interactive landing guide follows the drag. Moving the input
-    // surface mid-gesture would feed its own displacement back into Qt.
-    PluginWindow {
-        plugin: root.plugin
-        screen: root.screen
-        visible: moveIsland.active && !root.m.sessionLocked
-        anchors { top: true; left: true }
-        layer: "overlay"
-        mask: Region {}
-        implicitWidth: root.idleW
-        implicitHeight: root.idleH
-        margins.left: moveIsland.drop.x
-        margins.top: moveIsland.drop.y
-        Rectangle {
-            anchors.fill: parent
-            radius: height/2
-            color: root.m.accent
-            opacity: 0.78
-            PluginIcon { anchors.centerIn: parent; text: "󰆾"; color: root.plugin.theme.crust }
-        }
-    }
     OutsideClick {
         island: root
         capsule: shell
@@ -172,12 +150,8 @@ IslandWindow {
     // Resizing a centered layer surface moves its origin a frame before Qt
     // receives the new geometry on some compositors. Reserve the usual panel
     // footprint once. The idle input mask only covers the visible capsule.
-    readonly property int idleW: Math.min(maxWidth, u(customized ? d.compactWidth : 112))
-    readonly property int idleH: u(customized ? d.compactHeight : 34)
     readonly property int panelFootprint: Math.min(maxWidth, u(Math.max(500, d.customSize ? d.panelWidth : 0,
         (customized || d.customSize ? d.compactWidth : m.option("islandWidth")) + 260)))
-    readonly property var floating: Metrics.floating(d.offsetX, d.offsetY, idleW, idleH,
-        screenW, height || screenH, panelFootprint, shell.width, shell.height)
     property real reserveHeight: 0
     property size frameSize: Qt.size(0, 0)
     readonly property int corner: d.customCorners ? u(d.radius) : m.option("shape") === "theme" ? plugin.theme.borderRadius
@@ -269,12 +243,12 @@ IslandWindow {
     Timer {
         id: reveal
         interval: root.m.option("revealMs")
-        onTriggered: if (!moveIsland.active && !clockClick.running && !press.active && hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
+        onTriggered: if (!clockClick.running && !press.active && hover.hovered && hover.point.position.x < shell.bodyWidth && !root.configuring && !root.toolsOpen && root.m.shelfEnabled) root.revealed = true
     }
     Timer {
         id: linger
         interval: root.m.option("lingerMs")
-        onTriggered: if (!hover.hovered && !moveIsland.active && !root.incoming && !root.m.dragging) root.revealed = false
+        onTriggered: if (!hover.hovered && !root.incoming && !root.m.dragging) root.revealed = false
     }
     Connections {
         target: root.m
@@ -304,8 +278,8 @@ IslandWindow {
         visible: !root.suppressed
         width: Math.min(parent.width, root.animated ? root.frameSize.width : root.targetWidth)
         height: Math.min(parent.height, root.animated ? root.frameSize.height : root.targetHeight)
-        x: root.free ? root.floating.x : root.left ? 0 : root.right ? parent.width - width : Math.round((parent.width - width) / 2)
-        y: root.free ? root.floating.y : root.bottom ? parent.height - height : 0
+        x: root.left ? 0 : root.right ? parent.width - width : Math.round((parent.width - width) / 2)
+        y: root.bottom ? parent.height - height : 0
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
         color: "transparent"
         property real extra: rail.implicitWidth > 0 ? rail.implicitWidth + root.u(6) : 0
@@ -315,7 +289,7 @@ IslandWindow {
             width: shell.bodyWidth
             height: shell.height
             radius: shell.radius
-            scale: !root.expanded && press.active && !moveIsland.active && shell.inHeader(press.point.pressPosition) ? 0.985 : 1
+            scale: !root.expanded && press.active && shell.inHeader(press.point.pressPosition) ? 0.985 : 1
             Behavior on scale {
                 enabled: root.ms > 0
                 NumberAnimation { duration: Math.min(150, root.ms); easing.type: Easing.OutQuint }
@@ -329,8 +303,6 @@ IslandWindow {
             onTapped: (point,button)=>root.runGesture(button===Qt.MiddleButton?root.d.middleClick:root.d.rightClick,
                 button===Qt.MiddleButton?"playPause":"settings")
         }
-        // Observe the same pointer stream as the controls. A raised sibling
-        // with its own DragHandler consumes presses before MouseArea sees them.
         function inHeader(point) {
             if (point.x >= bodyWidth) return false;
             const y = root.bottom ? height - point.y : point.y;
@@ -345,44 +317,6 @@ IslandWindow {
             cursorShape: Qt.PointingHandCursor
             onClicked: root.idleClick(false)
             onDoubleClicked: root.idleClick(true)
-        }
-        DragHandler {
-            id: moveIsland
-            enabled: !root.expanded && root.d.moveEnabled && !root.incoming && !root.m.dragging
-                && (!press.active || shell.inHeader(press.point.pressPosition))
-            acceptedButtons: Qt.LeftButton
-            target: null
-            dragThreshold: root.u(9)
-            property point origin
-            property bool armed: false
-            property string output
-            property vector2d delta: Qt.vector2d(0,0)
-            readonly property var drop: Metrics.dropPosition(origin.x,origin.y,delta.x,delta.y,
-                root.idleW,root.idleH,root.screenW,root.free ? root.height : root.screenH)
-            onActiveTranslationChanged: if (active) moveIsland.delta = activeTranslation
-            onCanceled: armed = false
-            onActiveChanged: {
-                if (active) {
-                    clockClick.stop();
-                    reveal.stop();
-                    linger.stop();
-                    output = root.outputName;
-                    const frame = Metrics.frameOrigin(root, root.screenW, root.screenH);
-                    const cx = root.free ? Metrics.axis(root.screenW,root.idleW,root.d.offsetX) + root.idleW/2
-                        : root.left ? root.gap + root.idleW/2 : root.right ? root.screenW - root.gap - root.idleW/2
-                        : frame.x + shell.x + shell.width/2;
-                    origin = Qt.point(cx,
-                        frame.y + shell.y + (root.bottom ? shell.height - root.idleH : 0));
-                    delta = activeTranslation;
-                    armed = true;
-                } else {
-                    if (armed && enabled && output === root.outputName && !root.m.sessionLocked) {
-                        root.revealed = false;
-                        root.m.place(output,"center",drop.x,drop.y);
-                    }
-                    armed = false;
-                }
-            }
         }
         WheelStepper {
             id: volumeSteps

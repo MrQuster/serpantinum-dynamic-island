@@ -45,7 +45,7 @@ Rectangle {
         anchors.margins: preview.u(11)
         PluginText {
             Layout.fillWidth: true
-            text: preview.studio.t(preview.map ? "dragScreen" : "demo")
+            text: preview.studio.t(preview.map ? "placement" : "demo")
             color: preview.theme.subtext0
             font.pixelSize: preview.u(12)
             elide: Text.ElideRight
@@ -80,10 +80,10 @@ Rectangle {
                 readonly property bool open: main && preview.expanded
                 readonly property var d: preview.d
                 readonly property string side: d.anchor === "follow" ? preview.m.option("placement") : d.anchor
-                readonly property real sx: Math.max(1, scene.width - width) / Math.max(1, scene.sw - (main ? preview.u(d.designed ? d.compactWidth : 112) : strip.implicitWidth + preview.u(24)))
-                readonly property real sy: Math.max(1, scene.height - height) / Math.max(1, scene.sh - preview.u(main && !d.designed ? 34 : d.compactHeight))
-                readonly property real px: !main ? (leftSide ? d.leftX * pod.sx : scene.width - width - d.rightX * pod.sx) : side === "free" ? d.offsetX * pod.sx : side.endsWith("Left") ? 0 : side.endsWith("Right") ? scene.width - width : (scene.width - width) / 2
-                readonly property real py: !main ? (leftSide ? d.leftY : d.rightY) * pod.sy : side === "free" ? d.offsetY * pod.sy : side.startsWith("bottom") ? scene.height - height : 0
+                readonly property real sx: Math.max(1, scene.width - width) / Math.max(1, scene.sw - (strip.implicitWidth + preview.u(24)))
+                readonly property real sy: Math.max(1, scene.height - height) / Math.max(1, scene.sh - preview.u(d.compactHeight))
+                readonly property real px: !main ? (leftSide ? d.leftX * pod.sx : scene.width - width - d.rightX * pod.sx) : side.endsWith("Left") ? 0 : side.endsWith("Right") ? scene.width - width : (scene.width - width) / 2
+                readonly property real py: !main ? (leftSide ? d.leftY : d.rightY) * pod.sy : side.startsWith("bottom") ? scene.height - height : 0
                 design: d
                 fill: preview.bg
                 readonly property bool shown: main || (!preview.expanded && d.designed && strip.list.length > 0)
@@ -205,33 +205,7 @@ Rectangle {
                     height: Math.max(1, Math.min(implicitHeight, pod.height - (pod.open ? preview.u(44) : 0)))
                     onReorder: (a, b) => preview.studio.move("parts", a, b)
                 }
-                MouseArea {
-                    enabled: preview.map
-                    anchors.fill: parent
-                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    preventStealing: true
-                    property point start
-                    onPressed: e => start = Qt.point(e.x, e.y)
-                    onPositionChanged: e => {
-                        if (!pressed)
-                            return;
-                        const p = mapToItem(scene, e.x - start.x, e.y - start.y);
-                        const x = Math.max(0, Math.min(scene.width - pod.width, p.x)), y = Math.max(0, Math.min(scene.height - pod.height, p.y));
-                        const next = Object.assign({}, pod.d);
-                        if (pod.main) {
-                            next.anchor = "free";
-                            next.offsetX = x / pod.sx;
-                            next.offsetY = y / pod.sy;
-                        } else if (pod.leftSide) {
-                            next.leftX = x / pod.sx;
-                            next.leftY = y / pod.sy;
-                        } else {
-                            next.rightX = (scene.width - x - pod.width) / pod.sx;
-                            next.rightY = y / pod.sy;
-                        }
-                        preview.studio.update(next);
-                    }
-                }
+
             }
         }
     }
