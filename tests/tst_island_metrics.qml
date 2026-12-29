@@ -14,6 +14,21 @@ TestCase {
             }
         }
     }
+    function test_hoverAndPanelShareStableFrame() {
+        const frame = {width:460, height:500, anchors:{top:true}, margins:{top:10}};
+        for (const width of [112, 324, 448, 460, 112]) {
+            const origin = Metrics.frameOrigin(frame, 1280, 800);
+            compare(origin.x + Math.round((frame.width - width) / 2) + width / 2, 640);
+            compare(origin.y, 10);
+        }
+    }
+    function test_outsideMaskPlacement() {
+        const frame = {width:460, height:500, anchors:{right:true}, margins:{right:10,bottom:18}};
+        compare(Metrics.frameOrigin(frame, 1280, 800), {x:810,y:282});
+        frame.anchors = {top:true,left:true};
+        frame.margins = {left:325,top:114};
+        compare(Metrics.frameOrigin(frame, 1280, 800), {x:325,y:114});
+    }
     function test_disconnectedOutput() {
         const a={name:"DP-1"},b={name:"HDMI-A-1"};
         compare(Metrics.panelOutput([a,b],"HDMI-A-1"),"HDMI-A-1");

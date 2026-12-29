@@ -16,6 +16,10 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Stable hover on Sway · 0.3.3
+
+The island stays anchored when the file shelf opens. A separate transparent window handles outside clicks and leaves the island and its side capsules interactive.
+
 ## Controls and resets · 0.3.1
 
 By default, left-click opens the island, right-click opens settings and double-clicking the clock opens the calendar. Dragging the capsule no longer blocks clicks. Settings transitions and button feedback follow the motion preference.
@@ -81,6 +85,10 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Наведение в Sway · 0.3.3
+
+Островок остаётся на месте при появлении файловой полки. Клики снаружи обрабатывает отдельное прозрачное окно. Оно пропускает нажатия на островок и боковые капсулы.
 
 ## Управление и сброс · 0.3.1
 

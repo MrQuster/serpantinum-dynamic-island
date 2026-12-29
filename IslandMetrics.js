@@ -12,3 +12,13 @@ function bounds(screenW, screenH, scale, desiredGap) {
     return {gap, width:Math.max(1,w-2*gap), height:Math.max(1,h-gap)};
 }
 function boundedWidth(requested, available) { return Math.max(1, Math.min(requested, available)); }
+
+// Both layer surfaces share the compositor's usable area. Locate the fixed
+// window in that area before adding the animated capsule's local position.
+function frameOrigin(frame, width, height) {
+    const x = frame.anchors.left ? frame.margins.left
+        : frame.anchors.right ? width - frame.width - frame.margins.right
+        : Math.floor((width - frame.width) / 2);
+    const y = frame.anchors.top ? frame.margins.top : height - frame.height - frame.margins.bottom;
+    return {x, y};
+}
