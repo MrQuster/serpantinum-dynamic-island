@@ -29,6 +29,28 @@ TestCase {
         frame.margins = {left:325,top:114};
         compare(Metrics.frameOrigin(frame, 1280, 800), {x:325,y:114});
     }
+    function test_freePositionAndDrag() {
+        for (const scale of [0.8,1,1.25,1.5,2]) {
+            const W=Math.round(1360/scale), H=Math.round(768/scale), frame=Math.min(W,720);
+            for (const x of [0,Math.round(W/2)-56,W-112,9999]) {
+                for (const y of [0,51,H-34,9999]) {
+                    let left = -1;
+                    for (const w of [112,324,448,460,230,112]) {
+                        const h = w === 112 ? 34 : 312;
+                        const r = Metrics.floating(x,y,112,34,W,H,frame,w,h);
+                        if (left >= 0) compare(r.left,left);
+                        left = r.left;
+                        verify(r.left+r.x>=0 && r.left+r.x+w<=W);
+                        verify(r.y>=0 && r.y+h<=H);
+                        if (x === Math.round(W/2)-56) compare(r.left+r.x+w/2,x+56);
+                        if (y === 51) compare(r.y,51);
+                        if (y >= H-34) compare(r.y+h,H);
+                    }
+                }
+            }
+        }
+        compare(Metrics.dropPosition(656,112,144,32,112,34,1280,800),{x:744,y:144});
+    }
     function test_disconnectedOutput() {
         const a={name:"DP-1"},b={name:"HDMI-A-1"};
         compare(Metrics.panelOutput([a,b],"HDMI-A-1"),"HDMI-A-1");

@@ -18,7 +18,7 @@ Item {
     readonly property color ink: d.fg || api.theme.text
     readonly property color colorKey: d.highlight || api.theme[m.option("accent")]
     readonly property bool playing: sample ? sampleMusic : m.playerPanel
-    readonly property var list: d.parts.filter(p => p.group === group && (p.mode === "always" || (p.mode === "auto" && present(p.key))))
+    readonly property var list: d.parts.filter(p => (!m.aiOff || p.key!=="agent") && p.group === group && (p.mode === "always" || (p.mode === "auto" && present(p.key))))
     signal reorder(int from, int to)
     signal activate(string part)
     function u(n) {

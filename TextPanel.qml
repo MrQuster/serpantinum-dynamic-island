@@ -102,6 +102,6 @@ ColumnLayout {
             onClicked: if (!panel.bridge.engine.copyTranslation()) panel.bridge.issue = "copyFailed"
         }
         Action { text: panel.m.tr("notes"); enabled: !!editor.text.trim() && !panel.bridge.busy; onClicked: panel.bridge.note() }
-        Action { text: panel.m.tr("chat"); enabled: !!editor.text.trim() && !panel.bridge.busy; onClicked: panel.bridge.draft() }
+        Action { visible: !panel.m.aiOff; text: panel.m.tr("chat"); enabled: !!editor.text.trim() && !panel.bridge.busy; onClicked: panel.bridge.draft() }
     }
 }

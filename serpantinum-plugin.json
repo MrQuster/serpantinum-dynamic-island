@@ -2,7 +2,7 @@
   "schema": 1,
   "api": 1,
   "id": "mrquster.dynamic-island",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "name": "Dynamic Island",
   "description": "@description",
   "authors": [
@@ -28,6 +28,14 @@
   ],
   "main": "Main.qml",
   "contributes": {
+    "barModules": [
+      {
+        "id": "island",
+        "name": "Dynamic Island",
+        "icon": "󰎆",
+        "face": "IslandBar.qml"
+      }
+    ],
     "windows": [
       {
         "id": "island",

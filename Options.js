@@ -1,8 +1,12 @@
 .pragma library
 
+const languages = {"en": "English", "fr": "Français", "ua": "Українська", "ru": "Русский", "de": "Deutsch", "es": "Español", "it": "Italiano", "hy": "Հայերեն", "vi": "Tiếng Việt", "ko": "한국어", "pt": "Português", "az": "Azərbaycanca", "ar": "العربية", "ja": "日本語", "zh": "简体中文", "zh_tw": "繁體中文", "pl": "Polski", "tr": "Türkçe", "id": "Bahasa Indonesia", "nl": "Nederlands", "fa": "فارسی", "hi": "हिन्दी", "bg": "Български", "hr": "Hrvatski", "sr": "Српски (ћирилица)", "bn": "বাংলা"}
+
 const pages = [
     { key: "appearance", fields: [
-        { key: "language", initial: "systemLanguage", choices: ["systemLanguage", "en", "ru", "ua", "de", "es"] },
+        { key: "language", initial: "systemLanguage", choices: ["systemLanguage"].concat(Object.keys(languages)) },
+        { key: "barMode", initial: false, hint: "barHint" },
+        { key: "followTheme", initial: false },
         { key: "accent", initial: "blue", swatches: ["blue", "mauve", "teal", "peach", "green", "pink"] },
         { key: "placement", initial: "topCenter", choices: ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
         { key: "islandWidth", initial: 324, min: 280, max: 500, step: 2, unit: "px" },
@@ -39,6 +43,7 @@ const pages = [
         { key: "showFileIcon", initial: true, when: "shelfEnabled" }
     ] },
     { key: "signals", fields: [
+        { key: "disableAI", initial: false },
         { key: "headphones", initial: true, hint: "headphoneHint" },
         { key: "volumeHud", initial: false, hint: "volumeDesc" },
         { key: "capsHud", initial: true },
@@ -48,7 +53,7 @@ const pages = [
         { key: "downloadNames", initial: false, when: "downloads" }
     ] },
     { key: "assistants", fields: [
-        { key: "provider", initial: "codex", choices: ["codex","claude","opencode","antigravity","gemini","ollama"] },
+        { key: "provider", initial: "codex", choices: [] },
         { key: "saveHistory", initial: false, hint: "saveHint" },
         { key: "aiWatch", initial: false, hint: "watchDesc" },
         { key: "aiIndicator", initial: true, hint: "indicatorDesc" },
@@ -64,6 +69,7 @@ for (const page of pages) {
 function read(plugin, key) {
     const field = fields[key];
     const value = plugin ? plugin.setting(key, field.initial) : field.initial;
+    if (key === "provider") return typeof value === "string" && /^[a-z][a-z0-9_-]{0,47}$/.test(value) && value !== "constructor" ? value : field.initial;
     if (typeof field.initial === "boolean")
         return typeof value === "boolean" ? value : field.initial;
     if (typeof field.initial === "number")

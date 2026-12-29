@@ -16,7 +16,8 @@ PluginWindow {
     readonly property int sh: screen ? screen.height : 800
     readonly property bool narrow: width < u(820)
     readonly property var screenNames: Quickshell.screens.map(s => s.name)
-    readonly property var sections: Design.sections
+    readonly property var sections: Design.sections.filter(s=>!m.aiOff || s!=="clients")
+    onSectionsChanged: if (section==="clients" && m.aiOff) section="arrange"
     readonly property int ms: Math.min(280, m.motionMs)
     readonly property bool instant: section === "clients" || section === "shortcuts"
     property string confirmingReset: ""
@@ -140,7 +141,7 @@ PluginWindow {
         const target = Shell.Compositor.focusedScreen();
         if (target)
             screen = target;
-        section = m.studioStart;
+        section = m.aiOff && m.studioStart==="clients" ? "arrange" : m.studioStart;
         loadOutput("");
         Qt.callLater(() => editor.ready = true);
     }

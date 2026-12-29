@@ -66,11 +66,12 @@ ColumnLayout {
                 PluginDropdown {
                     id: combo
                     implicitWidth: fields.u(fields.studio.narrow ? 155 : 219)
-                    options: Design.enums[row.key].map(key => fields.studio.t(key))
+                    readonly property var availableValues: Design.enums[row.key].filter(s=>!fields.studio.m.aiOff || s!=="chat")
+                    options: availableValues.map(key => fields.studio.t(key))
                     Binding on currentIndex {
-                        value: Design.enums[row.key].indexOf(row.value)
+                        value: availableValues.indexOf(row.value)
                     }
-                    onValueChanged: idx => fields.studio.change(row.key, Design.enums[row.key][idx])
+                    onValueChanged: idx => fields.studio.change(row.key, availableValues[idx])
                 }
             }
             Component {

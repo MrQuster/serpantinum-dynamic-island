@@ -7,11 +7,35 @@ Item {
     id: ai
     required property var host
     readonly property var plugin: host.plugin
-    readonly property bool allowed: !!plugin && plugin.permissions.has("exec")
+    readonly property bool allowed: !host.aiOff && !!plugin && plugin.permissions.has("exec")
     readonly property bool online: !!plugin && plugin.permissions.has("network")
     readonly property bool watching: host.ready && allowed && host.option("aiWatch")
-    readonly property bool opened: host.expanded && host.page === "chat" && !host.preferencesOpen
-    readonly property bool active: host.ready && allowed && (watching || opened || busy)
+    readonly property bool opened: !host.aiOff && host.expanded && host.page === "chat" && !host.preferencesOpen
+    property int selectors: 0
+    readonly property bool active: host.ready && allowed && (watching || opened || busy || selectors>0)
+    property var services: []
+    property bool scanned: false
+    readonly property var connections: {
+        const all = plugin ? plugin.setting("apiConnections", []) : [];
+        return Array.isArray(all) ? all.filter(c=>c && Chat.isApi(c.id) && typeof c.name==="string") : [];
+    }
+    function connection(k) { return connections.find(c=>c.id===k); }
+    function installed(k) { return !!providers[k] && providers[k].installed !== false && providers[k].state !== "missing"; }
+    function name(k,shortForm) {
+        const c = connection(k), p = providers[k];
+        if (c) return c.name;
+        if (!installed(k)) return host.tr("chooseAI");
+        return (shortForm && p.short) || p.name || k;
+    }
+    function accessFor(k) {
+        return installed(k) && providers[k].available && providers[k].access !== false && k!=="ollama" &&
+            (k!=="antigravity" || providers[k].direct);
+    }
+    readonly property var clients: Object.keys(providers).filter(k=>installed(k))
+    readonly property var selectable: clients.filter(k=>providers[k].available).concat(connections.map(c=>c.id))
+    readonly property bool apiSelected: !!connection(provider)
+    readonly property bool present: apiSelected || installed(provider)
+
     readonly property string provider: host.option("provider")
     readonly property string model: {
         const stored = plugin ? plugin.setting("aiModels", {}) : {};
@@ -25,12 +49,12 @@ Item {
     readonly property bool current: busy && requestThread === thread
     readonly property var activity: Chat.activity(watching ? providers : {}, requestKey)
     readonly property string primary: activity[0] || ""
-    readonly property bool available: !!(providers[provider] && providers[provider].available)
+    readonly property bool available: apiSelected ? !!model : !!(installed(provider) && providers[provider].available)
     readonly property bool handoff: provider === "antigravity" && !(providers.antigravity && providers.antigravity.direct)
     readonly property bool canSend: allowed && (online || provider === "ollama") && available && !busy && !request.running
     // Kept outside appearance profiles. Only the per-client confirmation
     // writes a persistent full grant. Old/unknown values default to chat.
-    readonly property bool supportsAccess: provider !== "ollama" && !handoff
+    readonly property bool supportsAccess: !!accessFor(provider)
     readonly property string access: supportsAccess && allowed ? storedMode(provider) : "chat"
     readonly property var accessChoices: plugin ? plugin.setting("clientGrants", {}) || {} : {}
     readonly property var folders: plugin ? plugin.setting("clientFolders", {}) || {} : {}
@@ -41,13 +65,13 @@ Item {
     }
     function folder(key) { return typeof folders[key] === "string" ? folders[key] : ""; }
     function saveFolder(key, path) {
-        if (busy || !Chat.ids.includes(key) || key === "ollama") return;
+        if (busy || !accessFor(key)) return;
         const next = Object.assign({}, folders);
         next[key] = path.trim();
         plugin.setSetting("clientFolders", next);
     }
     function setAccess(key, mode, confirmedClient) {
-        if (busy || !Chat.ids.includes(key) || key === "ollama" ||
+        if (busy || !accessFor(key) ||
                 !["chat","ask","auto","full"].includes(mode)) return;
         if (mode === "full" && (!allowed || confirmedClient !== key)) return;
         const next = Object.assign({}, accessChoices);
@@ -76,10 +100,11 @@ Item {
     function clientState(key) {
         if (requestKey === key) return "busy";
         if (!allowed) return "blocked";
-        return providers[key] ? providers[key].state : "checking";
+        if (connection(key)) return "configured";
+        return providers[key] ? providers[key].state : scanned ? "missing" : "checking";
     }
     function choose(key) {
-        if (Chat.ids.includes(key) && provider !== key) plugin.setSetting("provider", key);
+        if (selectable.includes(key) && provider !== key) plugin.setSetting("provider", key);
     }
     function saveDraft(value) {
         const next = Object.assign({}, drafts);
@@ -110,7 +135,7 @@ Item {
         answer = "";
         cancelled = completed = false;
         requestSerial = requestSerial >= 2147483647 ? 1 : requestSerial + 1;
-        payload = JSON.stringify({requestId: requestSerial, provider: provider, model: model, prompt: text,
+        payload = JSON.stringify({requestId: requestSerial, provider: provider, model: model, prompt: text, connection: connection(provider),
             access: mode, confirmedFull: fullGrant, workspace: mode === "chat" ? "" : folder(provider),
             allowArgv: handoff && allowArgv === true, history: handoff || mode !== "chat" ? [] : Chat.history(rows)});
         requestThread = thread;
@@ -151,7 +176,7 @@ Item {
         const entries = (threads[key] || []).slice();
         if (answer) entries.push({role: "assistant", text: answer});
         if (code !== "done") entries.push({role: "status", text: code});
-        if (!wasOpen && code !== "stopped") {
+        if (allowed && !wasOpen && code !== "stopped") {
             feedbackKey = requestKey;
             feedback = code === "done" || code === "handoff" ? code : "failed";
             dismiss.restart();
@@ -166,19 +191,57 @@ Item {
     property string catalogState: ""
     property var catalog: []
     property int catalogSequence: 0
+    // Keep a handle to each lookup. plugin.exec cannot cancel a CLI process.
+    property var modelJob: null
+    Component {
+        id: lookup
+        Process {
+            id: job
+            required property var complete
+            property bool answered: false
+            onStarted: if (ai.modelJob !== job || !ai.allowed) signal(15)
+            stdout: SplitParser {
+                onRead: line => {
+                    if (job.answered) return;
+                    job.answered = true;
+                    job.complete(0,line);
+                }
+            }
+            onExited: (code,status) => {
+                if (!answered) complete(code,"");
+                if (ai.modelJob === job) ai.modelJob = null;
+                destroy();
+            }
+        }
+    }
+    function stopLookup() {
+        const old = modelJob;
+        modelJob = null;
+        if (old && old.running) old.signal(15);
+    }
     function clearModels() {
+        stopLookup();
+        if (managementOp === "models") stopManagement();
         ++catalogSequence;
+        delayedModels.stop();
         catalogDeadline.stop();
         catalogProvider = "";
         catalogState = "";
         catalog = [];
     }
-    function loadModels(key) {
-        if (!Chat.ids.includes(key) || busy) return;
+    function loadModels(key, refresh) {
+        if (!Chat.clientId(key) || busy) return;
         clearModels();
         catalogProvider = key;
         if (!allowed) { catalogState = "blocked"; return; }
-        if (key === "antigravity" && !online) { catalogState = "network"; return; }
+        if (connection(key)) {
+            if (!online) { catalogState = "network"; return; }
+            catalogState = "loading";
+            if (manager.running && !managementOp) delayedModels.restart();
+            else if (!manage("models",connection(key),"")) catalogState = "unavailable";
+            return;
+        }
+        if (!online && (["antigravity","cursor","aider"].includes(key) || key==="opencode" && refresh)) { catalogState = "network"; return; }
         const serial = catalogSequence;
         catalogState = "loading";
         catalogDeadline.restart();
@@ -198,21 +261,33 @@ Item {
         }
         try {
             const command = ["python3", "-B", plugin.path + "/models.py", key];
-            if (plugin.exec(command, finish) === false) finish(1, "");
+            if (refresh) command.push("refresh");
+            modelJob = lookup.createObject(ai,{command:command,complete:finish});
+            modelJob.running = true;
         } catch (_) { finish(1, ""); }
     }
     Timer {
         id: catalogDeadline
-        interval: 6000
+        interval: 8500
         onTriggered: {
             ++ai.catalogSequence;
+            ai.stopLookup();
             ai.catalogState = "unavailable";
         }
     }
+    // Discovery reads executable locations only. Never probe a server on a timer.
+    Timer {
+        interval: 12000
+        repeat: true
+        running: ai.active && !ai.watching
+        onTriggered: ai.checkInstalled()
+    }
+    property int scanSerial: 0
     function checkInstalled() {
         if (!active || watching) return;
+        const serial = ++scanSerial;
         plugin.exec(["python3", "-B", plugin.path + "/assistant.py", "list"], (code, out) => {
-            if (!ai.active || ai.watching) return;
+            if (!ai.active || ai.watching || serial!==scanSerial) return;
             if (code !== 0) ai.monitorError = "python";
             else ai.acceptStatus(out);
         });
@@ -222,35 +297,136 @@ Item {
         try {
             const item = JSON.parse(line);
             if (item.event === "providers" && item.data) {
-                providers = item.data;
+                scanned = true;
+                if (Array.isArray(item.services) && JSON.stringify(services) !== JSON.stringify(item.services)) services = item.services;
+                if (JSON.stringify(providers) !== JSON.stringify(item.data)) providers = item.data;
                 monitorError = "";
             }
         } catch (_) { monitorError = "failed"; }
     }
     onActiveChanged: {
         if (active) Qt.callLater(checkInstalled);
-        else providers = {};
+        else { ++scanSerial; providers = {}; scanned = false; }
     }
     onWatchingChanged: {
         providers = {};
         monitorError = "";
         if (!watching) Qt.callLater(checkInstalled);
     }
-    onAllowedChanged: if (!allowed) { clearModels(); cancel(); }
+    onAllowedChanged: if (!allowed) {
+        stopManagement();
+        clearModels();
+        cancel();
+        services = [];
+        providers = {};
+        feedback = feedbackKey = managementError = "";
+    }
     onOnlineChanged: if (!online) {
         if (requestKey !== "ollama") cancel();
-        if (catalogProvider === "antigravity") { clearModels(); catalogState = "network"; }
+        if (managementOp==="models") stopManagement();
+        if (["antigravity","aider","cursor","opencode"].includes(catalogProvider) || Chat.isApi(catalogProvider)) { clearModels(); catalogState = "network"; }
     }
     onOpenedChanged: if (opened) feedback = ""
     Connections {
         target: ai.host
-        function onUnloading() { ai.clearModels(); ai.cancel(); }
+        function onUnloading() { ai.stopManagement(); ai.clearModels(); ai.cancel(); }
     }
     Timer { id: dismiss; interval: 3600; onTriggered: ai.feedback = "" }
     Timer {
         id: startup
         interval: 3000
         onTriggered: if (!request.running && ai.busy) ai.finish("python")
+    }
+
+    Timer {
+        id: delayedModels
+        interval: 60
+        onTriggered: {
+            const cfg = ai.connection(ai.catalogProvider);
+            if (!cfg || ai.catalogState !== "loading" || !ai.online || !ai.allowed) return;
+            if (manager.running) restart();
+            else if (!ai.manage("models",cfg,"")) ai.catalogState = "unavailable";
+        }
+    }
+    property string managementOp: ""
+    property string managementError: ""
+    property string managementId: ""
+    property int managementSerial: 0
+    property var startManagement: null
+    readonly property bool managing: !!managementOp || manager.running
+    signal managed(string op, string key)
+    function manage(op,cfg,secret) {
+        if (!allowed || managing || busy || (op==="models" && !online)) return false;
+        managementOp = op;
+        managementId = cfg.id || "";
+        managementError = "";
+        managementSerial = catalogSequence;
+        // Only the short-lived stdin writer sees the new credential.
+        startManagement = function() {
+            manager.write(JSON.stringify({op:op,connection:cfg,key:secret})+"\n");
+            secret = "";
+        };
+        manager.running = true;
+        manageTimeout.restart();
+        return true;
+    }
+    function stopManagement() {
+        startManagement = null;
+        managementOp = "";
+        manageTimeout.stop();
+        if (manager.running) manager.signal(15);
+    }
+    function result(line) {
+        if (!allowed || !managementOp) return;
+        const op = managementOp;
+        manageTimeout.stop();
+        managementOp = "";
+        startManagement = null;
+        let data;
+        try { data=JSON.parse(line); } catch (_) { data={error:"failed"}; }
+        if (op==="models" && (managementSerial!==catalogSequence || !online)) return;
+        if (data.error) {
+            managementError = ["keyError","apiStatus","apiEndpoint"].includes(data.error) ? data.error : "ai_"+data.error;
+            if (op==="models") catalogState="unavailable";
+            return;
+        }
+        if (op==="models") {
+            catalog = (data.models || []).filter(r=>r && r.id && Chat.modelValid(r.id));
+            catalogState = "live";
+            managed(op,managementId);
+            return;
+        }
+        const item=data.connection;
+        const id=data.removed || (item && item.id);
+        if (!Chat.isApi(id) || (op!=="save" && id!==managementId)) return;
+        const updated=connections.filter(c=>c.id!==id);
+        if (item) updated.push(item);
+        plugin.setSetting("apiConnections",updated);
+        if (op==="delete") {
+            const saved=Object.assign({},plugin.setting("aiModels",{}));
+            delete saved[id];
+            plugin.setSetting("aiModels",saved);
+            clearModels();
+        }
+        managed(op,id);
+    }
+    Timer {
+        id: manageTimeout
+        interval: 50000
+        onTriggered: { ai.stopManagement(); ai.managementError="ai_timeout"; ai.catalogState="unavailable"; }
+    }
+    Process {
+        id: manager
+        command: ["python3","-I","-B",ai.plugin ? ai.plugin.path+"/api_bridge.py" : ""]
+        stdinEnabled: true
+        stdout: SplitParser { onRead: line => ai.result(line) }
+        onStarted: {
+            const fn=ai.startManagement;
+            ai.startManagement=null;
+            if (!fn || !ai.allowed || (ai.managementOp==="models" && !ai.online)) { signal(15); return; }
+            fn();
+        }
+        onExited: if (ai.managementOp) ai.result('{"error":"failed"}')
     }
 
     // Process is needed for stdin, incremental replies and targeted cancellation.

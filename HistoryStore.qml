@@ -7,7 +7,7 @@ Item {
     required property var host
     readonly property var ai: host.ai
     readonly property bool requested: host.option("saveHistory")
-    readonly property bool allowed: !!host.plugin && host.plugin.permissions.has("exec")
+    readonly property bool allowed: !host.aiOff && !!host.plugin && host.plugin.permissions.has("exec")
     property bool ready: false
     property bool failed: false
     property bool preparing: false
@@ -49,7 +49,7 @@ Item {
         onLoaded: {
             if (!path || store.ready || !store.allowed || !store.requested) return;
             let restored;
-            try { restored = Chat.snapshot(JSON.parse(text())); }
+            try { restored = Chat.snapshot(JSON.parse(text()),store.ai.clients); }
             catch (_) { store.failed = true; return; }
             store.ai.threads = Object.assign({}, restored.threads, store.ai.threads);
             store.ai.drafts = Object.assign({}, restored.drafts, store.ai.drafts);
@@ -60,7 +60,7 @@ Item {
     }
     function flush() {
         if (!ready || !requested || !allowed || !disk.path) return;
-        const data = Chat.snapshot({threads: ai.threads, drafts: ai.drafts});
+        const data = Chat.snapshot({threads: ai.threads, drafts: ai.drafts},ai.clients);
         disk.setText(JSON.stringify(data));
     }
     Timer { id: save; interval: 500; onTriggered: store.flush() }

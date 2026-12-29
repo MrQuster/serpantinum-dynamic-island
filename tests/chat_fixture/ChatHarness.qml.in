@@ -11,6 +11,7 @@ TestCase {
     property bool preferencesOpen: false
     property bool networkOk: true
     property bool execOk: true
+    property bool aiOff: false
     property bool watchOn: false
     property string page: "chat"
     property var plugin: h
@@ -35,12 +36,12 @@ TestCase {
     function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:false; }
     property var queries: []
     function exec(args,cb) {
-        if (args[2].endsWith("/models.py")) {
-            queries.push({key: args[3], callback: cb});
-            return true;
-        }
         cb(0,JSON.stringify({event:"providers",data:{codex:{available:true,state:"ready"},claude:{available:true,state:"ready"},ollama:{available:true,state:"ready"},antigravity:{available:true,state:"ready"}}})); }
-    Assistant { id: controller; host:h }
+    Assistant {
+        id: controller
+        host:h
+        onModelJobChanged: if (modelJob) h.queries.push({key:modelJob.command[3],callback:modelJob.complete,job:modelJob})
+    }
     ChatPanel { id: panel; m:h; limit:480; width:380 }
     function cleanup() {
         const proc=findChild(ai,"chat");
@@ -48,7 +49,7 @@ TestCase {
         if (proc.running) finishProc(proc);
     }
     function init() {
-        panel.picking=false; panel.dismissAccess(); queries=[]; ai.clearModels();
+        aiOff=false; watchOn=false; panel.picking=false; panel.dismissAccess(); queries=[]; ai.clearModels();
         expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled();
     }
     function finishProc(proc) { proc.running=false; proc.exited(0,0); }
@@ -286,5 +287,105 @@ TestCase {
         const trimmed=Chat.history(turns);
         verify(trimmed.length>=2); verify(JSON.stringify(trimmed).length<17000);
         verify(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(trimmed[1].text));
+    }
+    function test_selector_scroll_search_and_devices() {
+        panel.picking=true;
+        const picker=findChild(panel,"providerPicker");
+        const list=findChild(picker,"modelList");
+        const field=findChild(picker,"clientSearch");
+        const clients={};
+        for (let i=0;i<40;i++) clients["demo"+i]={name:"Demo "+i,installed:true,available:true,state:"ready"};
+        clients.absent={name:"ghost",available:false,state:"missing",installed:false};
+        clients.cursor={name:"Cursor",installed:true,state:"noChat",available:false};
+        ai.providers=clients;
+        tryCompare(list,"count",41);
+        tryVerify(()=>list.height>0 && list.contentHeight>list.height);
+        list.positionViewAtBeginning();
+        motionMs=150;
+        list.scroll(0,-120);
+        list.scroll(0,-120);
+        wait(240);
+        verify(Math.abs(list.contentY-list.originY-140)<1);
+        list.scroll(-4,0);
+        compare(Math.round(list.contentY-list.originY),144);
+        list.scroll(200,0);
+        compare(list.contentY,list.originY);
+        motionMs=0;
+        field.text="DEMO 28";
+        compare(picker.rows.length,1);
+        compare(picker.rows[0].id,"demo28");
+        field.text="cursor";
+        compare(picker.rows[0].info,"noChat");
+        picker.activate(picker.rows[0]);
+        compare(picker.stage,0);
+        field.text="ghost";
+        compare(picker.rows.length,0);
+        ai.providers={};
+        field.text="";
+        compare(picker.rows.length,0);
+        verify(!ai.canSend);
+    }
+    function test_connection_form_and_known_endpoint_only() {
+        panel.picking=true;
+        const picker=findChild(panel,"providerPicker");
+        const proc=findChild(ai,"/synthetic/api_bridge.py");
+        const secret=findChild(picker,"connectionSecret");
+        verify(proc && secret);
+        const cfg={id:"api_0123456789abcdef0123456789abcdef",name:"test",service:"openai",base:"https://example.invalid/v1",keyed:true};
+        picker.edit({id:"openai",name:"test",base:cfg.base});
+        compare(secret.passwordMaskDelay,0);
+        secret.text="synthetic";
+        verify(!proc.running);
+        picker.commit();
+        compare(secret.text,"");
+        proc.started();
+        verify(!JSON.stringify(proc.command).includes("synthetic\""));
+        compare(JSON.parse(proc.input).op,"save");
+        proc.stdout.read(JSON.stringify({connection:cfg}));
+        finishProc(proc);
+        compare(picker.stage,0);
+        verify(!JSON.stringify(settings).includes("synthetic"));
+        compare(ai.connections.length,1);
+        verify(!proc.running);
+        picker.browse(cfg.id);
+        proc.started();
+        compare(JSON.parse(proc.input).op,"models");
+        proc.stdout.read(JSON.stringify({models:[{id:"real",label:"Real"}]}));
+        finishProc(proc);
+        compare(picker.choices.length,1);
+        picker.apply("real");
+        compare(ai.provider,cfg.id);
+        compare(ai.model,"real");
+        verify(ai.canSend && !ai.supportsAccess);
+        verify(!ai.send("disallowed",false,"full",true));
+        verify(ai.manage("delete",cfg,""));
+        proc.started();
+        proc.stdout.read(JSON.stringify({removed:cfg.id}));
+        finishProc(proc);
+        compare(ai.connections.length,0);
+        verify(!ai.canSend);
+    }
+    function test_disable_cancels_and_preserves_settings() {
+        const proc=findChild(ai,"chat");
+        ai.choose("claude");
+        ai.saveDraft("retained");
+        ai.loadModels("claude");
+        const job=queries[0].job;
+        aiOff=true;
+        compare(job.termCount,1);
+        verify(!ai.active && !ai.canSend && !ai.watching);
+        compare(ai.clients.length,0);
+        aiOff=false;
+        ai.checkInstalled();
+        compare(ai.draft,"retained");
+        compare(ai.provider,"claude");
+        verify(ai.send("synthetic"));
+        proc.started();
+        const before=proc.termCount;
+        aiOff=true;
+        compare(proc.termCount,before+1);
+        finishProc(proc);
+        verify(!ai.busy && !ai.feedback && !ai.active);
+        aiOff=false;
     }
 }

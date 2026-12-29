@@ -18,6 +18,7 @@ SettingsPage {
     property int viewportLimit: u(460)
     readonly property int duration: plugin.main ? plugin.main.motionMs : Options.motionMs(plugin)
     property bool animatePages: false
+    readonly property var detector: plugin.main ? plugin.main.ai : null
     Component.onCompleted: Qt.callLater(() => prefs.animatePages = true)
     readonly property color accent: plugin.theme[Options.read(plugin, "accent")]
     spacing: u(10)
@@ -26,9 +27,13 @@ SettingsPage {
     function tr(key) { return strings.t(key); }
     function choiceLabel(field, key) {
         if (field === "language" && key !== "systemLanguage")
-            return ({en: "English", ru: "Русский", ua: "Українська", de: "Deutsch", es: "Español"})[key];
+            return Options.languages[key];
+        if (field === "provider" && detector) return detector.name(key);
         return tr(key);
     }
+    readonly property bool aiOff: Options.read(plugin,"disableAI")
+    readonly property var pages: Options.pages.filter(p=>!aiOff || p.key !== "assistants")
+    onPagesChanged: if (section >= pages.length) section = Math.max(0,pages.length-1)
     function fieldVisible(field) { return !field.when || Options.read(plugin, field.when); }
 
     PluginButton {
@@ -44,7 +49,7 @@ SettingsPage {
         Layout.fillWidth: true
         spacing: prefs.u(5)
         Repeater {
-            model: Options.pages
+            model: prefs.pages
             StudioTab {
                 required property int index
                 required property var modelData
@@ -67,7 +72,7 @@ SettingsPage {
         implicitHeight: Math.max(prefs.u(90), Math.min(prefs.u(390), prefs.viewportLimit - prefs.u(44)))
         clip: true
         Repeater {
-            model: Options.pages
+            model: prefs.pages
             delegate: Loader {
                 id: pane
                 required property int index
@@ -101,7 +106,7 @@ SettingsPage {
                         spacing: prefs.spacing
                         y: prefs.u(3)
                         PluginButton {
-                            visible: pane.modelData.key === "assistants"
+                            visible: pane.modelData.key === "assistants" && !Options.read(prefs.plugin,"disableAI")
                             Layout.fillWidth: true
                             icon: "󰒃"
                             text: prefs.tr("clients")
@@ -182,11 +187,25 @@ SettingsPage {
                                     id: choiceControl
                                     PluginDropdown {
                                         id: choice
+                                        property var watcher: null
+                                        Component.onCompleted: {
+                                            if (settingKey === "provider" && prefs.detector) {
+                                                watcher=prefs.detector;
+                                                ++watcher.selectors;
+                                            }
+                                        }
+                                        Component.onDestruction: if (watcher) --watcher.selectors
                                         onIsOpenChanged: if (isOpen) prefs.activeDropdown = choice
                                         onIsEditingChanged: if (isEditing) prefs.activeDropdown = choice
                                         plugin: prefs.plugin
                                         settingKey: fieldRow.field.key
-                                        values: fieldRow.field.choices
+                                        values: {
+                                            if (settingKey !== "provider") return fieldRow.field.choices;
+                                            const ai = prefs.detector;
+                                            if (!ai) return [];
+                                            return ai.selectable.includes(ai.provider) ? ai.selectable : [""].concat(ai.selectable);
+                                        }
+                                        enabled: settingKey !== "provider" || !!prefs.detector && prefs.detector.selectable.length > 0
                                         // Relabel after the SDK finishes the click. Replacing its
                                         // list synchronously destroys the delegate before it closes.
                                         Binding {

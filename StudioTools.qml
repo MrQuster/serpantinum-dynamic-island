@@ -37,6 +37,8 @@ Loader {
         id: clients
         ColumnLayout {
             id: permissions
+            Component.onCompleted: ++tools.ai.selectors
+            Component.onDestruction: if (tools.ai) --tools.ai.selectors
             property string pending: ""
             spacing: tools.u(9)
             PluginText {
@@ -51,7 +53,7 @@ Loader {
                 text: tools.t("folderHint")
             }
             Repeater {
-                model: Chat.ids.filter(k => k !== "ollama")
+                model: tools.ai.clients.filter(k=>tools.ai.accessFor(k))
                 delegate: Rectangle {
                     id: client
                     required property string modelData
@@ -84,7 +86,7 @@ Loader {
                             }
                             PluginText {
                                 Layout.fillWidth: true
-                                text: Chat.names[client.key]
+                                text: tools.ai.name(client.key)
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                             }
@@ -148,7 +150,7 @@ Loader {
                             visible: client.confirming
                             wrapMode: Text.Wrap
                             color: tools.theme.red
-                            text: Chat.names[client.key] + " · " + tools.t("persistWarn")
+                            text: tools.ai.name(client.key) + " · " + tools.t("persistWarn")
                         }
                         RowLayout {
                             visible: client.confirming

@@ -33,7 +33,28 @@ PluginMain {
     Indicators { id: statusDisplay; host: root }
     readonly property alias ai: client
     Assistant { id: client; host: root }
-    readonly property bool aiVisible: option("aiIndicator") && !!(ai.primary || ai.feedback)
+    readonly property bool aiOff: option("disableAI")
+    readonly property bool inheritTheme: option("followTheme")
+    readonly property bool barMode: option("barMode")
+    property var barFaces: []
+    function registerFace(face,add) {
+        const others = barFaces.filter(b=>b && b!==face);
+        if (add) others.push(face);
+        barFaces=others;
+    }
+    function barFor(output) {
+        return barMode && barFaces.find(f=>f && f.live && f.output===output) || null;
+    }
+    function visualDesign(raw) {
+        if (!inheritTheme || !plugin) return raw;
+        return Object.assign({},raw,{fg:"",bg:"",button:"",highlight:"",opacity:100*plugin.theme.elementOpacity,frost:0});
+    }
+    onAiOffChanged: {
+        if (!aiOff || page!=="chat") return;
+        keyboardRequest=false;
+        page="timer";
+    }
+    readonly property bool aiVisible: !aiOff && option("aiIndicator") && !!(ai.primary || ai.feedback)
     readonly property alias notebook: notebookState
     Notebook { id: notebookState; host: root }
     readonly property alias sharedNotes: nativeStore
@@ -45,7 +66,7 @@ PluginMain {
     readonly property var layoutData: plugin ? plugin.setting("studioLayout", {}) || {} : {}
     readonly property var screensData: plugin ? plugin.setting("studioScreens", {}) || {} : {}
     readonly property var shortcuts: plugin ? Design.links(plugin.setting("localLaunchers", [])) : []
-    readonly property var design: designFor(panelOutput)
+    readonly property var design: visualDesign(designFor(panelOutput))
     function designFor(output) {
         return Design.clean(output && Design.valid(screensData["screen/"+output]) ? screensData["screen/"+output] : layoutData);
     }
@@ -64,7 +85,7 @@ PluginMain {
         saveDesign(output,d);
     }
     readonly property color accent: design.highlight || (plugin ? plugin.theme[option("accent")] : "transparent")
-    readonly property color background: design.bg || (plugin ? plugin.theme[option("background")] : "transparent")
+    readonly property color background: design.bg || (plugin ? plugin.theme[inheritTheme ? "base" : option("background")] : "transparent")
     readonly property color foreground: design.fg || (plugin ? plugin.theme.text : "transparent")
     readonly property color buttonColor: design.button || (plugin ? plugin.theme.surface0 : "transparent")
     function showSettings(fromCommand) {
@@ -80,7 +101,7 @@ PluginMain {
     property string studioStart: "arrange"
     function studio(section) {
         if (sessionLocked || !plugin) return;
-        studioStart = section === "clients" ? "clients" : "arrange";
+        studioStart = !aiOff && section === "clients" ? "clients" : "arrange";
         expanded=false;
         preferencesOpen=false;
         plugin.windows.open("studio");
@@ -424,7 +445,7 @@ PluginMain {
         panelOutput = focused ? focused.name : "";
     }
     function showPage(name, fromCommand) {
-        if (sessionLocked) return;
+        if (sessionLocked || aiOff && name==="chat") return;
         if (fromCommand) selectCommandOutput();
         keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
         hidden = false;
@@ -435,12 +456,13 @@ PluginMain {
         sync();
     }
     function showChat(fromCommand) {
+        if (aiOff) return;
         if (ai.feedback || ai.requestKey) ai.choose(ai.feedback ? ai.feedbackKey : ai.requestKey);
         showPage("chat", fromCommand);
     }
     function show(fromCommand) {
         if (fromCommand) selectCommandOutput();
-        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled);
+        const landing=Design.first(designFor(panelOutput),visiblePlayer || resumePlayer,shelfEnabled,aiOff);
         if (landing==="settings") showSettings(false);
         else if (landing==="chat") showChat(fromCommand);
         else showPage(landing,fromCommand);
@@ -464,7 +486,7 @@ PluginMain {
         function phone() { root.showPage("phone", true); return "ok"; }
         function notes() { root.showPage("notes", true); return "ok"; }
         function calendar() { root.showPage("calendar", true); return "ok"; }
-        function chat() { root.showPage("chat", true); return "ok"; }
+        function chat() { if (root.aiOff) return "disabled"; root.showPage("chat", true); return "ok"; }
         function settings() {
             if (root.sessionLocked) return "locked";
             root.showSettings(true);
@@ -477,7 +499,7 @@ PluginMain {
         }
         function status() {
             return JSON.stringify({open: root.open, expanded: root.expanded, settings: root.preferencesOpen, studio: root.plugin.windows.isOpen("studio"), playing: root.playing,
-                page: root.page, aiBusy: root.ai.busy, activity: root.ai.activity,
+                page: root.page, barModules: root.barMode ? root.barFaces.filter(f=>f && f.live).length : 0, aiDisabled:root.aiOff, aiBusy: root.ai.busy, activity: root.ai.activity,
                 hasChats: Object.values(root.ai.threads).some(rows => rows.length > 0) || Object.values(root.ai.drafts).some(text => !!text),
                 players: root.players.length, hasTitle: !!root.title, source: root.sourceName,
                 selected: !!root.selected, visiblePlayer: root.visiblePlayer, files: root.files.length, pins: root.pins.length});

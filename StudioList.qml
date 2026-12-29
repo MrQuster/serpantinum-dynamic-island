@@ -31,6 +31,7 @@ ColumnLayout {
             required property int index
             readonly property var entry: list.rows[index] || {}
             readonly property string key: entry.key || ""
+            visible: !list.studio.m.aiOff || (key !== "agent" && key !== "chat")
             readonly property real stride: height + list.spacing
             function edit(key, v) {
                 list.studio.editRow(list.kind, index, key, v);

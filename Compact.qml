@@ -30,7 +30,7 @@ RowLayout {
         Layout.minimumWidth: 0
         implicitHeight: row.u(row.controls ? 38 : 34)
         Accessible.role: Accessible.Button
-        Accessible.name: row.m.tr(row.showTrack || row.m.resumePlayer ? "expand" : "chat") + " · " + compactTitle.text
+        Accessible.name: row.m.tr(row.showTrack || row.m.resumePlayer || row.m.aiOff ? "expand" : "chat") + " · " + compactTitle.text
         Accessible.onPressAction: { row.m.panelOutput = row.outputName; row.m.show(); }
         RowLayout {
             anchors.fill: parent
@@ -172,8 +172,8 @@ RowLayout {
         id: compactArrow
         visible: (row.controls && !row.crowded && row.width >= row.u(270)) || !row.showTrack
         plugin: row.plugin
-        label: row.m.tr(row.showTrack || row.m.resumePlayer ? "expand" : "chat")
-        icon: !row.showTrack && !row.m.resumePlayer ? "󰚩" : row.atBottom ? "󰅃" : "󰅀"
+        label: row.m.tr(row.showTrack || row.m.resumePlayer || row.m.aiOff ? "expand" : "chat")
+        icon: !row.m.aiOff && !row.showTrack && !row.m.resumePlayer ? "󰚩" : row.atBottom ? "󰅃" : "󰅀"
         size: row.u(28)
         onClicked: { row.m.panelOutput = row.outputName; row.m.show(); }
     }

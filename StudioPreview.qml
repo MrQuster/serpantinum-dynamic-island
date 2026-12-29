@@ -8,7 +8,7 @@ import "Studio.js" as Design
 Rectangle {
     id: preview
     required property var studio
-    readonly property var d: studio.draft
+    readonly property var d: m.visualDesign(studio.draft)
     readonly property var theme: studio.theme
     readonly property var m: studio.m
     property bool music: true
@@ -16,9 +16,9 @@ Rectangle {
     readonly property bool expanded: studio.expandedPreview && !map
     readonly property color accent: d.highlight || theme[m.option("accent")]
     readonly property color ink: d.fg || theme.text
-    readonly property color bg: d.bg || theme[m.option("background")]
-    readonly property var tabs: d.tabs.filter(t => t.mode !== "off")
-    readonly property string home: Design.first(d, music, true)
+    readonly property color bg: d.bg || theme[m.inheritTheme ? "base" : m.option("background")]
+    readonly property var tabs: d.tabs.filter(t => (!m.aiOff || t.key!=="chat") && t.mode !== "off")
+    readonly property string home: Design.first(d, music, true, m.aiOff)
     function u(n) {
         return studio.u(n);
     }
@@ -80,8 +80,8 @@ Rectangle {
                 readonly property bool open: main && preview.expanded
                 readonly property var d: preview.d
                 readonly property string side: d.anchor === "follow" ? preview.m.option("placement") : d.anchor
-                readonly property real sx: Math.max(1, scene.width - width) / Math.max(1, scene.sw - (main ? preview.u(d.compactWidth) : strip.implicitWidth + preview.u(24)))
-                readonly property real sy: Math.max(1, scene.height - height) / Math.max(1, scene.sh - preview.u(d.compactHeight))
+                readonly property real sx: Math.max(1, scene.width - width) / Math.max(1, scene.sw - (main ? preview.u(d.designed ? d.compactWidth : 112) : strip.implicitWidth + preview.u(24)))
+                readonly property real sy: Math.max(1, scene.height - height) / Math.max(1, scene.sh - preview.u(main && !d.designed ? 34 : d.compactHeight))
                 readonly property real px: !main ? (leftSide ? d.leftX * pod.sx : scene.width - width - d.rightX * pod.sx) : side === "free" ? d.offsetX * pod.sx : side.endsWith("Left") ? 0 : side.endsWith("Right") ? scene.width - width : (scene.width - width) / 2
                 readonly property real py: !main ? (leftSide ? d.leftY : d.rightY) * pod.sy : side === "free" ? d.offsetY * pod.sy : side.startsWith("bottom") ? scene.height - height : 0
                 design: d

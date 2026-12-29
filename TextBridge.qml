@@ -50,6 +50,7 @@ Item {
         onTriggered: if (bridge.handler && !bridge.host.expanded && !bridge.engine.isOpen) bridge.handler.ocr()
     }
     function draft() {
+        if (host.aiOff) return;
         const text = done ? result : input;
         const next = (host.ai.draft ? host.ai.draft + "\n" : "") + text;
         if (next.length > 8000) { issue = "draftLong"; return; }

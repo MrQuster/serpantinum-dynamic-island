@@ -2,34 +2,18 @@
 
 import fnmatch
 import os
-import shutil
 import sqlite3
 import time
 from pathlib import Path
 
+from adapters import BINARIES, describe, locate
+
 HOME = Path.home()
-BINARIES = {
-    "codex": ("codex", "/usr/lib/chatgpt/resources/codex", "~/.local/bin/codex",
-              "~/.npm-global/bin/codex"),
-    "claude": ("claude", "~/.local/bin/claude", "~/.npm-global/bin/claude"),
-    "opencode": ("opencode", "~/.opencode/bin/opencode", "~/.local/bin/opencode"),
-    "antigravity": ("agy", "~/.local/bin/agy", "agentapi", "~/.gemini/antigravity/bin/agentapi"),
-    "gemini": ("gemini", "~/.npm-global/bin/gemini", "~/.local/bin/gemini"),
-    "ollama": ("ollama", "~/.local/bin/ollama"),
-}
 PROCESSES = {
     "codex": "codex", "chatgpt": "codex", "claude": "claude",
     "claude-code": "claude", "opencode": "opencode", "antigravity": "antigravity",
     "antigravity-app": "antigravity", "agy": "antigravity", "gemini": "gemini", "ollama": "ollama",
 }
-
-
-def locate(provider):
-    for entry in BINARIES.get(provider, ()):
-        found = shutil.which(os.path.expanduser(entry))
-        if found and os.path.isabs(found):
-            return found
-    return None
 
 
 def running():
@@ -134,8 +118,9 @@ def providers(watch=True):
                 state = "recent"
             if key == "gemini" and recent(HOME / ".gemini/tmp", "*/chats/session-*.json", now):
                 state = "recent"
-        result[key] = {"available": available, "state": state}
-        if key == "antigravity" and exe:
+        result[key] = describe(key, exe)
+        result[key]["state"] = state if not available or result[key]["available"] else "noChat"
+        if key == "antigravity" and result[key]["available"]:
             direct = os.path.basename(exe) == "agy"
             result[key]["direct"] = direct
             if not direct and not os.getenv("ANTIGRAVITY_LS_ADDRESS"):

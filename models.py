@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import selectors
+import signal
 import stat
 import subprocess
 import sys
@@ -13,6 +14,7 @@ import time
 
 from activity import BINARIES, locate
 from assistant import MODEL
+from adapters import describe
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_ROWS = 256
@@ -148,14 +150,35 @@ def ollama(exe):
             yield name, name
 
 
-def catalog(provider):
+def cli_models(exe, kind):
+    args = {"opencode":["models"],"cursor":["--list-models"],"aider":["--list-models","/","--no-check-update","--no-analytics"]}[kind]
+    with tempfile.TemporaryDirectory(prefix="island-catalog-") as cwd:
+        output = list_output([exe,*args],dict(os.environ,NO_COLOR="1",TERM="dumb"),6,cwd)
+    for line in output.splitlines():
+        line = line.strip().removeprefix("- ").strip()
+        if not line:
+            continue
+        slug = line.split()[0]
+        if kind == "cursor":
+            if " - " not in line and " – " not in line:
+                continue
+        elif "/" not in slug or len(line.split())!=1:
+            continue
+        if MODEL.fullmatch(slug):
+            yield slug, slug
+
+
+def catalog(provider, refresh=False):
     unavailable = {"models": [], "source": "unavailable"}
     if provider not in BINARIES:
         return unavailable
     exe = locate(provider)
     if not exe:
         return {"models": [], "source": "missing"}
-    if provider == "antigravity" and Path(exe).name == "agy":
+    kind = describe(provider,exe)["catalog"]
+    if kind in ("cursor", "aider") or (kind=="opencode" and refresh):
+        source, pairs = "live", cli_models(exe,kind)
+    elif provider == "antigravity" and Path(exe).name == "agy":
         source, pairs = "agy", agy_models(exe)
     elif provider == "antigravity" and Path(exe).name != "agentapi":
         return unavailable
@@ -184,5 +207,11 @@ def catalog(provider):
     return {"models": list(rows.values()), "source": source} if rows else unavailable
 
 
+def interrupted(*_):
+    # Unwind list_output and terminate its child before leaving.
+    raise SystemExit(143)
+
+
 if __name__ == "__main__":
-    print(json.dumps(catalog(sys.argv[1] if len(sys.argv) == 2 else "")))
+    signal.signal(signal.SIGTERM, interrupted)
+    print(json.dumps(catalog(sys.argv[1] if len(sys.argv)>=2 else "", sys.argv[2:]==["refresh"])))

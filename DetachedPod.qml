@@ -17,7 +17,7 @@ PluginWindow {
         left: pod.leftSide
         right: !pod.leftSide
     }
-    readonly property bool shown: d.designed && !island.expanded && !island.m.sessionLocked && strip.list.length > 0
+    readonly property bool shown: !island.docked && d.designed && !island.expanded && !island.m.sessionLocked && strip.list.length > 0
     visible: shown || background.opacity > 0
     implicitWidth: Math.min(island.screenW, strip.implicitWidth + island.u(24))
     implicitHeight: island.u(d.compactHeight)
@@ -35,7 +35,7 @@ PluginWindow {
         anchors.fill: parent
         radius: Math.min(width / 2, height / 2, pod.d.customCorners ? pod.island.u(pod.d.radius) : pod.island.corner)
         design: pod.d
-        fill: pod.d.bg || pod.plugin.theme[pod.island.m.option("background")]
+        fill: pod.d.bg || pod.plugin.theme[pod.island.m.inheritTheme ? "base" : pod.island.m.option("background")]
         opacity: pod.shown ? 1 : 0
         scale: .88 + .12 * opacity
         Behavior on opacity {
@@ -57,11 +57,25 @@ PluginWindow {
         DragHandler {
             enabled: pod.d.moveEnabled
             target: null
-            property vector2d lastDrop: Qt.vector2d(0, 0)
-            onActiveChanged: if (!active && pod.shown) {
-                const x = (pod.leftSide ? pod.margins.left : pod.margins.right) + (persistentTranslation.x - lastDrop.x) * (pod.leftSide ? 1 : -1);
-                pod.island.m.place(pod.island.outputName, pod.group, x, pod.margins.top + (persistentTranslation.y - lastDrop.y));
-                lastDrop = persistentTranslation;
+            id: drag
+            acceptedButtons: Qt.LeftButton
+            property bool armed: false
+            property vector2d delta: Qt.vector2d(0,0)
+            onActiveTranslationChanged: if (active) drag.delta = activeTranslation
+            onCanceled: armed = false
+            onActiveChanged: {
+                if (active) {
+                    delta = activeTranslation;
+                    armed = true;
+                } else {
+                    if (armed && enabled && pod.shown) {
+                        const inset = pod.leftSide ? pod.margins.left + delta.x : pod.margins.right - delta.x;
+                        const x = Math.max(0, Math.min(pod.island.screenW - pod.width, inset));
+                        const y = Math.max(0, Math.min(pod.island.screenH - pod.height, pod.margins.top + delta.y));
+                        pod.island.m.place(pod.island.outputName, pod.group, x, y);
+                    }
+                    armed = false;
+                }
             }
         }
     }

@@ -22,3 +22,20 @@ function frameOrigin(frame, width, height) {
     const y = frame.anchors.top ? frame.margins.top : height - frame.height - frame.margins.bottom;
     return {x, y};
 }
+
+// Stored free offsets refer to the resting capsule, in output-local logical
+// pixels. The anchor never depends on the shelf, track, chat or animation.
+function axis(limit, length, start) {
+    return Math.round(Math.max(0, Math.min(limit - length, start)));
+}
+function floating(x, y, idleW, idleH, areaW, areaH, frameW, w, h) {
+    const cx = axis(areaW, idleW, x) + idleW / 2;
+    const top = axis(areaH, idleH, y);
+    const bottom = top + idleH / 2 > areaH / 2;
+    const margin = axis(areaW, frameW, cx - frameW / 2);
+    return {left:margin, x:axis(frameW,w,cx - margin - w / 2),
+            y:axis(areaH,h,top + (bottom ? idleH - h : 0)), bottom};
+}
+function dropPosition(cx, top, dx, dy, idleW, idleH, areaW, areaH) {
+    return {x:axis(areaW,idleW,cx + dx - idleW/2), y:axis(areaH,idleH,top + dy)};
+}

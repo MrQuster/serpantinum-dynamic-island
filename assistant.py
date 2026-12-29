@@ -18,6 +18,8 @@ import tempfile
 import time
 
 from activity import BINARIES, locate, providers
+from adapters import CLIENTS, describe
+import api_bridge
 
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:+/@#-]{0,127}")
 LIMIT = 64000
@@ -49,7 +51,7 @@ def monitor(watch):
     while True:
         state = providers(watch)
         if state != previous:
-            emit("providers", data=state)
+            emit("providers", data={k:v for k,v in state.items() if v["installed"]}, services=api_bridge.templates())
             previous = state
         if not watch:
             return
@@ -63,7 +65,8 @@ def validate(request):
     model = request.get("model", "")
     history = request.get("history", [])
     prompt = request.get("prompt")
-    if (not isinstance(key, str) or key not in BINARIES
+    remote = isinstance(key, str) and api_bridge.IDENT.fullmatch(key)
+    if (not isinstance(key, str) or not remote and (key not in CLIENTS or not CLIENTS[key].chat)
             or not isinstance(model, str) or (model and not MODEL.fullmatch(model))
             or not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000
             or BAD_TEXT.search(prompt) or not isinstance(history, list) or len(history) > 12):
@@ -74,7 +77,7 @@ def validate(request):
                 or BAD_TEXT.search(turn["text"])):
             raise RequestError("invalid")
     access = request.get("access", "chat")
-    if access not in ("chat", "auto", "full") or (key == "ollama" and access != "chat"):
+    if access not in ("chat", "auto", "full") or ((remote or not CLIENTS[key].access) and access != "chat"):
         raise RequestError("invalid")
     if access == "full" and request.get("confirmedFull") is not True:
         raise RequestError("invalid")
@@ -98,7 +101,7 @@ def transcript(history, prompt):
 def options(request, cwd):
     key, model, history, prompt = validate(request)
     exe = locate(key)
-    if not exe:
+    if not exe or not describe(key,exe)["available"]:
         raise RequestError("missing")
     env = dict(os.environ, NO_COLOR="1", TERM="dumb")
     # Avoid accidentally joining the caller's own interactive session.
@@ -174,6 +177,10 @@ def options(request, cwd):
             args.append("--model=" + model)
         args.append("Dynamic Island\n" + prompt)
         data = ""
+    elif key == "aider":
+        args += ["--chat-mode","ask","--message-file","/dev/stdin","--no-git","--no-stream",
+                 "--no-pretty","--no-check-update","--no-analytics","--no-suggest-shell-commands",
+                 "--chat-history-file",os.devnull,"--input-history-file",os.devnull,*choice]
     elif key == "ollama":
         # Enumerate already installed local models. Never auto-pull a model.
         env["OLLAMA_HOST"] = "127.0.0.1:11434"
@@ -236,6 +243,13 @@ class Response:
         emit("replace" if replace else "text", text=value)
 
     def line(self, value):
+        if self.provider == "aider":
+            # Plain CLI output can include startup diagnostics. Never stream it
+            # before we know the command succeeded.
+            self.buffer = getattr(self, "buffer", "") + value + "\n"
+            if len(self.buffer) > LIMIT:
+                raise RequestError("longAnswer")
+            return
         try:
             event = json.loads(value)
         except (ValueError, RecursionError):
@@ -392,11 +406,17 @@ def exchange(child, response, payload):
     status = child.wait(timeout=max(0.1, deadline - time.monotonic()))
     if status or response.error:
         raise RequestError(response.error or classify(stderr.decode(errors="replace")))
+    if response.provider == "aider":
+        output = getattr(response, "buffer", "").strip()
+        if any(secret in output for name, secret in os.environ.items()
+               if name.upper().endswith(("_KEY","_TOKEN","_SECRET")) and len(secret) >= 8):
+            raise RequestError("failed")
+        response.append(output)
     if response.provider == "antigravity":
         emit("handoff")
     elif not response.text.strip():
         raise RequestError("empty")
-    elif response.provider != "ollama" and not response.completed:
+    elif response.provider not in ("ollama","aider") and not response.completed:
         # A clean EOF can truncate a JSONL stream between complete frames.
         # The private Ollama worker validates its own final done=true record.
         raise RequestError("failed")
@@ -439,6 +459,19 @@ def working_directory(request):
 
 
 def chat(request):
+    key, model, history, prompt = validate(request)
+    if api_bridge.IDENT.fullmatch(key):
+        cfg = request.get("connection")
+        if not isinstance(cfg, dict) or cfg.get("id") != key:
+            raise RequestError("invalid")
+        try:
+            api_bridge.Client(cfg).chat(model,history,prompt,lambda part: emit("text",text=part))
+        except (Stopped, BrokenPipeError):
+            raise
+        except Exception as exc:
+            raise RequestError(api_bridge.error_code(exc)) from None
+        emit("done")
+        return
     with working_directory(request) as cwd:
         key, args, env, data = options(request, cwd)
         child = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.PIPE,

@@ -4,6 +4,14 @@ import "../Studio.js" as Design
 
 TestCase {
     name: "Studio"
+    function test_ai_opt_out_preserves_layout() {
+        const d=Design.clean({home:"chat"});
+        const before=JSON.stringify(d);
+        compare(Design.first(d,false,false,false),"chat");
+        verify(Design.first(d,false,false,true)!=="chat");
+        compare(JSON.stringify(d),before);
+        compare(Design.first(d,false,false,false),"chat");
+    }
     function test_resetEachPageIndependently() {
         const saved = Design.clean({designed:true, home:"notes", labels:"always",
             click:"none", moveEnabled:false, customSize:true, panelHeight:700,

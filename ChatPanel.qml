@@ -12,6 +12,9 @@ ColumnLayout {
     readonly property var ai: m.ai
     readonly property var api: m.plugin
     readonly property string issue: !ai.allowed ? "blockedHint" : ai.monitorError ? "ai_" + ai.monitorError :
+        !ai.present ? (ai.scanned ? (ai.selectable.length ? "chooseAI" : "noClients") : "checking") :
+        ai.apiSelected && !ai.model ? "manualModel" :
+        ai.clientState(ai.provider)==="noChat" ? "noChat" :
         !ai.online && ai.provider !== "ollama" ? "networkHint" :
         ai.clientState(ai.provider) === "needsAgy" ? "ai_needsAgy" :
         ai.clientState(ai.provider) === "missing" ? "missingHint" : ""
@@ -140,7 +143,7 @@ ColumnLayout {
             enabled: !chat.ai.busy && !chat.choosingAccess
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: (chat.ai.model ? Chat.shortNames[chat.ai.provider] : Chat.names[chat.ai.provider]) + " · " + (chat.ai.model || chat.m.tr("autoModel"))
+            text: chat.ai.name(chat.ai.provider,!!chat.ai.model) + (chat.ai.present ? " · " + (chat.ai.model || chat.m.tr("autoModel")) : "")
             maxTextWidth: Math.max(chat.u(80), width - chat.u(56))
             icon: chat.picking ? "󰅃" : "󰅀"
             accentColor: chat.api.theme.surface0
@@ -202,7 +205,7 @@ ColumnLayout {
             visible: !chat.picking && !chat.choosingAccess && !chat.ai.busy && chat.ai.activity.some(key => key !== chat.ai.provider)
             readonly property string other: chat.ai.activity.find(key => key !== chat.ai.provider) || ""
             icon: "󰚩"
-            text: other ? Chat.names[other] + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
+            text: other ? chat.ai.name(other) + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
             Layout.fillWidth: true
             accentColor: chat.api.theme.surface0
             textColor: chat.m.accent
@@ -237,7 +240,7 @@ ColumnLayout {
                 }
                 PluginText {
                     Layout.fillWidth: true
-                    text: Chat.names[chat.ai.provider] + " · " + chat.m.tr(chat.ai.clientState(chat.ai.provider))
+                    text: chat.ai.present ? chat.ai.name(chat.ai.provider) + " · " + chat.m.tr(chat.ai.clientState(chat.ai.provider)) : chat.m.tr("chat")
                     horizontalAlignment: Text.AlignHCenter
                     font.weight: Font.DemiBold
                     color: chat.m.foreground

@@ -13,7 +13,10 @@ IslandWindow {
     id: root
     readonly property var m: plugin.main
     readonly property string outputName: screen ? screen.name : ""
-    readonly property var d: m.designFor(outputName)
+    readonly property var d: m.visualDesign(m.designFor(outputName))
+    readonly property var barFace: m.barFor(outputName)
+    readonly property bool docked: !!barFace
+    readonly property bool suppressed: docked && !expanded
     readonly property bool customized: d.designed
     function activatePart(key) {
         if (key==="files") { revealed=true; return; }
@@ -31,7 +34,7 @@ IslandWindow {
     readonly property bool configuring: m.preferencesOpen && expanded
     readonly property bool toolsOpen: expanded && !configuring && m.page !== "player"
     readonly property bool incoming: dropZone.containsDrag && !m.dragging && dropZone.enabled
-    readonly property bool shelfOpen: m.shelfEnabled && !configuring && (incoming || revealed)
+    readonly property bool shelfOpen: m.shelfEnabled && !configuring && (incoming || revealed || docked && expanded && m.hasFiles)
     readonly property bool showTrack: m.playerPanel
     readonly property bool showBars: showTrack && !configuring && !toolsOpen && m.playing && m.audioAllowed && m.option("spectrum")
     readonly property bool brief: !configuring && !!m.hud.kind
@@ -40,9 +43,9 @@ IslandWindow {
     readonly property bool small: !customized && !expanded && !showTrack && !brief && !shelfOpen && !activityOnly
     readonly property bool clockEnabled: !!m.option("idleClock") && !!m.option("idleHandle")
     readonly property bool compact: !expanded && !small && !solo && !activityOnly
-    readonly property string placement: d.anchor==="follow" ? m.option("placement") : d.anchor
+    readonly property string placement: docked ? barFace.popupSide : d.anchor==="follow" ? m.option("placement") : d.anchor
     readonly property bool free: placement==="free"
-    readonly property bool bottom: placement.startsWith("bottom")
+    readonly property bool bottom: free ? floating.bottom : placement.startsWith("bottom")
     readonly property bool left: placement.endsWith("Left")
     readonly property bool right: placement.endsWith("Right")
     readonly property int screenW: screen && screen.width > 0 ? screen.width : u(1024)
@@ -123,18 +126,39 @@ IslandWindow {
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
-        top: !root.bottom
-        bottom: root.bottom
+        top: root.free || !root.bottom
+        bottom: root.free || root.bottom
         left: root.left || root.free
         right: root.right
     }
     margins {
-        top: root.bottom ? 0 : root.free ? Math.min(root.d.offsetY, Math.max(0, root.screenH - root.targetHeight)) : root.gap
-        bottom: root.bottom ? root.gap : 0
-        left: root.free ? Math.min(root.d.offsetX, Math.max(0, root.screenW - root.targetWidth)) : root.left ? root.gap : 0
+        top: root.free || root.bottom ? 0 : root.gap
+        bottom: root.bottom && !root.free ? root.gap : 0
+        left: root.free ? root.floating.left : root.left ? root.gap : 0
         right: root.right ? root.gap : 0
     }
 
+    // A non-interactive landing guide follows the drag. Moving the input
+    // surface mid-gesture would feed its own displacement back into Qt.
+    PluginWindow {
+        plugin: root.plugin
+        screen: root.screen
+        visible: moveIsland.active && !root.m.sessionLocked
+        anchors { top: true; left: true }
+        layer: "overlay"
+        mask: Region {}
+        implicitWidth: root.idleW
+        implicitHeight: root.idleH
+        margins.left: moveIsland.drop.x
+        margins.top: moveIsland.drop.y
+        Rectangle {
+            anchors.fill: parent
+            radius: height/2
+            color: root.m.accent
+            opacity: 0.78
+            PluginIcon { anchors.centerIn: parent; text: "󰆾"; color: root.plugin.theme.crust }
+        }
+    }
     OutsideClick {
         island: root
         capsule: shell
@@ -148,15 +172,25 @@ IslandWindow {
     // Resizing a centered layer surface moves its origin a frame before Qt
     // receives the new geometry on some compositors. Reserve the usual panel
     // footprint once. The idle input mask only covers the visible capsule.
-    readonly property int panelFootprint: Math.max(panelWidth,u(460))
+    readonly property int idleW: Math.min(maxWidth, u(customized ? d.compactWidth : 112))
+    readonly property int idleH: u(customized ? d.compactHeight : 34)
+    readonly property int panelFootprint: Math.min(maxWidth, u(Math.max(500, d.customSize ? d.panelWidth : 0,
+        (customized || d.customSize ? d.compactWidth : m.option("islandWidth")) + 260)))
+    readonly property var floating: Metrics.floating(d.offsetX, d.offsetY, idleW, idleH,
+        screenW, height || screenH, panelFootprint, shell.width, shell.height)
     property real reserveHeight: 0
     property size frameSize: Qt.size(0, 0)
     readonly property int corner: d.customCorners ? u(d.radius) : m.option("shape") === "theme" ? plugin.theme.borderRadius
         : m.option("shape") === "soft" ? u(12) : u(shelfOpen || expanded || (brief && !solo) ? 25 : 32)
     property real frameCorner: 0
-    implicitWidth: animated && !free ? Math.min(maxWidth, Math.max(panelFootprint, targetWidth)) : targetWidth
-    implicitHeight: animated && !free ? Math.min(metrics.height, Math.max(u(500), reserveHeight)) : targetHeight
-    mask: Region { item: shell; radius: shell.radius }
+    implicitWidth: panelFootprint
+    implicitHeight: Math.min(metrics.height, Math.max(u(500), animated ? reserveHeight : targetHeight))
+    mask: Region {
+        x: shell.x; y: shell.y
+        width: root.suppressed ? 0 : shell.width
+        height: root.suppressed ? 0 : shell.height
+        radius: shell.radius
+    }
     function snap() {
         resizeMotion.stop();
         frameSize = Qt.size(targetWidth, targetHeight);
@@ -240,7 +274,7 @@ IslandWindow {
     Timer {
         id: linger
         interval: root.m.option("lingerMs")
-        onTriggered: if (!hover.hovered && !root.incoming && !root.m.dragging) root.revealed = false
+        onTriggered: if (!hover.hovered && !moveIsland.active && !root.incoming && !root.m.dragging) root.revealed = false
     }
     Connections {
         target: root.m
@@ -267,10 +301,11 @@ IslandWindow {
 
     Rectangle {
         id: shell
-        width: root.animated ? Math.min(root.maxWidth, root.frameSize.width) : root.targetWidth
-        height: root.animated ? Math.min(root.metrics.height, root.frameSize.height) : root.targetHeight
-        x: root.free || root.left ? 0 : root.right ? parent.width - width : Math.round((parent.width - width) / 2)
-        y: root.bottom ? parent.height - height : 0
+        visible: !root.suppressed
+        width: Math.min(parent.width, root.animated ? root.frameSize.width : root.targetWidth)
+        height: Math.min(parent.height, root.animated ? root.frameSize.height : root.targetHeight)
+        x: root.free ? root.floating.x : root.left ? 0 : root.right ? parent.width - width : Math.round((parent.width - width) / 2)
+        y: root.free ? root.floating.y : root.bottom ? parent.height - height : 0
         radius: Math.min(width / 2, height / 2, root.animated ? root.frameCorner : root.corner)
         color: "transparent"
         property real extra: rail.implicitWidth > 0 ? rail.implicitWidth + root.u(6) : 0
@@ -285,8 +320,8 @@ IslandWindow {
                 enabled: root.ms > 0
                 NumberAnimation { duration: Math.min(150, root.ms); easing.type: Easing.OutQuint }
             }
-            design: root.configuring ? {opacity:100, frost:0} : root.d
-            fill: root.configuring ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
+            design: root.configuring && !root.m.inheritTheme ? {opacity:100, frost:0} : root.d
+            fill: root.configuring || root.m.inheritTheme ? root.plugin.theme.base : root.d.bg || root.plugin.theme[root.m.option("background")]
         }
         TapHandler {
             enabled: !root.expanded && root.m.option("gestures")
@@ -317,20 +352,35 @@ IslandWindow {
                 && (!press.active || shell.inHeader(press.point.pressPosition))
             acceptedButtons: Qt.LeftButton
             target: null
-            property vector2d lastDrop: Qt.vector2d(0, 0)
             dragThreshold: root.u(9)
             property point origin
+            property bool armed: false
+            property string output
+            property vector2d delta: Qt.vector2d(0,0)
+            readonly property var drop: Metrics.dropPosition(origin.x,origin.y,delta.x,delta.y,
+                root.idleW,root.idleH,root.screenW,root.free ? root.height : root.screenH)
+            onActiveTranslationChanged: if (active) moveIsland.delta = activeTranslation
+            onCanceled: armed = false
             onActiveChanged: {
                 if (active) {
                     clockClick.stop();
                     reveal.stop();
-                    origin=Qt.point(root.free ? root.margins.left : root.left ? root.gap : root.right ?
-                        root.screenW-root.gap-shell.width : (root.screenW-shell.width)/2,
-                        root.free ? root.margins.top : root.bottom ? root.screenH-shell.height-root.gap : root.gap);
-                } else if(enabled) {
-                    root.m.place(root.outputName,"center",Math.min(root.screenW-shell.width,origin.x+(persistentTranslation.x - lastDrop.x)),
-                        Math.min(root.screenH-shell.height,origin.y+(persistentTranslation.y - lastDrop.y)));
-                    lastDrop = persistentTranslation;
+                    linger.stop();
+                    output = root.outputName;
+                    const frame = Metrics.frameOrigin(root, root.screenW, root.screenH);
+                    const cx = root.free ? Metrics.axis(root.screenW,root.idleW,root.d.offsetX) + root.idleW/2
+                        : root.left ? root.gap + root.idleW/2 : root.right ? root.screenW - root.gap - root.idleW/2
+                        : frame.x + shell.x + shell.width/2;
+                    origin = Qt.point(cx,
+                        frame.y + shell.y + (root.bottom ? shell.height - root.idleH : 0));
+                    delta = activeTranslation;
+                    armed = true;
+                } else {
+                    if (armed && enabled && output === root.outputName && !root.m.sessionLocked) {
+                        root.revealed = false;
+                        root.m.place(output,"center",drop.x,drop.y);
+                    }
+                    armed = false;
                 }
             }
         }
@@ -422,7 +472,7 @@ IslandWindow {
             width: Math.max(1, Math.min(root.mainWidth - 2, root.u(root.m.hasFiles ? 118 : 96)))
             Accessible.role: Accessible.Button
             Accessible.name: (root.clockEnabled ? clockText.text + " · " : "")
-                + root.m.tr(root.m.resumePlayer ? "expand" : "chat")
+                + root.m.tr(root.m.resumePlayer || root.m.aiOff ? "expand" : "chat")
             Accessible.onPressAction: { root.m.panelOutput = root.outputName; root.m.show(); }
             Row {
                 anchors.centerIn: parent

@@ -21,7 +21,8 @@ Row {
         width: rail.u(value ? (value.includes(":") ? 104 : 78) : 36)
         height: rail.u(34)
         radius: height / 2
-        color: area.containsMouse ? rail.m.plugin.theme.surface0 : rail.m.background
+        color: Qt.alpha(area.containsMouse ? rail.m.plugin.theme.surface0 : rail.m.background,
+                        rail.m.design.opacity/100)
         Accessible.role: Accessible.Button
         Accessible.name: label + " " + value
         function open() {

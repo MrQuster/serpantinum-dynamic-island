@@ -1,14 +1,9 @@
 .pragma library
 
-const ids = ["codex", "claude", "opencode", "antigravity", "gemini", "ollama"]
-const names = {
-    codex: "ChatGPT · Codex", claude: "Claude Code", opencode: "OpenCode",
-    antigravity: "Antigravity", gemini: "Gemini CLI", ollama: "Ollama"
-}
-const shortNames = {
-    codex: "ChatGPT", claude: "Claude", opencode: "OpenCode",
-    antigravity: "Antigravity", gemini: "Gemini", ollama: "Ollama"
-}
+// Legacy history may be loaded before the first discovery cycle.
+const legacyThreads = ["codex","claude","opencode","antigravity","gemini","ollama","aider"]
+function isApi(key) { return /^api_[a-f0-9]{32}$/.test(key); }
+function clientId(key) { return /^[a-z][a-z0-9_-]{0,47}$/.test(key) && key !== "constructor"; }
 // A legacy manually typed display name is not a CLI model id.
 function modelId(provider, model) {
     if (!modelValid(model)) return "";
@@ -54,7 +49,7 @@ function history(rows) {
 function activity(providers, requestKey) {
     const result = requestKey ? [requestKey] : [];
     for (const state of ["busy", "recent"]) {
-        for (const key of ids) {
+        for (const key of Object.keys(providers)) {
             if (key !== requestKey && providers[key] && providers[key].state === state)
                 result.push(key);
         }
@@ -64,12 +59,14 @@ function activity(providers, requestKey) {
 
 // Only completed turns and explicit drafts can be restored. Keep a bounded
 // set of recent model conversations and never treat file contents as commands.
-function snapshot(data) {
+function snapshot(data, registered) {
     const threads = {}, drafts = {};
     let budget = 900000;
     function valid(key) {
         const slash = key.indexOf("/");
-        return slash > 0 && ids.includes(key.slice(0, slash)) && modelValid(key.slice(slash + 1));
+        const client = key.slice(0,slash);
+        return slash > 0 && (legacyThreads.includes(client) || isApi(client) ||
+            (registered && registered.includes(client))) && modelValid(key.slice(slash+1));
     }
     if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("history");
     for (const key of Object.keys(data.drafts || {}).filter(valid).slice(-16)) {

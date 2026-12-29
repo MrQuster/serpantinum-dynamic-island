@@ -118,8 +118,8 @@ function visibleTab(t,playing,files,notice,active) {
     if(t.key==="player") return playing || t.mode==="always";
     return t.key!=="phone" || files || active==="phone" || t.mode==="always";
 }
-function first(d,playing,files) {
-    const keys=d.tabs.filter(t=>visibleTab(t,playing,files,false,"")).map(t=>t.key);
+function first(d,playing,files,aiOff) {
+    const keys=d.tabs.filter(t=>(!aiOff || t.key!=="chat") && visibleTab(t,playing,files,false,"")).map(t=>t.key);
     if(keys.includes(d.home)) return d.home;
     if(playing && keys.includes("player")) return "player";
     return keys.includes("chat")?"chat":keys[0]||"settings";

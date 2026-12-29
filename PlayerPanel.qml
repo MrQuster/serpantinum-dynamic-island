@@ -77,7 +77,7 @@ ColumnLayout {
             onClicked: root.m.back()
         }
         Repeater {
-            model: root.m.design.tabs.concat(root.m.shortcuts)
+            model: root.m.design.tabs.filter(t=>!root.m.aiOff || t.key!=="chat").concat(root.m.shortcuts)
             PluginButton {
                 id: pageButton
                 required property var modelData
@@ -199,7 +199,7 @@ ColumnLayout {
             onLoaded: if (root.m.keyboardRequest) Qt.callLater(root.focusInput)
             objectName: "islandToolLoader"
             Layout.fillWidth: true
-            active: root.tools && root.panelExpanded
+            active: root.tools && root.panelExpanded && !(root.m.aiOff && root.m.page==="chat")
             visible: active
             sourceComponent: root.m.page === "timer" ? clockView :
                 root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
