@@ -446,5 +446,7 @@
   "taskError": "Falha",
   "compactPadding": "Margem da cápsula",
   "panelPadding": "Margem do painel",
-  "resetConfirm": "Redefinir esta seção?"
+  "resetConfirm": "Redefinir esta seção?",
+  "taskReadOnly": "Apenas leitura · O cliente externo gere esta conversa.",
+  "taskNoHistory": "O histórico desta tarefa não está disponível."
 }

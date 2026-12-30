@@ -446,5 +446,7 @@
   "taskError": "실패",
   "compactPadding": "캡슐 안쪽 여백",
   "panelPadding": "패널 안쪽 여백",
-  "resetConfirm": "이 섹션을 초기화할까요?"
+  "resetConfirm": "이 섹션을 초기화할까요?",
+  "taskReadOnly": "읽기 전용 · 외부 클라이언트에서 관리하는 대화입니다.",
+  "taskNoHistory": "이 작업의 기록을 볼 수 없습니다."
 }

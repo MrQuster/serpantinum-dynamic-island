@@ -446,5 +446,7 @@
   "taskError": "Xəta",
   "compactPadding": "Kapsulun daxili boşluğu",
   "panelPadding": "Panelin daxili boşluğu",
-  "resetConfirm": "Bu bölmə sıfırlansın?"
+  "resetConfirm": "Bu bölmə sıfırlansın?",
+  "taskReadOnly": "Yalnız oxumaq üçün · Söhbəti xarici tətbiq idarə edir.",
+  "taskNoHistory": "Bu tapşırığın tarixçəsi əlçatan deyil."
 }

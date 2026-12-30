@@ -446,5 +446,7 @@
   "taskError": "Başarısız",
   "compactPadding": "Kapsül iç boşluğu",
   "panelPadding": "Panel iç boşluğu",
-  "resetConfirm": "Bu bölüm sıfırlansın mı?"
+  "resetConfirm": "Bu bölüm sıfırlansın mı?",
+  "taskReadOnly": "Salt okunur · Bu konuşmayı harici istemci yönetiyor.",
+  "taskNoHistory": "Bu görevin geçmişine erişilemiyor."
 }

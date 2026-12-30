@@ -446,5 +446,7 @@
   "taskError": "Errore",
   "compactPadding": "Spazio nella capsula",
   "panelPadding": "Spazio nel pannello",
-  "resetConfirm": "Reimpostare questa sezione?"
+  "resetConfirm": "Reimpostare questa sezione?",
+  "taskReadOnly": "Sola lettura · La conversazione è gestita dal client esterno.",
+  "taskNoHistory": "La cronologia di questa attività non è disponibile."
 }

@@ -26,5 +26,7 @@ function order(rows, preferred) {
         if (r.state==="paused") return 5;
         return r.source===preferred ? 2 : r.percent>=0 ? 3 : 4;
     }
-    return rows.slice().sort((a,b)=>rank(a)-rank(b));
+    // Qt's JS sort can permute equal entries while the pointer is down.
+    return rows.map((row,index)=>({row,index})).sort((a,b)=>
+        rank(a.row)-rank(b.row) || a.index-b.index).map(entry=>entry.row);
 }

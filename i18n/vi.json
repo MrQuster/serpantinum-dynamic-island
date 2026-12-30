@@ -446,5 +446,7 @@
   "taskError": "Thất bại",
   "compactPadding": "Lề trong viên nang",
   "panelPadding": "Lề trong bảng",
-  "resetConfirm": "Đặt lại phần này?"
+  "resetConfirm": "Đặt lại phần này?",
+  "taskReadOnly": "Chỉ đọc · Ứng dụng bên ngoài quản lý cuộc trò chuyện này.",
+  "taskNoHistory": "Không có lịch sử cho tác vụ này."
 }

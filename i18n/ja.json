@@ -446,5 +446,7 @@
   "taskError": "失敗",
   "compactPadding": "カプセルの余白",
   "panelPadding": "パネルの余白",
-  "resetConfirm": "このセクションをリセットしますか？"
+  "resetConfirm": "このセクションをリセットしますか？",
+  "taskReadOnly": "読み取り専用 · この会話は外部クライアントで管理されています。",
+  "taskNoHistory": "このタスクの履歴は利用できません。"
 }

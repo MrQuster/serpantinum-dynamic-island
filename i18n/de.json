@@ -446,5 +446,7 @@
   "taskError": "Fehlgeschlagen",
   "compactPadding": "Kapsel-Innenabstand",
   "panelPadding": "Panel-Innenabstand",
-  "resetConfirm": "Abschnitt zurücksetzen?"
+  "resetConfirm": "Abschnitt zurücksetzen?",
+  "taskReadOnly": "Nur Lesen · Der externe Client verwaltet diesen Chat.",
+  "taskNoHistory": "Der Verlauf dieser Aufgabe ist nicht verfügbar."
 }

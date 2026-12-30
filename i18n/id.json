@@ -446,5 +446,7 @@
   "taskError": "Gagal",
   "compactPadding": "Jarak dalam kapsul",
   "panelPadding": "Jarak dalam panel",
-  "resetConfirm": "Setel ulang bagian ini?"
+  "resetConfirm": "Setel ulang bagian ini?",
+  "taskReadOnly": "Hanya baca · Percakapan ini dikelola oleh aplikasi lain.",
+  "taskNoHistory": "Riwayat tugas ini tidak tersedia."
 }

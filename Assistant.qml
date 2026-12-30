@@ -97,6 +97,38 @@ Item {
     property string feedbackBrand: ""
     property string feedbackName: ""
     property string feedbackKey: ""
+    property string feedbackThread: ""
+    // Local task links refer to the exact chat, even after a model switch.
+    // A new chat detaches the old one instead of erasing a running request.
+    property int archiveSerial: 0
+    signal threadMoved(string before, string after)
+    function moveThread(before, after) {
+        const next = Object.assign({}, threads), saved = Object.assign({}, drafts);
+        if (next[before]) next[after] = next[before];
+        if (saved[before]) saved[after] = saved[before];
+        delete next[before];
+        delete saved[before];
+        if (requestThread === before) requestThread = after;
+        if (feedbackThread === before) feedbackThread = after;
+        threads = next;
+        drafts = saved;
+        threadMoved(before, after);
+    }
+    function dropArchive(key) {
+        if (!key || key[0]!=="~" || key===requestThread) return;
+        const next=Object.assign({},threads), saved=Object.assign({},drafts);
+        delete next[key];
+        delete saved[key];
+        threads=next;
+        drafts=saved;
+    }
+    function freshChat() {
+        if (rows.length || draft || current) {
+            // These temporary keys cannot be model IDs or saved to disk.
+            moveThread(thread, "~" + (++archiveSerial));
+        }
+        resetInput();
+    }
     property string monitorError: ""
     property bool cancelled: false
     property bool completed: false
@@ -104,6 +136,9 @@ Item {
     signal scrolled()
     signal resetInput()
 
+    function workState(key) {
+        return key === requestKey ? "busy" : providers[key]?.activity || clientState(key);
+    }
     function clientState(key) {
         if (requestKey === key) return "busy";
         if (!allowed) return "blocked";
@@ -128,6 +163,7 @@ Item {
     }
     function clear() {
         if (current) return;
+        threadMoved(thread, "");
         updateRows(thread, []);
         saveDraft("");
         resetInput();
@@ -187,6 +223,7 @@ Item {
             feedbackBrand = brand(requestKey);
             feedbackName = name(requestKey,true);
             feedbackKey = requestKey;
+            feedbackThread = requestThread;
             feedback = code === "done" || code === "handoff" ? code : "failed";
             dismiss.restart();
         }

@@ -446,5 +446,7 @@
   "taskError": "Échec",
   "compactPadding": "Marge de la capsule",
   "panelPadding": "Marge du panneau",
-  "resetConfirm": "Réinitialiser cette section ?"
+  "resetConfirm": "Réinitialiser cette section ?",
+  "taskReadOnly": "Lecture seule · Cette conversation est gérée par le client externe.",
+  "taskNoHistory": "L’historique de cette tâche est indisponible."
 }

@@ -446,5 +446,7 @@
   "taskError": "Błąd",
   "compactPadding": "Odstęp w kapsule",
   "panelPadding": "Odstęp w panelu",
-  "resetConfirm": "Zresetować tę sekcję?"
+  "resetConfirm": "Zresetować tę sekcję?",
+  "taskReadOnly": "Tylko do odczytu · Tą rozmową zarządza zewnętrzny klient.",
+  "taskNoHistory": "Historia tego zadania jest niedostępna."
 }

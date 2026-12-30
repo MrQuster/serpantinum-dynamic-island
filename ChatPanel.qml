@@ -219,7 +219,7 @@ ColumnLayout {
                 ink: chat.m.foreground
             }
             maxTextWidth: Math.max(1,width-chat.u(64))
-            text: other ? chat.ai.name(other) + " · " + chat.m.tr(chat.ai.clientState(other)) : ""
+            text: other ? chat.ai.name(other) + " · " + chat.m.tr(chat.ai.workState(other)) : ""
             Layout.fillWidth: true
             accentColor: chat.api.theme.surface0
             textColor: chat.m.accent

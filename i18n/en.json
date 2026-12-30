@@ -446,5 +446,7 @@
   "taskError": "Failed",
   "compactPadding": "Compact padding",
   "panelPadding": "Panel padding",
-  "resetConfirm": "Reset this section?"
+  "resetConfirm": "Reset this section?",
+  "taskReadOnly": "Read only · This conversation is managed by the external client.",
+  "taskNoHistory": "No history available for this task."
 }

@@ -4,6 +4,20 @@ import "Chat.js" as Chat
 TestCase {
     id: h
     name: "ChatRequestIsolation"
+    width: 420; height: 520
+    property var live: feed
+    property color buttonColor: "#333333"
+    function canOpen(name) { return !aiOff; }
+    function showPage(name) { page=name; return true; }
+    LiveTasks { id:feed; host:h }
+    Loader {
+        id: tasks
+        active: h.expanded && h.page==="tasks"
+        width: 390
+        sourceComponent: LivePanel { m:h; limit:460 }
+    }
+    AgentBadge { id: badge; m:h; outputName:"one"; y:460 }
+    LiveProgress { id:bar; width:120; height:4; y:504; ms:h.motionMs; task:feed.first; tint:"red" }
     visible: true
     when: windowShown
     property bool ready: true
@@ -19,7 +33,7 @@ TestCase {
     property var plugin: h
     property var permissions: h
     property string path: "/synthetic"
-    property var theme: ({borderRadius:10,surface0:"#333333",surface1:"#444444",text:"#ffffff",subtext0:"#bbbbbb",red:"#ff3333",green:"#22ff22",crust:"#111111",fontFamily:"sans-serif"})
+    property var theme: ({borderRadius:10,surface0:"#333333",surface1:"#444444",peach:"#dddddd",subtext1:"#bbbbbb",text:"#ffffff",subtext0:"#bbbbbb",red:"#ff3333",green:"#22ff22",crust:"#111111",fontFamily:"sans-serif"})
     property color accent: "#4455cc"
     property color secondary: "#cccccc"
     property color foreground: "#ffffff"
@@ -35,7 +49,7 @@ TestCase {
     function has(key) { return key === "network" ? networkOk : execOk; }
     function setting(k,d) { return settings[k] === undefined ? d : settings[k]; }
     function setSetting(k,v) { const n=Object.assign({},settings); n[k]=v; settings=n; }
-    function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:k==="liveActivities"; }
+    function option(k) { return k==="provider"?setting("provider","codex"):k==="aiWatch"?watchOn:(k==="liveActivities"||k==="aiIndicator"); }
     property var queries: []
     function exec(args,cb) {
         cb(0,JSON.stringify({event:"providers",data:{codex:{available:true,state:"ready"},claude:{available:true,state:"ready"},ollama:{available:true,state:"ready"},antigravity:{available:true,state:"ready"}}})); }
@@ -44,15 +58,15 @@ TestCase {
         host:h
         onModelJobChanged: if (modelJob) h.queries.push({key:modelJob.command[3],callback:modelJob.complete,job:modelJob})
     }
-    ChatPanel { id: panel; m:h; limit:480; width:380 }
+    ChatPanel { id: panel; visible:h.page==="chat"; m:h; limit:480; width:380 }
     function cleanup() {
         const proc=findChild(ai,"chat");
         if (ai.busy) ai.cancel();
         if (proc.running) finishProc(proc);
     }
     function init() {
-        aiOff=false; watchOn=false; panel.picking=false; panel.dismissAccess(); queries=[]; ai.clearModels();
-        expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled();
+        page="chat"; sessionLocked=false; motionMs=0; feed.savedLinks=[]; ai.feedback=""; aiOff=false; watchOn=false; panel.picking=false; panel.dismissAccess(); queries=[]; ai.clearModels();
+        expanded=true; networkOk=true; execOk=true; settings={}; ai.threads={}; ai.drafts={}; ai.checkInstalled(); wait(1);
     }
     function finishProc(proc) { proc.running=false; proc.exited(0,0); }
     function frames(proc,serial,records) {
@@ -352,7 +366,7 @@ TestCase {
         motionMs=150;
         list.scroll(0,-120);
         list.scroll(0,-120);
-        wait(240);
+        tryVerify(()=>Math.abs(list.contentY-list.originY-140)<1,1200);
         verify(Math.abs(list.contentY-list.originY-140)<1);
         list.scroll(-4,0);
         compare(Math.round(list.contentY-list.originY),144);
@@ -435,5 +449,101 @@ TestCase {
         finishProc(proc);
         verify(!ai.busy && !ai.feedback && !ai.active);
         aiOff=false;
+    }
+
+    function startFeed() {
+        page="tasks"; watchOn=true;
+        ai.providers={codex:{installed:true,available:true,state:"busy",sessions:["abc111","abc222"]},
+            antigravity:{installed:true,available:false,state:"noChat",activity:"busy",sessions:["ag1"]},
+            gemini:{installed:true,available:true,state:"recent"}};
+    }
+    function test_indicators() {
+        startFeed(); motionMs=150;
+        compare(feed.agents.length,4);
+        verify(bar.visible && bar.moving && badge.working);
+        tryVerify(()=>bar.children[0].phase>0.05);
+        ai.providers={antigravity:ai.providers.antigravity};
+        compare(ai.primary,"antigravity"); compare(ai.clientState("antigravity"),"noChat");
+        verify(bar.moving && badge.working);
+        const phase=bar.children[0].phase;
+        tryVerify(()=>bar.children[0].phase!==phase);
+        ai.providers={antigravity:{installed:true,state:"recent"}};
+        verify(!badge.working && !bar.visible && !bar.moving);
+        ai.providers={gemini:{installed:true,state:"recent",sessions:["gem"]}};
+        verify(!badge.working && !bar.visible);
+        tasks.item.inspect(feed.first);
+        const recent=findChild(tasks.item,"linkedTask");
+        verify(recent && !recent.live && recent.state==="recent");recent.back();
+        ai.providers={claude:{installed:true,state:"busy",sessions:["xyz"]}};
+        verify(badge.working && bar.moving);
+        watchOn=false; compare(feed.rows.length,0); verify(!bar.visible);
+    }
+    function test_select_by_click_and_revoke() {
+        ai.saveDraft("kept");
+        startFeed();
+        tryVerify(()=>!!findChild(tasks.item,"agentTask1"));
+        const card=findChild(tasks.item,"agentTask1");
+        mouseClick(card,22,20,Qt.LeftButton);
+        tryVerify(()=>!!findChild(tasks.item,"linkedTask"));
+        const view=findChild(tasks.item,"linkedTask");
+        compare(view.task.session,"abc222");
+        const reader=findChild(view,"/synthetic/task_history.py");verify(!!reader);
+        reader.started();
+        compare(JSON.parse(reader.input),{client:"codex",session:"abc222"});
+        function emitRow(client,sid,text,final) {
+            reader.stdout.read(JSON.stringify({client:client,session:sid,final:final,
+                rows:[{role:"assistant",text:text}]}));
+        }
+        emitRow("codex","abc111","wrong");emitRow("opencode","abc222","wrong");
+        compare(view.messages.length,0);
+        emitRow("codex","abc222","update"); compare(view.messages[0].text,"update");
+        ai.providers={codex:{installed:true,state:"busy",sessions:["abc111"]}};
+        emitRow("codex","abc222","end","complete");
+        compare(view.state,"complete"); compare(view.messages[0].text,"end");
+        compare(ai.draft,"kept");compare(ai.rows.length,0);
+        findChild(view,"taskBack").clicked();
+        tryVerify(()=>!tasks.item.selected);
+        compare(ai.draft,"kept");
+        tasks.item.inspect(feed.panelRows.find(r=>r.session==="abc222"));
+        verify(tasks.item.permitted);
+        watchOn=false;verify(!tasks.item.permitted);compare(feed.visited.length,0);
+        startFeed(); tasks.item.inspect(feed.rows[0]);sessionLocked=true;
+        verify(!tasks.item.permitted); compare(feed.visited.length,0);
+        sessionLocked=false; startFeed();tasks.item.inspect(feed.rows[0]);
+        aiOff=true;verify(!tasks.item.permitted); compare(feed.rows.length,0);
+    }
+    function test_link_new_chat_does_not_cancel_request() {
+        const proc=findChild(ai,"chat");
+        verify(ai.send("local"));proc.started();
+        const serial=ai.requestSerial, stops=proc.termCount;
+        frames(proc,serial,[{event:"text",text:"part"}]);
+        page="tasks";tasks.item.inspect(feed.first);
+        const view=findChild(tasks.item,"linkedTask");
+        compare(view.messages[1].text,"part");
+        findChild(view,"taskNewChat").clicked();
+        compare(page,"chat");verify(ai.busy && !ai.current);
+        compare(ai.rows.length,0); compare(ai.draft,"");compare(stops,proc.termCount);
+        frames(proc,serial,[{event:"text",text:"2"},{event:"done"}]); finishProc(proc);
+        compare(ai.rows.length,0);
+        page="tasks";tasks.item.inspect(feed.panelRows.find(r=>r.thread && r.thread[0]==="~"));
+        const again=findChild(tasks.item,"linkedTask");
+        compare(again.messages[1].text,"part2");
+        findChild(again,"taskResume").clicked();compare(ai.rows[1].text,"part2");compare(page,"chat");
+    }
+    function test_new_chat_external_and_screen_switch() {
+        ai.saveDraft("ordinary");startFeed();
+        tasks.item.inspect(feed.rows[2]);
+        const view=findChild(tasks.item,"linkedTask");
+        compare(view.task.client,"antigravity");
+        findChild(view,"taskNewChat").clicked();
+        compare(page,"chat");compare(ai.draft,"");
+        verify(feed.rows.some(r=>r.session==="ag1"));
+        page="tasks";tasks.item.inspect(feed.rows[2]);expanded=false;verify(!tasks.item);
+        expanded=true; verify(!tasks.item.selected);
+        sessionLocked=true;compare(feed.visited.length,0);
+        sessionLocked=false;ai.checkInstalled();
+        tasks.item.inspect(feed.panelRows.find(r=>r.thread));
+        findChild(tasks.item,"taskResume").clicked();
+        compare(ai.draft,"ordinary");compare(page,"chat");
     }
 }

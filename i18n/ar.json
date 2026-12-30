@@ -446,5 +446,7 @@
   "taskError": "فشل",
   "compactPadding": "حشوة الكبسولة",
   "panelPadding": "حشوة اللوحة",
-  "resetConfirm": "إعادة ضبط هذا القسم؟"
+  "resetConfirm": "إعادة ضبط هذا القسم؟",
+  "taskReadOnly": "للقراءة فقط · تتم إدارة المحادثة في التطبيق الآخر.",
+  "taskNoHistory": "سجل هذه المهمة غير متاح."
 }

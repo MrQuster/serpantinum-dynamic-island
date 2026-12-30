@@ -446,5 +446,7 @@
   "taskError": "Mislukt",
   "compactPadding": "Ruimte in capsule",
   "panelPadding": "Ruimte in paneel",
-  "resetConfirm": "Deze sectie herstellen?"
+  "resetConfirm": "Deze sectie herstellen?",
+  "taskReadOnly": "Alleen lezen · De externe client beheert dit gesprek.",
+  "taskNoHistory": "De geschiedenis van deze taak is niet beschikbaar."
 }

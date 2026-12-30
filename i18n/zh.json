@@ -446,5 +446,7 @@
   "taskError": "失败",
   "compactPadding": "胶囊内边距",
   "panelPadding": "面板内边距",
-  "resetConfirm": "重置此部分？"
+  "resetConfirm": "重置此部分？",
+  "taskReadOnly": "只读 · 此对话由外部客户端管理。",
+  "taskNoHistory": "无法查看此任务的历史记录。"
 }

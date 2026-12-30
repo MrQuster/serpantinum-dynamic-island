@@ -58,7 +58,8 @@ class ActivityTest(unittest.TestCase):
 
     def test_session_activity_is_only_a_hint(self):
         with (patch.object(activity, "HOME", self.root),
-              patch.object(activity, "running", return_value={"antigravity", "claude"})):
+              patch.object(activity, "running", return_value={"antigravity", "claude"}),
+              patch.object(activity, "locate", side_effect=lambda k: "/bin/agy" if k=="antigravity" else "/bin/claude")):
             path = self.root / ".gemini/antigravity/conversations/fake.db"
             path.parent.mkdir(parents=True)
             path.touch()

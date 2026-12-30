@@ -18,15 +18,70 @@ Item {
     readonly property var agents: {
         if (!active || host.aiOff || !host.option("aiIndicator")) return [];
         const ai=host.ai, result=[];
+        function add(key,state,session,thread) {
+            const local = !!thread;
+            const old = local && live.visited.find(r=>r.thread===thread);
+            const suffix = session ? "-" + session : local ? "-local-"+thread : "";
+            result.push({id:"ai-"+key+suffix, source:"agent", client:key,
+                brand:old?.brand || ai.brand(key), title:old?.title || ai.name(key,true) + (session ? " · " + session.slice(-6) : ""),
+                state, session, thread, original:old?.original || thread});
+        }
         for (const key of ai.activity) {
             if (!ai.installed(key) && !ai.connection(key)) continue;
-            result.push({id:"ai-"+key, source:"agent", brand:ai.brand(key), title:ai.name(key,true),
-                state:key===ai.requestKey ? "busy" : ai.providers[key]?.state || "recent"});
+            if (key===ai.requestKey) add(key,"busy","",ai.requestThread);
+            const sessions = ai.watching && ai.providers[key]?.sessions || [];
+            if (sessions.length) {
+                const state=ai.providers[key].activity || ai.providers[key].state;
+                for (const session of sessions) add(key,state,session,"");
+            } else if (key!==ai.requestKey) add(key,ai.workState(key),"","");
         }
-        if (ai.feedback && !ai.activity.includes(ai.feedbackKey) && ai.feedbackName)
-            result.push({id:"ai-"+ai.feedbackKey,source:"agent",brand:ai.feedbackBrand,title:ai.feedbackName,
-                state:ai.feedback==="done" ? "complete" : ai.feedback==="handoff" ? "ai_handoff" : "taskError"});
+        if (ai.feedback && ai.feedbackThread && !ai.requestKey)
+            add(ai.feedbackKey,ai.feedback==="done" ? "complete" :
+                ai.feedback==="handoff" ? "ai_handoff" : "taskError","",ai.feedbackThread);
         return result;
+    }
+    // Recently opened links belong to Tasks only. Never pin a completed task
+    // to the compact island. Do not cache external transcript text.
+    property var savedLinks: []
+    readonly property var visited: linksAllowed ? savedLinks : []
+    readonly property bool linksAllowed: active && host.ai.allowed && host.option("aiIndicator")
+    readonly property var panelRows: rows.concat(visited.filter(v=>!rows.some(r=>r.id===v.id)))
+    function remember(row) {
+        if (!linksAllowed || (!row.session && !row.thread)) return;
+        const copy = Object.assign({},row,{state:"recent"});
+        const next = [copy].concat(visited.filter(r=>r.id!==row.id));
+        // Protect a pending local response from eviction.
+        const drop = next.length>8 ? next.splice(next[8].thread===host.ai.requestThread && host.ai.busy ? 7 : 8,1) : [];
+        savedLinks = next;
+        for (const link of drop) host.ai.dropArchive(link.thread);
+    }
+    function detachChat() {
+        const ai=host.ai;
+        if (ai.rows.length || ai.draft || ai.current) {
+            remember({source:"agent",id:"ai-"+ai.provider+"-local-"+ai.thread,client:ai.provider,
+                brand:ai.brand(ai.provider),title:ai.name(ai.provider,true),thread:ai.thread,original:ai.thread});
+            ai.freshChat();
+        }
+    }
+    function restoreChat(row) {
+        if (!row.thread || row.original!==host.ai.thread) return false;
+        if (row.thread!==row.original) {
+            detachChat();
+            host.ai.moveThread(row.thread,row.original);
+        }
+        return true;
+    }
+    // Keep local drafts across a screen lock; revoke all external links.
+    onLinksAllowedChanged: if (!linksAllowed) savedLinks=savedLinks.filter(r=>!!r.thread)
+    Connections {
+        target: live.host.ai
+        function onWatchingChanged() {
+            if (!live.host.ai.watching) live.savedLinks=live.savedLinks.filter(r=>!r.session);
+        }
+        function onThreadMoved(before,after) {
+            live.savedLinks=live.savedLinks.filter(r=>after || r.thread!==before).map(
+                r=>r.thread===before ? Object.assign({},r,{thread:after,id:"ai-"+r.client+"-local-"+after}) : r);
+        }
     }
     readonly property string priority: host.aiOff && host.option("taskPriority")==="agent" ? "build" : host.option("taskPriority")
     readonly property var rows: active ? Tasks.order(samples.concat(agents,reports),priority) : []

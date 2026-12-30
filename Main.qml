@@ -105,7 +105,7 @@ PluginMain {
     }
     readonly property var tabState: ({
         playing: visiblePlayer || resumePlayer, files: shelfEnabled, notice: !!notification,
-        live: !!live.first, activities: activitiesEnabled, aiOff: aiOff
+        live: !!live.first || live.visited.length>0, activities: activitiesEnabled, aiOff: aiOff
     })
     // Keep contextual pages open when their last item expires. Ordinary
     // navigation should not recreate every button and interrupt its animation.

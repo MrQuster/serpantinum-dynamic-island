@@ -446,5 +446,7 @@
   "taskError": "Error",
   "compactPadding": "Margen de la cápsula",
   "panelPadding": "Margen del panel",
-  "resetConfirm": "¿Restablecer esta sección?"
+  "resetConfirm": "¿Restablecer esta sección?",
+  "taskReadOnly": "Solo lectura · El cliente externo gestiona esta conversación.",
+  "taskNoHistory": "El historial de esta tarea no está disponible."
 }

@@ -446,5 +446,7 @@
   "taskError": "Pogreška",
   "compactPadding": "Razmak u kapsuli",
   "panelPadding": "Razmak u ploči",
-  "resetConfirm": "Ponovno postaviti odjeljak?"
+  "resetConfirm": "Ponovno postaviti odjeljak?",
+  "taskReadOnly": "Samo za čitanje · Razgovorom upravlja vanjski klijent.",
+  "taskNoHistory": "Povijest ovog zadatka nije dostupna."
 }

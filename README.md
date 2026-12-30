@@ -16,6 +16,12 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Dynamic Island 0.4.2
+
+- **Tasks** now shows separate sessions for the same AI client. Left-click a row to follow that conversation inside the island. The short suffix helps distinguish sessions. The full ID and client identify the conversation.
+- Antigravity and Claude Code use the same working animation as Codex when a live task is confirmed. Recent file changes alone never start the animation.
+- **Back** returns to Tasks. **New chat** opens a blank island chat when the Chat tab is enabled. It leaves the selected task running. Return through Tasks to reopen it. Only a matching island chat can be continued here.
+
 ## Dynamic Island 0.4.1
 
 - Studio and the expanded island now use the same tab visibility and order. Hiding the active tab selects an available page. Saved profiles restore tabs and widgets, and display layouts inherit shared settings.
@@ -93,6 +99,23 @@ Use the shield above the composer. The island starts in **Chat only**. Your choi
 
 Auto and full tasks receive only the current prompt. Their working folders are `~/Dynamic Island/<client>/auto` and `~/Dynamic Island/<client>/full`. Files there remain after closing the chat. Studio can override the working folder per client with an existing user-owned directory that is not a symlink or writable by others. Full access can reach other paths too. The chat history setting is independent of these files.
 
+## External conversations and privacy
+
+Enable **Live Activities**, **Watch AI activity** and the activity indicator to see external tasks. Monitoring is off by default. It requires `python3` and **Run commands** (`exec`). Monitoring and reading a selected local conversation require no network permission, API key or extra Python packages. The plugin checks local processes and session metadata roughly every 2.5 seconds. It does not start an external client to check its status.
+
+| Client | Local source and limitations |
+| --- | --- |
+| Codex | The latest unfinished turn in the local thread database identifies a working session. |
+| Antigravity | A running or busy cascade and a held Linux session lock are required. A stale step or a timestamp alone is insufficient. The viewer reads supported local conversation databases. |
+| OpenCode | Session busy and idle times identify activity. Archived and suspended sessions are excluded. |
+| Claude Code | A busy session must match the running process ID and its start time. History requires an unambiguous matching JSONL transcript. |
+| Gemini CLI | Recent activity only. A matching JSONL metadata header can identify a session. A legacy JSON timestamp alone cannot identify a conversation. |
+| Other clients and APIs | Requests sent from the island use their own local chat. Detecting a client or server does not establish an external conversation. |
+
+**External conversations are read-only.** Only opening a task starts its transcript reader. It refreshes the selected conversation while the view is open. Local formats and permissions vary. The viewer shows up to 60 recent user and assistant messages within 64,000 characters. Large records and unsupported formats may be omitted. If the source is missing or ambiguous, the island reports that history is unavailable.
+
+External messages stay out of the island’s saved chat history and model requests. Up to eight recently opened links are kept in memory. Hiding the island, locking the screen or stopping monitoring clears external links. A reload clears these links and temporary local branches. Saving ordinary island chats is a separate option that stores unencrypted data in `private/chat.json`.
+
 ## Permissions and data
 
 | Permission | What uses it |
@@ -100,15 +123,14 @@ Auto and full tasks receive only the current prompt. Their working folders are `
 | `media` | MPRIS players, local artwork, metadata, playback controls and seeking. |
 | `audio` | Optional volume and mute indicators (off by default), the visualizer and fallback playback metadata from PipeWire. |
 | `notifications` | Optional notification display and actions. Notifications and text previews are off by default. |
-| `exec` | Bundled Python helpers for client discovery, model lists, chat, activity, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
+| `exec` | Bundled Python helpers for client discovery, model lists, chat, activity monitoring, reading a selected local conversation, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
 | `ipc` | In-process communication with Live Translate. |
 | `network` | Bluetooth headphone status and requests through configured online AI clients, the Antigravity model catalog and KDE Connect transfers. Local Ollama uses the loopback endpoint at `127.0.0.1:11434`. |
 
 - **Notes** opens Serpantinum's Quick Actions notebook. Edits, pins and confirmed deletions apply to both views. The plugin accesses the native `quickactions/notes.json` file and the shell's loaded Notes panel. There is no dedicated Notes API in 2.8.0. Keep backups of important notes. The calendar and pinned file paths use plugin settings. Notes and shelf contents are not added to AI prompts.
-- **Client activity** is off by default. To enable it, allow commands and turn on monitoring in the AI settings. It checks process names for the current user and local session status or timestamps, including read-only queries against Codex and OpenCode databases. A recent session is only an estimate of activity.
 - **Chat** requires a configured API connection or a separately installed and configured client. Messages and thread context go to the selected client. By default drafts stay in memory until reload. Clients may keep their own logs and use account quota. The older Antigravity `agentapi` handoff requires explicit confirmation because the prompt is visible in process arguments.
 - **Files** remain at their original paths when placed on the shelf. The receiving app handles copy or move on drag-out. Phone transfers require an available paired device, a selected file and an explicit send action.
-- **Requirements** include Python 3 for helpers, the chosen CLI or a configured API for chat and `kdeconnect-cli` for phone transfers. The plugin does not install clients or download executable code.
+- **Programs**. Python 3 is required. Optional programs include `xdg-open` for links, `xdg-user-dir` for the downloads folder, `kdeconnect-cli` and `busctl` for phone integration, and `secret-tool` with Secret Service for API keys. Chat clients are optional. The plugin can use `codex`, `claude`, `opencode`, `agy`, legacy `agentapi`, `gemini`, `ollama` or `aider`. Cursor model discovery supports `cursor-agent` or Cursor’s `agent`. The plugin does not install these programs.
 
 ## По-русски
 
@@ -120,6 +142,12 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Изменения в 0.4.2
+
+- В «Задачах» у каждого сеанса ИИ своя строка. Нажмите на неё левой кнопкой мыши, чтобы открыть диалог внутри островка. Короткий суффикс помогает различать сеансы. Для открытия используются имя клиента и полный идентификатор.
+- При подтверждённой работе Antigravity и Claude Code появляется такая же анимация, как у Codex. Изменение времени записи файла само по себе её не запускает.
+- «Назад» возвращает к задачам. Если вкладка «Чат» включена, кнопка «Новый чат» открывает пустой диалог островка. Текущая задача продолжает работать, к ней можно вернуться через «Задачи».
 
 ## Изменения в 0.4.1
 
@@ -207,7 +235,9 @@ serpantinum plugin ipc mrquster.dynamic-island task build 8 success 50 50
 
 ## Чат и приватность
 
-Для внешних помощников, телефона и отслеживания загрузок нужны Python 3 в PATH сеанса и разрешение запуска команд. В манифесте также указаны разрешения на мультимедиа, звук, уведомления и сеть. Выдавайте только права для нужных функций.
+Для вспомогательных скриптов нужен `python3` в PATH сеанса и разрешение «Запуск команд» (`exec`). Остальные программы в манифесте необязательны. Для ссылок используется `xdg-open`, для поиска папки загрузок — `xdg-user-dir`, для телефона — `kdeconnect-cli` и `busctl`, для ключей API — `secret-tool` и служба Secret Service. Для поиска моделей Cursor подходят `cursor-agent` или `agent` от Cursor. Клиенты устанавливаются отдельно.
+
+Разрешения `media` и `audio` нужны для плеера и звука, `notifications` — для уведомлений, `ipc` — для связи с переводчиком, `network` — для сетевых запросов, состояния Bluetooth-наушников и передачи файлов на телефон. Для мониторинга ИИ и чтения выбранного локального диалога разрешение на сеть и ключ API не нужны.
 
 Чат использует установленные и настроенные пользователем программы Codex (ChatGPT через CLI), Claude Code, OpenCode, Gemini CLI, Aider, Ollama и Antigravity (agy). Поддержка флагов зависит от версии CLI. Вход выполняется отдельно. Для Ollama нужна уже установленная локальная модель. Плагин перечисляет модели через `ollama list`, сверяет локальные метаданные через `/api/show` и отправляет текст только на `/api/generate` по адресу 127.0.0.1:11434. Для автовыбора рассматриваются первые 128 допустимых имён; другую локальную модель можно указать явно. Для обоих запросов нужен сервер с поддержкой явного суффикса источника `:local`; на более старой версии обновите Ollama. Подмена выбранного тега облачным псевдонимом между вызовами не переключает источник. Облачные теги и псевдонимы с remote_host/remote_model пропускаются. Команды pull и run не используются: исчезнувшая модель даст ошибку без загрузки. Ожидается доверенный локальный сервер. Для строгого запрета облака на самом сервере см. [Ollama FAQ](https://docs.ollama.com/faq).
 
@@ -218,6 +248,23 @@ Codex использует видимые модели из локального
 Для Antigravity нужен отдельный клиент [agy](https://antigravity.google/cli) в PATH сеанса или ~/.local/bin. Войдите через agy login, если потребуется. Только при открытии или обновлении списка Antigravity и наличии разрешений «Запуск команд» и «Сеть» выполняется agy models. Доступные варианты определяет клиент. Для старого значения Helium используется Gemini Helium (High). Список моделей не отправляет сообщений.
 
 В режиме «Только чат» agy передаёт сообщение и контекст выбранного диалога через stdin в отдельном временном каталоге, в режиме plan с флагом sandbox. Ответ появляется после завершения запроса. Оборванные ответы не попадают в контекст следующей реплики. Для старых установок с agentapi без agy остаётся передача задачи в родное приложение только при наличии окружения Antigravity и явном двойном подтверждении. В этом режиме текст задачи виден в аргументах процесса. Не отправляйте секреты. Остановка запроса островка не отменяет задачу, уже переданную другому приложению.
+
+### Внешние диалоги и приватность
+
+Включите активные задачи, наблюдение за ИИ и индикатор активности. По умолчанию наблюдение выключено. Примерно каждые 2,5 секунды островок проверяет локальные процессы и метаданные сеансов. Для этого он не запускает ИИ-клиенты.
+
+| Клиент | Что проверяет островок |
+| --- | --- |
+| Codex | Последний незавершённый ход в локальной базе диалогов. |
+| Antigravity | Состояние работы агента и удерживаемую блокировку сеанса Linux. Оставшегося от прошлой задачи шага или свежей отметки времени недостаточно. |
+| OpenCode | Время начала работы и простоя. Архивные и приостановленные сеансы исключены. |
+| Claude Code | Статус работы, идентификатор и время запуска процесса. Для истории нужен однозначно определённый журнал JSONL. |
+| Gemini CLI | Только недавнюю активность. Для просмотра нужен совпадающий идентификатор в заголовке JSONL. Одной отметки времени старого файла JSON недостаточно. |
+| Другие клиенты и API | Запросы из островка привязаны к локальному чату. Само наличие клиента или сервера не подтверждает внешний диалог. |
+
+**Внешние диалоги доступны только для чтения.** Островок читает и обновляет переписку, пока открыт просмотр выбранной задачи. Он показывает до 60 последних сообщений пользователя и ответов в пределах 64 000 символов. Слишком большие записи и неподдерживаемые форматы могут пропускаться. Если источник недоступен или сеанс нельзя определить однозначно, появится сообщение о недоступной истории.
+
+Внешняя переписка не попадает в историю островка и запросы к модели. В памяти остаются до восьми последних ссылок. Внешние ссылки сбрасываются при скрытии островка, блокировке экрана и остановке мониторинга. При перезагрузке плагина ссылки и временные ветки исчезают. Продолжить диалог здесь можно в совпадающем локальном чате.
 
 Внешняя активность определяется по доступным локальным признакам, включая процессы, отметки времени и состояние сеансов. Недавняя активность не гарантирует, что агент сейчас выполняет задачу. По умолчанию слежение за клиентами ИИ и индикатор громкости отключены. Их можно включить в разделах «ИИ» и «Система». По умолчанию диалоги и черновики островка живут в памяти до выгрузки плагина. Внешние инструменты могут сохранять собственную историю.
 

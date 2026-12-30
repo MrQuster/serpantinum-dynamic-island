@@ -1,7 +1,7 @@
 """Line-oriented bridge between the island and the user's installed clients.
 
-Only explicit chat requests start a client. The monitor emits provider ids and
-activity states only. No client output is ever interpreted as a command.
+Only explicit chat requests start a client. The monitor emits client metadata,
+activity states and session IDs, never transcript contents. No client output is ever interpreted as a command.
 """
 
 import codecs

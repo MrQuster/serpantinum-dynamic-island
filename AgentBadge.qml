@@ -13,7 +13,7 @@ AbstractButton {
     readonly property var api: m.plugin
     property bool full: false
     readonly property string app: ai.feedback ? ai.feedbackKey : ai.primary
-    readonly property bool working: !ai.feedback && app !== "" && ai.clientState(app) === "busy"
+    readonly property bool working: !ai.feedback && app !== "" && ai.workState(app) === "busy"
     readonly property string statusText: ai.feedback ? badge.m.tr("ai_" + ai.feedback) :
         working ? badge.m.tr("busy") : badge.m.tr("recent")
     readonly property string title: (ai.feedback ? ai.feedbackName : ai.name(app,true) || badge.m.tr("chat")) +
