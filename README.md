@@ -16,6 +16,12 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Dynamic Island 0.4.1
+
+- Studio and the expanded island now use the same tab visibility and order. Hiding the active tab selects an available page. Saved profiles restore tabs and widgets, and display layouts inherit shared settings.
+- Disconnecting a monitor with the island open no longer triggers a callback on a destroyed window.
+- Serpantinum now lists Python 3 and the optional tools used by individual integrations.
+
 ## Dynamic Island 0.4.0
 
 - **Live Activities** groups downloads, builds and AI activity. Click the live row to see concurrent tasks. Choose a preferred source under **System → Show first**. Errors and completions briefly take priority. Monitoring builds, downloads and external AI clients is opt-in. Turning off AI removes its rows and controls. [Brand icons](brands/NOTICE.md) are bundled locally.
@@ -114,6 +120,12 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Изменения в 0.4.1
+
+- Видимость и порядок вкладок в конструкторе и раскрытом островке совпадают. При отключении активной вкладки островок выбирает доступную страницу. Профили восстанавливают вкладки и виджеты, а экраны наследуют общие настройки.
+- При отключении монитора с раскрытым островком отложенный вызов больше не обращается к удалённому окну.
+- Serpantinum показывает Python 3 и необязательные программы для отдельных функций.
 
 ## Изменения в 0.4.0
 
