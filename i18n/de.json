@@ -448,5 +448,15 @@
   "panelPadding": "Panel-Innenabstand",
   "resetConfirm": "Abschnitt zurücksetzen?",
   "taskReadOnly": "Nur Lesen · Der externe Client verwaltet diesen Chat.",
-  "taskNoHistory": "Der Verlauf dieser Aufgabe ist nicht verfügbar."
+  "taskNoHistory": "Der Verlauf dieser Aufgabe ist nicht verfügbar.",
+  "clipboard": "Zwischenablage",
+  "clipHint": "Serpantinum-Verlauf als Tab anzeigen. Zugriff auf die Zwischenablage erforderlich.",
+  "clipEmpty": "Die Zwischenablage hat keinen Verlauf",
+  "clipOpen": "Systemzwischenablage öffnen",
+  "clipWipe": "Verlauf leeren",
+  "clipConfirm": "Auch angeheftete Einträge löschen?",
+  "clipUnavailable": "Berechtigungen für Zwischenablage und Befehle prüfen oder die Systemzwischenablage öffnen.",
+  "clipMore": "Mehr laden",
+  "clipImage": "Bild",
+  "clipError": "Aktion fehlgeschlagen. Bitte die Systemzwischenablage verwenden."
 }

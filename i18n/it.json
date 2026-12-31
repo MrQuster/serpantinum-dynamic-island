@@ -448,5 +448,15 @@
   "panelPadding": "Spazio nel pannello",
   "resetConfirm": "Reimpostare questa sezione?",
   "taskReadOnly": "Sola lettura · La conversazione è gestita dal client esterno.",
-  "taskNoHistory": "La cronologia di questa attività non è disponibile."
+  "taskNoHistory": "La cronologia di questa attività non è disponibile.",
+  "clipboard": "Appunti",
+  "clipHint": "Mostra la cronologia di Serpantinum in una scheda. Richiede l’accesso agli appunti.",
+  "clipEmpty": "La cronologia è vuota",
+  "clipOpen": "Apri appunti di sistema",
+  "clipWipe": "Svuota cronologia",
+  "clipConfirm": "Eliminare anche gli elementi fissati?",
+  "clipUnavailable": "Verifica i permessi per gli appunti e l’esecuzione dei comandi o apri gli appunti di sistema.",
+  "clipMore": "Carica altro",
+  "clipImage": "Immagine",
+  "clipError": "Operazione non riuscita. Prova gli appunti di sistema."
 }

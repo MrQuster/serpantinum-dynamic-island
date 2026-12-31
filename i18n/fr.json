@@ -448,5 +448,15 @@
   "panelPadding": "Marge du panneau",
   "resetConfirm": "Réinitialiser cette section ?",
   "taskReadOnly": "Lecture seule · Cette conversation est gérée par le client externe.",
-  "taskNoHistory": "L’historique de cette tâche est indisponible."
+  "taskNoHistory": "L’historique de cette tâche est indisponible.",
+  "clipboard": "Presse-papiers",
+  "clipHint": "Afficher l’historique de Serpantinum dans un onglet. Nécessite l’accès au presse-papiers.",
+  "clipEmpty": "L’historique est vide",
+  "clipOpen": "Ouvrir le presse-papiers système",
+  "clipWipe": "Effacer l’historique",
+  "clipConfirm": "Tout effacer, même les épinglés ?",
+  "clipUnavailable": "Vérifiez les autorisations du presse-papiers et d’exécution des commandes ou ouvrez le presse-papiers système.",
+  "clipMore": "Charger plus",
+  "clipImage": "Image",
+  "clipError": "Échec de l’action. Essayez le presse-papiers système."
 }

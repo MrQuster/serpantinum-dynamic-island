@@ -52,6 +52,7 @@ const pages = [
         { key: "headphones", initial: true, hint: "headphoneHint" },
         { key: "volumeHud", initial: false, hint: "volumeDesc" },
         { key: "capsHud", initial: true },
+        { key: "clipboard", initial: false, hint: "clipHint" },
         { key: "notices", initial: false, hint: "noticesDesc" },
         { key: "noticePreview", initial: false, hint: "previewDesc", when: "notices" },
         { key: "downloads", initial: false, when: "liveActivities", hint: "downloadDesc" },

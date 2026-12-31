@@ -448,5 +448,15 @@
   "panelPadding": "面板內距",
   "resetConfirm": "重設此區段？",
   "taskReadOnly": "唯讀 · 此對話由外部用戶端管理。",
-  "taskNoHistory": "無法查看此工作的歷史紀錄。"
+  "taskNoHistory": "無法查看此工作的歷史紀錄。",
+  "clipboard": "剪貼簿",
+  "clipHint": "在分頁顯示 Serpantinum 歷史紀錄。需要剪貼簿權限。",
+  "clipEmpty": "剪貼簿歷史紀錄為空",
+  "clipOpen": "開啟系統剪貼簿",
+  "clipWipe": "清除歷史紀錄",
+  "clipConfirm": "清除所有紀錄，包含已釘選項目？",
+  "clipUnavailable": "請檢查剪貼簿與執行指令的權限，或開啟系統剪貼簿。",
+  "clipMore": "載入更多",
+  "clipImage": "圖片",
+  "clipError": "操作失敗。請試用系統剪貼簿。"
 }

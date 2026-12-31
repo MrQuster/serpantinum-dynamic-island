@@ -448,5 +448,15 @@
   "panelPadding": "Razmak u ploči",
   "resetConfirm": "Ponovno postaviti odjeljak?",
   "taskReadOnly": "Samo za čitanje · Razgovorom upravlja vanjski klijent.",
-  "taskNoHistory": "Povijest ovog zadatka nije dostupna."
+  "taskNoHistory": "Povijest ovog zadatka nije dostupna.",
+  "clipboard": "Međuspremnik",
+  "clipHint": "Prikaži povijest Serpantinuma u kartici. Potreban je pristup međuspremniku.",
+  "clipEmpty": "Povijest je prazna",
+  "clipOpen": "Otvori međuspremnik sustava",
+  "clipWipe": "Očisti povijest",
+  "clipConfirm": "Obrisati i prikvačene stavke?",
+  "clipUnavailable": "Provjerite dozvole za međuspremnik i izvršavanje naredbi ili otvorite međuspremnik sustava.",
+  "clipMore": "Učitaj više",
+  "clipImage": "Slika",
+  "clipError": "Radnja nije uspjela. Pokušajte s međuspremnikom sustava."
 }

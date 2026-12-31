@@ -2,7 +2,7 @@
   "schema": 1,
   "api": 1,
   "id": "mrquster.dynamic-island",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "name": "Dynamic Island",
   "description": "@description",
   "authors": [
@@ -22,12 +22,14 @@
     "media",
     "audio",
     "notifications",
+    "clipboard",
     "exec",
     "network",
     "ipc"
   ],
   "programs": [
     "python3",
+    { "name": "serpantinum-core", "optional": true },
     { "name": "xdg-open", "optional": true },
     { "name": "xdg-user-dir", "optional": true },
     { "name": "kdeconnect-cli", "optional": true },

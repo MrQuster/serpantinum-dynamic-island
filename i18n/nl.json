@@ -448,5 +448,15 @@
   "panelPadding": "Ruimte in paneel",
   "resetConfirm": "Deze sectie herstellen?",
   "taskReadOnly": "Alleen lezen · De externe client beheert dit gesprek.",
-  "taskNoHistory": "De geschiedenis van deze taak is niet beschikbaar."
+  "taskNoHistory": "De geschiedenis van deze taak is niet beschikbaar.",
+  "clipboard": "Klembord",
+  "clipHint": "Toon de geschiedenis van Serpantinum in een tabblad. Toegang tot het klembord is vereist.",
+  "clipEmpty": "De klembordgeschiedenis is leeg",
+  "clipOpen": "Systeemklembord openen",
+  "clipWipe": "Geschiedenis wissen",
+  "clipConfirm": "Ook vastgezette items wissen?",
+  "clipUnavailable": "Controleer de rechten voor het klembord en het uitvoeren van opdrachten of open het systeemklembord.",
+  "clipMore": "Meer laden",
+  "clipImage": "Afbeelding",
+  "clipError": "Actie mislukt. Probeer het systeemklembord."
 }

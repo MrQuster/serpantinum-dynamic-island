@@ -448,5 +448,15 @@
   "panelPadding": "Margen del panel",
   "resetConfirm": "¿Restablecer esta sección?",
   "taskReadOnly": "Solo lectura · El cliente externo gestiona esta conversación.",
-  "taskNoHistory": "El historial de esta tarea no está disponible."
+  "taskNoHistory": "El historial de esta tarea no está disponible.",
+  "clipboard": "Portapapeles",
+  "clipHint": "Muestra el historial de Serpantinum en una pestaña. Requiere acceso al portapapeles.",
+  "clipEmpty": "El historial está vacío",
+  "clipOpen": "Abrir portapapeles del sistema",
+  "clipWipe": "Borrar historial",
+  "clipConfirm": "¿Borrar todo, incluso los fijados?",
+  "clipUnavailable": "Comprueba los permisos del portapapeles y de ejecución de comandos o abre el portapapeles del sistema.",
+  "clipMore": "Cargar más",
+  "clipImage": "Imagen",
+  "clipError": "Error al realizar la acción. Prueba el portapapeles del sistema."
 }

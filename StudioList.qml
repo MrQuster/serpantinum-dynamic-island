@@ -10,7 +10,7 @@ ColumnLayout {
     readonly property bool tabs: studio.section === "tabs"
     readonly property string kind: tabs ? "tabs" : "parts"
     readonly property var rows: studio.draft[kind]
-    readonly property var shown: rows.map((r,i)=>i).filter(i=>(!studio.m.aiOff || !["agent","chat"].includes(rows[i].key)) && (studio.m.activitiesEnabled || rows[i].key!=="tasks"))
+    readonly property var shown: rows.map((r,i)=>i).filter(i=>(!studio.m.aiOff || !["agent","chat"].includes(rows[i].key)) && (studio.m.activitiesEnabled || rows[i].key!=="tasks") && (studio.m.clipboardEnabled || rows[i].key!=="clipboard"))
     function u(n) {
         return studio.u(n);
     }

@@ -9,7 +9,7 @@ TestCase {
     }
     function test_oldMonitorSnapshotInheritsSharedChanges() {
         const old=Design.clean({anchor:"bottomLeft",opacity:74,frost:6});
-        old.tabs.pop(); // saved before the tasks tab was introduced
+        old.tabs=old.tabs.filter(t=>!["tasks","clipboard"].includes(t.key)); // legacy snapshot
         const base=Design.clean({tabs:[{key:"notes",name:"Inbox",icon:"N"},
             {key:"translate",mode:"off"},{key:"calendar",mode:"off"}],
             designed:true,parts:[{key:"date",mode:"always"},{key:"clock",mode:"off"}]});
@@ -55,7 +55,7 @@ TestCase {
         compare(Design.screenDesign(base,null).tabs[0].key,"player");
     }
     function test_modesAndActiveFallback() {
-        const state={playing:true,files:true,live:true,notice:true};
+        const state={playing:true,files:true,live:true,notice:true,clipboard:true,clipboardAccess:true};
         for (const key of Design.tabs) {
             const d=Design.clean({home:key});
             const row=d.tabs.find(t=>t.key===key);
@@ -64,7 +64,7 @@ TestCase {
             verify(!rows.some(t=>t.key===key));
             verify(Design.landing(d,rows,true)!==key);
             row.mode="always";
-            verify(Design.availableTabs(d,{},"").some(t=>t.key===key));
+            verify(Design.availableTabs(d,{clipboard:true},"").some(t=>t.key===key));
             row.mode="auto";
             verify(Design.availableTabs(d,state,"").some(t=>t.key===key));
         }

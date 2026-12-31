@@ -448,5 +448,15 @@
   "panelPadding": "Panel padding",
   "resetConfirm": "Reset this section?",
   "taskReadOnly": "Read only · This conversation is managed by the external client.",
-  "taskNoHistory": "No history available for this task."
+  "taskNoHistory": "No history available for this task.",
+  "clipboard": "Clipboard",
+  "clipHint": "Show Serpantinum history in a tab. Requires clipboard access.",
+  "clipEmpty": "Clipboard history is empty",
+  "clipOpen": "Open system clipboard",
+  "clipWipe": "Clear history",
+  "clipConfirm": "Clear all, including pinned items?",
+  "clipUnavailable": "Check Clipboard and Run commands permissions or open the system clipboard.",
+  "clipMore": "Load more",
+  "clipImage": "Image",
+  "clipError": "Action failed. Try the system clipboard."
 }

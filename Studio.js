@@ -1,10 +1,10 @@
 .pragma library
 
-const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice","tasks"]
+const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice","tasks","clipboard"]
 const parts = ["clock","date","music","visualizer","agent","timer","charge","files"]
-const icons = {tasks:"󰄬",player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
+const icons = {clipboard:"󰅍",tasks:"󰄬",player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
     clock:"󰥔",date:"󰃭",music:"󰎆",visualizer:"󰝚",agent:"󰚩",charge:"󰋋",files:"󰈔",shortcuts:"󰌷"}
-const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","playPause","next","previous","settings","shelf"]
+const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","clipboard","playPause","next","previous","settings","shelf"]
 const ranges = {
     compactWidth:[180,720,360],compactHeight:[34,96,48],panelWidth:[396,900,470],panelHeight:[180,1000,520],
     compactPadding:[4,24,9],panelPadding:[6,28,14],
@@ -185,6 +185,7 @@ function visibleTab(t,playing,files,notice,active,live) {
 function availableTabs(d,state,active) {
     return d.tabs.filter(t=>(t.key!=="chat" || !state.aiOff) &&
         (t.key!=="tasks" || state.activities!==false) &&
+        (t.key!=="clipboard" || (state.clipboard && (t.mode==="always" || state.clipboardAccess || active==="clipboard"))) &&
         visibleTab(t,state.playing,state.files,state.notice,active,state.live));
 }
 function landing(d,rows,playing) {

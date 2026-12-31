@@ -448,5 +448,15 @@
   "panelPadding": "面板内边距",
   "resetConfirm": "重置此部分？",
   "taskReadOnly": "只读 · 此对话由外部客户端管理。",
-  "taskNoHistory": "无法查看此任务的历史记录。"
+  "taskNoHistory": "无法查看此任务的历史记录。",
+  "clipboard": "剪贴板",
+  "clipHint": "在标签页显示 Serpantinum 历史记录。需要剪贴板权限。",
+  "clipEmpty": "剪贴板历史为空",
+  "clipOpen": "打开系统剪贴板",
+  "clipWipe": "清空历史",
+  "clipConfirm": "清空所有记录，包括置顶项？",
+  "clipUnavailable": "请检查剪贴板和运行命令权限，或打开系统剪贴板。",
+  "clipMore": "加载更多",
+  "clipImage": "图片",
+  "clipError": "操作失败。请尝试使用系统剪贴板。"
 }

@@ -82,7 +82,7 @@ ColumnLayout {
                 PluginDropdown {
                     id: combo
                     implicitWidth: fields.u(fields.studio.narrow ? 155 : 219)
-                    readonly property var availableValues: Design.enums[row.key].filter(s=>(!fields.studio.m.aiOff || s!=="chat") && (fields.studio.m.activitiesEnabled || s!=="tasks"))
+                    readonly property var availableValues: Design.enums[row.key].filter(s=>(!fields.studio.m.aiOff || s!=="chat") && (fields.studio.m.activitiesEnabled || s!=="tasks") && (fields.studio.m.clipboardEnabled || s!=="clipboard"))
                     options: availableValues.map(key => fields.studio.t(key))
                     Binding on currentIndex {
                         value: availableValues.indexOf(row.value)

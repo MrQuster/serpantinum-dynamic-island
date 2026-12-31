@@ -448,5 +448,15 @@
   "panelPadding": "Margem do painel",
   "resetConfirm": "Redefinir esta seção?",
   "taskReadOnly": "Apenas leitura · O cliente externo gere esta conversa.",
-  "taskNoHistory": "O histórico desta tarefa não está disponível."
+  "taskNoHistory": "O histórico desta tarefa não está disponível.",
+  "clipboard": "Área de transferência",
+  "clipHint": "Mostrar o histórico do Serpantinum em uma aba. Requer acesso à área de transferência.",
+  "clipEmpty": "O histórico está vazio",
+  "clipOpen": "Abrir área de transferência do sistema",
+  "clipWipe": "Limpar histórico",
+  "clipConfirm": "Apagar tudo, até os fixados?",
+  "clipUnavailable": "Verifique as permissões da área de transferência e de execução de comandos ou abra a área de transferência do sistema.",
+  "clipMore": "Carregar mais",
+  "clipImage": "Imagem",
+  "clipError": "Falha na ação. Tente a área de transferência do sistema."
 }

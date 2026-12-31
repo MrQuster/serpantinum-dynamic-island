@@ -16,6 +16,13 @@ Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
 
+## Dynamic Island 0.4.3
+
+- Enable **Settings → System → Clipboard** to browse Serpantinum's existing history. This tab is off by default. Under **Builder → Tabs**, reorder it or change its visibility per profile or display. Auto uses clipboard access, Always keeps the system panel shortcut available, and Off hides the tab. The master switch takes precedence.
+- Search the shell's text and link previews, browse image thumbnails and pin entries. Use ↑/↓ to select, Ctrl+P to pin or unpin, and Enter or a click to restore the full original by ID. Paste in the destination with Ctrl+V. The plugin never simulates keystrokes. Deletion and clearing require confirmation. Clearing removes **all** history, including pinned entries.
+- The optional `serpantinum-core` commands need Run commands access. Without it the list is read-only. The arrow button opens the native clipboard panel. The island follows the shell's history changes and sensitive-content filtering. It only reads previews while the tab is open and unlocked. It keeps no separate database, sends no clipboard content to AI or network services and shows none in the capsule or Builder preview.
+- Bind `serpantinum plugin ipc mrquster.dynamic-island clipboard` to open the search field on the focused display. The command returns only the opening status.
+
 ## Dynamic Island 0.4.2
 
 - **Tasks** now shows separate sessions for the same AI client. Left-click a row to follow that conversation inside the island. The short suffix helps distinguish sessions. The full ID and client identify the conversation.
@@ -123,7 +130,8 @@ External messages stay out of the island’s saved chat history and model reques
 | `media` | MPRIS players, local artwork, metadata, playback controls and seeking. |
 | `audio` | Optional volume and mute indicators (off by default), the visualizer and fallback playback metadata from PipeWire. |
 | `notifications` | Optional notification display and actions. Notifications and text previews are off by default. |
-| `exec` | Bundled Python helpers for client discovery, model lists, chat, activity monitoring, reading a selected local conversation, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
+| `clipboard` | Read native history previews while the optional Clipboard tab is open. |
+| `exec` | Native clipboard restore, pin, delete and clear via `serpantinum-core`. Bundled Python helpers for client discovery, model lists, chat, activity monitoring, reading a selected local conversation, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
 | `ipc` | In-process communication with Live Translate. |
 | `network` | Bluetooth headphone status and requests through configured online AI clients, the Antigravity model catalog and KDE Connect transfers. Local Ollama uses the loopback endpoint at `127.0.0.1:11434`. |
 
@@ -142,6 +150,12 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Изменения в 0.4.3
+
+- Включите **Настройки → Система → Буфер обмена**. По умолчанию вкладка выключена. В конструкторе можно изменить её положение и видимость для каждого профиля и монитора. «Авто» учитывает доступ к истории, «Всегда» оставляет переход к системной панели, «Отключено» скрывает вкладку. Общий выключатель имеет приоритет.
+- Поиск работает по превью текста и ссылок из истории Serpantinum. Для изображений доступны миниатюры. Выберите запись стрелками ↑/↓, закрепите или открепите её по Ctrl+P. Щелчок или Enter возвращает оригинал в буфер по идентификатору. Вставьте его в нужное окно по Ctrl+V. Удаление и очистка требуют подтверждения. Очистка затрагивает **всю историю, включая закреплённые записи**.
+- Для чтения нужно разрешение `clipboard`, для действий — `exec` и штатная программа `serpantinum-core`. Кнопка со стрелкой открывает системную панель. История общая с Serpantinum, включая фильтрацию чувствительных данных. Островок читает превью только в открытой вкладке при разблокированном экране. Содержимое не сохраняется отдельно, не передаётся ИИ или сетевым сервисам и не появляется в капсуле или предпросмотре конструктора.
 
 ## Изменения в 0.4.2
 
@@ -275,6 +289,7 @@ serpantinum plugin ipc mrquster.dynamic-island toggle
 serpantinum plugin ipc mrquster.dynamic-island chat
 serpantinum plugin ipc mrquster.dynamic-island timer
 serpantinum plugin ipc mrquster.dynamic-island translate
+serpantinum plugin ipc mrquster.dynamic-island clipboard
 serpantinum plugin ipc mrquster.dynamic-island settings
 serpantinum plugin ipc mrquster.dynamic-island status
 python3 -B -m unittest discover -s tests -v

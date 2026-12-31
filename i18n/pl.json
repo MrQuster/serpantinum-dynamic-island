@@ -448,5 +448,15 @@
   "panelPadding": "Odstęp w panelu",
   "resetConfirm": "Zresetować tę sekcję?",
   "taskReadOnly": "Tylko do odczytu · Tą rozmową zarządza zewnętrzny klient.",
-  "taskNoHistory": "Historia tego zadania jest niedostępna."
+  "taskNoHistory": "Historia tego zadania jest niedostępna.",
+  "clipboard": "Schowek",
+  "clipHint": "Pokaż historię Serpantinum na karcie. Wymagany jest dostęp do schowka.",
+  "clipEmpty": "Historia schowka jest pusta",
+  "clipOpen": "Otwórz schowek systemowy",
+  "clipWipe": "Wyczyść historię",
+  "clipConfirm": "Usunąć też przypięte wpisy?",
+  "clipUnavailable": "Sprawdź uprawnienia do schowka i wykonywania poleceń lub otwórz schowek systemowy.",
+  "clipMore": "Wczytaj więcej",
+  "clipImage": "Obraz",
+  "clipError": "Operacja nie powiodła się. Użyj schowka systemowego."
 }

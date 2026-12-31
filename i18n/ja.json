@@ -448,5 +448,15 @@
   "panelPadding": "パネルの余白",
   "resetConfirm": "このセクションをリセットしますか？",
   "taskReadOnly": "読み取り専用 · この会話は外部クライアントで管理されています。",
-  "taskNoHistory": "このタスクの履歴は利用できません。"
+  "taskNoHistory": "このタスクの履歴は利用できません。",
+  "clipboard": "クリップボード",
+  "clipHint": "Serpantinum の履歴をタブに表示します。クリップボードへのアクセスが必要です。",
+  "clipEmpty": "履歴は空です",
+  "clipOpen": "システムのクリップボードを開く",
+  "clipWipe": "履歴を消去",
+  "clipConfirm": "固定した項目もすべて消去しますか？",
+  "clipUnavailable": "クリップボードとコマンド実行の権限を確認するか、システムのクリップボードを開いてください。",
+  "clipMore": "さらに読み込む",
+  "clipImage": "画像",
+  "clipError": "操作に失敗しました。システムのクリップボードをお試しください。"
 }

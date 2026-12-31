@@ -448,5 +448,15 @@
   "panelPadding": "Panel iç boşluğu",
   "resetConfirm": "Bu bölüm sıfırlansın mı?",
   "taskReadOnly": "Salt okunur · Bu konuşmayı harici istemci yönetiyor.",
-  "taskNoHistory": "Bu görevin geçmişine erişilemiyor."
+  "taskNoHistory": "Bu görevin geçmişine erişilemiyor.",
+  "clipboard": "Pano",
+  "clipHint": "Serpantinum geçmişini sekmede göster. Pano erişimi gerekir.",
+  "clipEmpty": "Pano geçmişi boş",
+  "clipOpen": "Sistem panosunu aç",
+  "clipWipe": "Geçmişi temizle",
+  "clipConfirm": "Sabitlenenler de silinsin mi?",
+  "clipUnavailable": "Pano ve komut çalıştırma izinlerini kontrol edin veya sistem panosunu açın.",
+  "clipMore": "Daha fazla yükle",
+  "clipImage": "Görsel",
+  "clipError": "İşlem başarısız. Sistem panosunu deneyin."
 }

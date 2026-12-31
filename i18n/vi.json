@@ -448,5 +448,15 @@
   "panelPadding": "Lề trong bảng",
   "resetConfirm": "Đặt lại phần này?",
   "taskReadOnly": "Chỉ đọc · Ứng dụng bên ngoài quản lý cuộc trò chuyện này.",
-  "taskNoHistory": "Không có lịch sử cho tác vụ này."
+  "taskNoHistory": "Không có lịch sử cho tác vụ này.",
+  "clipboard": "Bảng nhớ tạm",
+  "clipHint": "Hiện lịch sử Serpantinum trong một thẻ. Cần quyền truy cập bảng nhớ tạm.",
+  "clipEmpty": "Lịch sử trống",
+  "clipOpen": "Mở bảng nhớ tạm hệ thống",
+  "clipWipe": "Xóa lịch sử",
+  "clipConfirm": "Xóa cả mục đã ghim?",
+  "clipUnavailable": "Kiểm tra quyền truy cập bảng nhớ tạm và chạy lệnh hoặc mở bảng nhớ tạm hệ thống.",
+  "clipMore": "Tải thêm",
+  "clipImage": "Hình ảnh",
+  "clipError": "Thao tác thất bại. Hãy thử bảng nhớ tạm hệ thống."
 }

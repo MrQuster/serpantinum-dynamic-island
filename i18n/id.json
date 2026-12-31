@@ -448,5 +448,15 @@
   "panelPadding": "Jarak dalam panel",
   "resetConfirm": "Setel ulang bagian ini?",
   "taskReadOnly": "Hanya baca · Percakapan ini dikelola oleh aplikasi lain.",
-  "taskNoHistory": "Riwayat tugas ini tidak tersedia."
+  "taskNoHistory": "Riwayat tugas ini tidak tersedia.",
+  "clipboard": "Papan klip",
+  "clipHint": "Tampilkan riwayat Serpantinum di tab. Perlu akses papan klip.",
+  "clipEmpty": "Riwayat papan klip kosong",
+  "clipOpen": "Buka papan klip sistem",
+  "clipWipe": "Hapus riwayat",
+  "clipConfirm": "Hapus semua termasuk yang disematkan?",
+  "clipUnavailable": "Periksa izin papan klip dan menjalankan perintah atau buka papan klip sistem.",
+  "clipMore": "Muat lagi",
+  "clipImage": "Gambar",
+  "clipError": "Tindakan gagal. Coba papan klip sistem."
 }

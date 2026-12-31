@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.sdk
+import qs as Shell
 import "Studio.js" as Design
 
 ColumnLayout {
@@ -14,21 +15,24 @@ ColumnLayout {
     required property int available
     required property int ms
     required property bool panelExpanded
+    required property var outputScreen
     required property bool configuring
     readonly property bool tools: !configuring && m.page !== "player"
     property bool choosing: false
     readonly property PreferencesView settingsView: settingsLoader.item as PreferencesView
     readonly property ChatPanel chatPanel: toolLoader.item as ChatPanel
+    readonly property ClipboardPanel clipPanel: toolLoader.item as ClipboardPanel
     readonly property NotesPanel notesPanel: toolLoader.item as NotesPanel
     readonly property bool menuOpen: {
         if (configuring) return !!settingsView && settingsView.menuOpen;
-        if (tools) return !!chatPanel && (chatPanel.picking || chatPanel.choosingAccess);
+        if (tools) return clipPanel ? clipPanel.holdOpen : !!chatPanel && (chatPanel.picking || chatPanel.choosingAccess);
         return showTrack && choosing;
     }
     function focusInput() {
         if (!panelExpanded || configuring || !m.keyboardRequest) return;
         if (chatPanel) chatPanel.focusInput();
         else if (notesPanel) notesPanel.focusInput();
+        else if (clipPanel) clipPanel.focusInput();
     }
     signal reveal()
     signal pageMoved()
@@ -211,8 +215,20 @@ ColumnLayout {
             sourceComponent: root.m.page === "timer" ? clockView :
                 root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
                 root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
+                root.m.page === "clipboard" ? clipView :
                 root.m.page === "tasks" ? tasksView : root.m.page === "notice" ? noticeView :
                 root.m.page === "chat" ? chatView : null
+        }
+        Component {
+            id: clipView
+            ClipboardPanel {
+                m: root.m
+                limit: root.available - root.u(70)
+                outputScreen: root.outputScreen
+                // Share the shell's single watcher. Never launch another clipboard monitor.
+                revision: listening ? Shell.ClipboardController.revision : 0
+                cacheDir: listening ? Shell.Caching.getCacheDir("clipboard") : ""
+            }
         }
         Component { id: tasksView; LivePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: clockView; ClockPanel { m: root.m } }

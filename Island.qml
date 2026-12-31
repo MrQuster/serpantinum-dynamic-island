@@ -123,7 +123,7 @@ IslandWindow {
     // The capsule keeps the same anchors even while the shelf is open.
     // Moving this surface under a stationary cursor retriggers hover on Sway.
     layer: expanded ? "overlay" : "top"
-    shortcutFocus: expanded && !configuring && m.keyboardRequest && (m.page === "chat" || m.page === "notes")
+    shortcutFocus: expanded && !configuring && m.keyboardRequest && ["chat","notes","clipboard"].includes(m.page)
     exclusiveZone: 0
     keyboardFocus: expanded
     anchors {
@@ -560,6 +560,7 @@ IslandWindow {
                 ScrollBar.vertical: ScrollBar { policy: panelScroll.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
                 PlayerPanel {
                     id: playerPanel
+                    outputScreen: root.screen
                     onEnabledChanged: if (enabled && root.shortcutFocus) Qt.callLater(focusInput)
                     onPageMoved: {
                         panelScroll.cancelFlick();

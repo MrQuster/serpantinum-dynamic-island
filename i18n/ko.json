@@ -448,5 +448,15 @@
   "panelPadding": "패널 안쪽 여백",
   "resetConfirm": "이 섹션을 초기화할까요?",
   "taskReadOnly": "읽기 전용 · 외부 클라이언트에서 관리하는 대화입니다.",
-  "taskNoHistory": "이 작업의 기록을 볼 수 없습니다."
+  "taskNoHistory": "이 작업의 기록을 볼 수 없습니다.",
+  "clipboard": "클립보드",
+  "clipHint": "Serpantinum 기록을 탭에 표시합니다. 클립보드 권한이 필요합니다.",
+  "clipEmpty": "클립보드 기록이 비어 있습니다",
+  "clipOpen": "시스템 클립보드 열기",
+  "clipWipe": "기록 지우기",
+  "clipConfirm": "고정된 항목까지 모두 삭제할까요?",
+  "clipUnavailable": "클립보드 및 명령 실행 권한을 확인하거나 시스템 클립보드를 여세요.",
+  "clipMore": "더 불러오기",
+  "clipImage": "이미지",
+  "clipError": "작업에 실패했습니다. 시스템 클립보드를 사용해 보세요."
 }

@@ -448,5 +448,15 @@
   "panelPadding": "Panelin daxili boşluğu",
   "resetConfirm": "Bu bölmə sıfırlansın?",
   "taskReadOnly": "Yalnız oxumaq üçün · Söhbəti xarici tətbiq idarə edir.",
-  "taskNoHistory": "Bu tapşırığın tarixçəsi əlçatan deyil."
+  "taskNoHistory": "Bu tapşırığın tarixçəsi əlçatan deyil.",
+  "clipboard": "Mübadilə buferi",
+  "clipHint": "Serpantinum tarixçəsini vərəqdə göstər. Buferə giriş lazımdır.",
+  "clipEmpty": "Bufer tarixçəsi boşdur",
+  "clipOpen": "Sistem buferini aç",
+  "clipWipe": "Tarixçəni təmizlə",
+  "clipConfirm": "Bərkidilənlər də silinsin?",
+  "clipUnavailable": "Bufer və əmr icrası icazələrini yoxlayın və ya sistem buferini açın.",
+  "clipMore": "Daha çox yüklə",
+  "clipImage": "Şəkil",
+  "clipError": "Əməliyyat alınmadı. Sistem buferini sınayın."
 }

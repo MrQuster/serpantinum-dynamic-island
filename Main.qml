@@ -36,6 +36,7 @@ PluginMain {
     readonly property alias ai: client
     Assistant { id: client; host: root }
     readonly property bool activitiesEnabled: option("liveActivities")
+    readonly property bool clipboardEnabled: option("clipboard")
     readonly property bool aiOff: option("disableAI")
     readonly property bool autoOpacity: option("autoOpacity")
     readonly property bool inheritTheme: option("followTheme")
@@ -104,12 +105,13 @@ PluginMain {
         plugin.setSetting("studioScreens",all);
     }
     readonly property var tabState: ({
+        clipboard: clipboardEnabled, clipboardAccess: !!(plugin && plugin.permissions.has("clipboard") && plugin.clipboard),
         playing: visiblePlayer || resumePlayer, files: shelfEnabled, notice: !!notification,
         live: !!live.first || live.visited.length>0, activities: activitiesEnabled, aiOff: aiOff
     })
     // Keep contextual pages open when their last item expires. Ordinary
     // navigation should not recreate every button and interrupt its animation.
-    readonly property string retainedTab: expanded && ["notice","tasks","phone"].includes(page) ? page : ""
+    readonly property string retainedTab: expanded && ["notice","tasks","phone","clipboard"].includes(page) ? page : ""
     readonly property var visibleTabs: Design.availableTabs(design,tabState,retainedTab)
     readonly property bool pageAvailable: visibleTabs.some(t=>t.key===page)
     function canOpen(name,layout) {
@@ -490,7 +492,7 @@ PluginMain {
         panelOutput=display;
         hidden = false;
         page = name;
-        keyboardRequest = !!fromCommand && (name === "chat" || name === "notes");
+        keyboardRequest = !!fromCommand && ["chat","notes","clipboard"].includes(name);
         preferencesOpen = false;
         expanded = true;
         if (fromCommand) ++commandSerial;
@@ -525,6 +527,7 @@ PluginMain {
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
         function task(source,id,state,done,total) { return root.live.receive(source,id,state,done,total); }
+        function clipboard() { return root.showPage("clipboard", true) ? "ok" : "disabled"; }
         function tasks() { return root.showPage("tasks", true) ? "ok" : "disabled"; }
         function timer() { return root.showPage("timer", true) ? "ok" : "disabled"; }
         function translate() { return root.showPage("translate", true) ? "ok" : "disabled"; }
