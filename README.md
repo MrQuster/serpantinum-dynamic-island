@@ -1,6 +1,6 @@
 # Dynamic Island
 
-A compact panel for Serpantinum 2.8.0 and later. Control the current track, drop files for later, open a shared note or switch to a chat without leaving the desktop. The interface follows Serpantinum by default and falls back to English. Choose any of the 26 bundled languages under **Settings → Style → Language** to override the shell language.
+A compact panel for Serpantinum 2.8.3 and later. Control the current track, drop files for later, open a shared note or switch to a chat without leaving the desktop. The interface follows Serpantinum by default and falls back to English. Choose any of the 26 bundled languages under **Settings → Style → Language** to override the shell language.
 
 ![Dynamic Island showing Live Activities on the Serpantinum desktop](preview.png)
 
@@ -15,6 +15,15 @@ serpantinum plugin install MrQuster/serpantinum-dynamic-island@main
 Enable **Dynamic Island** in Serpantinum's plugin settings. Use one installation at a time. For development, run `serpantinum plugin link .` in a local checkout instead of installing a second copy.
 
 The compact island uses the shell theme and stays behind fullscreen applications. Click the clock or media capsule to expand it. Shortcuts open on the focused display. Chat and Notes focus the input immediately. Press Escape to release the keyboard. A left click outside the island immediately folds the panel or hover shelf, even when timed collapse is off. The first click dismisses the island and does not activate the window underneath. After opening a panel by shortcut, the collapse timer waits for the first pointer visit. Move the pointer away for two seconds to collapse it. Returning cancels the timer. An open settings dropdown, model picker or player list pauses auto-collapse. Closing the list starts a fresh countdown if the pointer is outside. The Style settings control placement, size, animation speed and the collapse delay. Use the pencil for notes, the calendar for events and the gear for settings.
+
+## Dynamic Island 0.5.0
+
+- Open **Dynamic Island** in the shell settings for the full Builder. The standalone editor is still available. In the system panel, click the Dynamic Island toggle to hide or show the island for this session. Right-click it to open the Builder.
+- In the launcher, type `island ` and choose a command. Try `island notes`, `island control`, `island tasks`, `island clipboard`, `island chat` or `island studio`. Only activating a result runs it. `island timer 15` starts a timer on the focused display (1–180 minutes). An active or paused timer is protected. Open `island timer` to manage it.
+- **Controls** has volume, mute, brightness on supported hardware, Do Not Disturb, the shell notification count and confirmed clearing of the shared history. Network, Bluetooth, audio, power profiles, music and calendar buttons open Serpantinum panels. Power saver opens the system panel for manual selection. The calendar shortcut does not upload, import or merge events. The SDK has no per-entry read status.
+- Choose **Follow bar** for automatic placement. The **Serpantinum** motion option matches the bar's 250 ms cubic transition. There is no global duration in this SDK. The theme shape follows the shell radius. Manual display profiles and custom animations retain priority. The automatic player follows the shell among playing players by default. Turn that option off to prefer the most recently playing source. A manually selected player wins.
+- Under **System**, choose which takes priority between notifications and tasks, and set the event display time. The final ten seconds of a running countdown and newly connected headphones with reported charge temporarily take precedence. Volume, brightness and Caps Lock indicators yield to the native on-screen display.
+- **Hide during recording and screen sharing** is optional. It hides the island for Serpantinum recordings and active PipeWire links explicitly labelled as screen sources when audio access is enabled. Only link state and source metadata are checked. Other capture tools may not signal recording or may do so late. Hide the island manually before a sensitive presentation. The island also hides when the session locks.
 
 ## Dynamic Island 0.4.3
 
@@ -128,8 +137,9 @@ External messages stay out of the island’s saved chat history and model reques
 | Permission | What uses it |
 | --- | --- |
 | `media` | MPRIS players, local artwork, metadata, playback controls and seeking. |
-| `audio` | Optional volume and mute indicators (off by default), the visualizer and fallback playback metadata from PipeWire. |
-| `notifications` | Optional notification display and actions. Notifications and text previews are off by default. |
+| `brightness` | Read display brightness and adjust it from Controls when a backlight is available. |
+| `audio` | Controls volume and mute, optional PipeWire screen link detection, optional volume and mute indicators (off by default), the visualizer and fallback playback metadata from PipeWire. |
+| `notifications` | Optional notification display and actions, Do Not Disturb and confirmed clearing of shell notifications. Notifications and text previews are off by default. |
 | `clipboard` | Read native history previews while the optional Clipboard tab is open. |
 | `exec` | Native clipboard restore, pin, delete and clear via `serpantinum-core`. Bundled Python helpers for client discovery, model lists, chat, activity monitoring, reading a selected local conversation, optional download indicators, private notes and optional chat files, shelf archives and KDE Connect. |
 | `ipc` | In-process communication with Live Translate. |
@@ -142,7 +152,7 @@ External messages stay out of the island’s saved chat history and model reques
 
 ## По-русски
 
-Плагин для Serpantinum 2.8.0 и новее, API 1. Для установки из GitHub используйте команду выше. Для разработки из постоянного каталога плагина выполните
+Плагин для Serpantinum 2.8.3 и новее, API 1. Для установки из GitHub используйте команду выше. Для разработки из постоянного каталога плагина выполните
 
 ```sh
 serpantinum plugin validate .
@@ -150,6 +160,15 @@ serpantinum plugin link .
 ```
 
 Включите Dynamic Island в настройках плагинов. Используйте только одну установленную копию.
+
+## Изменения в 0.5.0
+
+- В настройках Serpantinum появилась страница Dynamic Island с конструктором. Отдельное окно тоже осталось. В системной панели ЛКМ по переключателю скрывает или возвращает островок до перезапуска, ПКМ открывает конструктор.
+- В поиске Serpantinum введите `island ` и выберите команду. Например, `island control`, `island notes`, `island chat`, `island tasks`, `island clipboard` или `island studio`. Команда `island timer 15` запускает таймер на 15 минут. Допустимы 1–180 минут. Запущенный или приостановленный таймер сохраняется.
+- Вкладка **Управление** позволяет менять громкость, выключать звук, регулировать яркость на поддерживаемых устройствах, включать «Не беспокоить» и очищать общую историю уведомлений с подтверждением. Для яркости требуется разрешение `brightness`. Сеть, Bluetooth, звук, выбор профиля энергосбережения, плеер и календарь открываются в штатных панелях. События календарей не объединяются. SDK не сообщает, прочитано ли отдельное уведомление.
+- В настройках вида выберите положение «По панели», форму темы и анимацию Serpantinum. Длительность перехода соответствует панели (250 мс), общей настройки скорости в SDK нет. Явные настройки конструктора и отдельных мониторов имеют приоритет. В разделе плеера можно вернуть выбор последнего игравшего источника. Ручной выбор всегда имеет приоритет.
+- В разделе «Система» можно выбрать приоритет задач или уведомлений и время показа событий. Островок сообщает о подключении наушников, показывает известный заряд и последние десять секунд таймера. Индикаторы громкости, яркости и Caps Lock уступают штатной индикации.
+- При блокировке сеанса островок скрывается. Дополнительно можно скрывать его при записи средствами Serpantinum и при активных соединениях PipeWire, явно помеченных как показ экрана. При разрешении `audio` проверяются только состояние соединения и тип источника. Сторонние приложения могут не сообщить о захвате или сделать это с задержкой. Перед показом конфиденциальных данных скройте островок вручную.
 
 ## Изменения в 0.4.3
 
@@ -288,6 +307,7 @@ Codex использует видимые модели из локального
 serpantinum plugin ipc mrquster.dynamic-island toggle
 serpantinum plugin ipc mrquster.dynamic-island chat
 serpantinum plugin ipc mrquster.dynamic-island timer
+serpantinum plugin ipc mrquster.dynamic-island control
 serpantinum plugin ipc mrquster.dynamic-island translate
 serpantinum plugin ipc mrquster.dynamic-island clipboard
 serpantinum plugin ipc mrquster.dynamic-island settings

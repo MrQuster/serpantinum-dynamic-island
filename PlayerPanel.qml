@@ -21,10 +21,12 @@ ColumnLayout {
     property bool choosing: false
     readonly property PreferencesView settingsView: settingsLoader.item as PreferencesView
     readonly property ChatPanel chatPanel: toolLoader.item as ChatPanel
+    readonly property ControlPanel controls: toolLoader.item as ControlPanel
     readonly property ClipboardPanel clipPanel: toolLoader.item as ClipboardPanel
     readonly property NotesPanel notesPanel: toolLoader.item as NotesPanel
     readonly property bool menuOpen: {
         if (configuring) return !!settingsView && settingsView.menuOpen;
+        if (controls) return controls.adjusting;
         if (tools) return clipPanel ? clipPanel.holdOpen : !!chatPanel && (chatPanel.picking || chatPanel.choosingAccess);
         return showTrack && choosing;
     }
@@ -215,6 +217,7 @@ ColumnLayout {
             sourceComponent: root.m.page === "timer" ? clockView :
                 root.m.page === "translate" ? textView : root.m.page === "notes" ? noteView :
                 root.m.page === "calendar" ? agendaView : root.m.page === "phone" ? phoneView :
+                root.m.page === "control" ? controlView :
                 root.m.page === "clipboard" ? clipView :
                 root.m.page === "tasks" ? tasksView : root.m.page === "notice" ? noticeView :
                 root.m.page === "chat" ? chatView : null
@@ -230,13 +233,14 @@ ColumnLayout {
                 cacheDir: listening ? Shell.Caching.getCacheDir("clipboard") : ""
             }
         }
+        Component { id: controlView; ControlPanel { m: root.m; outputScreen: root.outputScreen } }
         Component { id: tasksView; LivePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: clockView; ClockPanel { m: root.m } }
         Component { id: textView; TextPanel { m: root.m } }
         Component { id: phoneView; PhonePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: noticeView; MessagePanel { m: root.m; limit: root.available - root.u(70) } }
         Component { id: noteView; NotesPanel { m: root.m; limit: root.available - root.u(70) } }
-        Component { id: agendaView; AgendaPanel { m: root.m; limit: root.available - root.u(70) } }
+        Component { id: agendaView; AgendaPanel { m: root.m; outputScreen: root.outputScreen; limit: root.available - root.u(70) } }
         Component { id: chatView; ChatPanel { m: root.m; limit: root.available - root.u(70) } }
         PluginText {
             visible: root.m.pageAvailable && !root.configuring && !root.tools && !root.showTrack

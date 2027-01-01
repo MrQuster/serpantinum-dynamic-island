@@ -458,5 +458,20 @@
   "clipUnavailable": "क्लिपबोर्ड और कमांड चलाने की अनुमतियाँ जाँचें या सिस्टम क्लिपबोर्ड खोलें।",
   "clipMore": "और लोड करें",
   "clipImage": "चित्र",
-  "clipError": "कार्रवाई विफल। सिस्टम क्लिपबोर्ड आज़माएँ।"
+  "clipError": "कार्रवाई विफल। सिस्टम क्लिपबोर्ड आज़माएँ।",
+  "control": "नियंत्रण",
+  "followBar": "बार के अनुसार",
+  "hideRecording": "स्क्रीन रिकॉर्डिंग और शेयरिंग के दौरान छिपाएँ",
+  "activityFirst": "गतिविधि प्राथमिकता",
+  "displaySeconds": "सूचना की अवधि",
+  "clearAlerts": "सूचनाएँ हटाएँ",
+  "clearAlertsConfirm": "सभी सूचनाएँ हटाएँ?",
+  "shellMotion": "Serpantinum",
+  "brightness": "चमक",
+  "networkPanel": "नेटवर्क",
+  "dnd": "डू नॉट डिस्टर्ब (परेशान न करें)",
+  "powerSaver": "पावर सेवर",
+  "notifications": "सूचनाएं",
+  "brightnessHud": "चमक · OSD",
+  "shellPlayer": "प्लेयर · Serpantinum"
 }

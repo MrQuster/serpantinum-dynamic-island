@@ -458,5 +458,20 @@
   "clipUnavailable": "Berechtigungen für Zwischenablage und Befehle prüfen oder die Systemzwischenablage öffnen.",
   "clipMore": "Mehr laden",
   "clipImage": "Bild",
-  "clipError": "Aktion fehlgeschlagen. Bitte die Systemzwischenablage verwenden."
+  "clipError": "Aktion fehlgeschlagen. Bitte die Systemzwischenablage verwenden.",
+  "control": "Steuerung",
+  "followBar": "Wie Leiste",
+  "hideRecording": "Bei Aufnahme und Bildschirmfreigabe ausblenden",
+  "activityFirst": "Ereignispriorität",
+  "displaySeconds": "Anzeigedauer",
+  "clearAlerts": "Mitteilungen löschen",
+  "clearAlertsConfirm": "Alle Mitteilungen löschen?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Helligkeit",
+  "networkPanel": "Netzwerk",
+  "dnd": "Nicht stören",
+  "powerSaver": "Energiesparen",
+  "notifications": "Benachrichtigungen",
+  "brightnessHud": "Helligkeit · OSD",
+  "shellPlayer": "Player · Serpantinum"
 }

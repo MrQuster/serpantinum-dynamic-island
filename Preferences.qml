@@ -12,7 +12,7 @@ SettingsPage {
     property bool embedded: false
     property bool editingLayout: false
     Loader {
-        active: prefs.editingLayout && !!prefs.plugin.main && !prefs.embedded
+        active: prefs.editingLayout && !!prefs.plugin.main && !prefs.plugin.main.sessionLocked && !prefs.embedded
         visible: active
         Layout.fillWidth: true
         Layout.preferredHeight: prefs.u(648)

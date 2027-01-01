@@ -458,5 +458,20 @@
   "clipUnavailable": "Verifica i permessi per gli appunti e l’esecuzione dei comandi o apri gli appunti di sistema.",
   "clipMore": "Carica altro",
   "clipImage": "Immagine",
-  "clipError": "Operazione non riuscita. Prova gli appunti di sistema."
+  "clipError": "Operazione non riuscita. Prova gli appunti di sistema.",
+  "control": "Comandi",
+  "followBar": "Segui barra",
+  "hideRecording": "Nascondi durante la registrazione e la condivisione dello schermo",
+  "activityFirst": "Priorità eventi",
+  "displaySeconds": "Durata avvisi",
+  "clearAlerts": "Cancella notifiche",
+  "clearAlertsConfirm": "Cancellare tutte le notifiche?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Luminosità",
+  "networkPanel": "Rete",
+  "dnd": "Non disturbare",
+  "powerSaver": "Risparmio energia",
+  "notifications": "Notifiche",
+  "brightnessHud": "Luminosità · OSD",
+  "shellPlayer": "Lettore · Serpantinum"
 }

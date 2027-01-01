@@ -1,10 +1,10 @@
 .pragma library
 
-const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice","tasks","clipboard"]
+const tabs = ["player","chat","timer","translate","notes","calendar","phone","notice","tasks","clipboard","control"]
 const parts = ["clock","date","music","visualizer","agent","timer","charge","files"]
-const icons = {clipboard:"󰅍",tasks:"󰄬",player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
+const icons = {control:"󰒕",clipboard:"󰅍",tasks:"󰄬",player:"󰎆",chat:"󰚩",timer:"󰔟",translate:"󰗊",notes:"󰏫",calendar:"󰃭",phone:"󰏲",notice:"󰂚",
     clock:"󰥔",date:"󰃭",music:"󰎆",visualizer:"󰝚",agent:"󰚩",charge:"󰋋",files:"󰈔",shortcuts:"󰌷"}
-const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","clipboard","playPause","next","previous","settings","shelf"]
+const actions = ["default","none","open","chat","timer","translate","notes","calendar","phone","clipboard","control","playPause","next","previous","settings","shelf"]
 const ranges = {
     compactWidth:[180,720,360],compactHeight:[34,96,48],panelWidth:[396,900,470],panelHeight:[180,1000,520],
     compactPadding:[4,24,9],panelPadding:[6,28,14],

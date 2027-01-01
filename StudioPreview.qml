@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.sdk
 import "Studio.js" as Design
+import "Native.js" as Native
 import "Options.js" as Options
 
 Rectangle {
@@ -13,7 +14,7 @@ Rectangle {
     readonly property var theme: studio.theme
     readonly property var m: studio.m
     readonly property bool music: m.playerPanel
-    readonly property bool showTask: !!m.live.first && d.tabs.some(t=>t.key==="tasks" && t.mode!=="off")
+    readonly property bool showTask: m.hud.primary(!!m.live.first)==="tasks" && d.tabs.some(t=>t.key==="tasks" && t.mode!=="off")
     readonly property int ms: d.customMotion ? d.speed : Options.motionMs(studio.plugin)
     readonly property bool map: studio.section === "display"
     readonly property bool expanded: studio.expandedPreview && !map
@@ -79,12 +80,13 @@ Rectangle {
                 readonly property bool leftSide: modelData === "leftPod"
                 readonly property bool open: main && preview.expanded
                 readonly property bool activity: main && preview.showTask && (!open || preview.home==="tasks" || !preview.music)
-                readonly property bool onlyTask: activity && !preview.music && !d.designed && !preview.m.hasFiles
+                readonly property bool alert: main && !open && !activity && !!preview.m.hud.kind
+                readonly property bool onlyTask: (activity || alert) && !preview.music && !d.designed && !preview.m.hasFiles
                 readonly property bool normalTrack: main && !d.designed && preview.music && (!open || !activity)
                 readonly property int rowHeight: preview.u(open ? 42 : d.designed || d.customSize ? d.compactHeight : preview.music ? 48 : 34)
-                readonly property bool idle: main && !d.designed && !preview.music && !activity && !preview.m.hasFiles
+                readonly property bool idle: main && !d.designed && !preview.music && !activity && !alert && !preview.m.hasFiles
                 readonly property var d: preview.d
-                readonly property string side: d.anchor === "follow" ? preview.m.option("placement") : d.anchor
+                readonly property string side: d.anchor!=="follow" ? d.anchor : preview.m.option("placement")==="followBar" ? Native.placement(preview.m.plugin.shell.barPosition) : preview.m.option("placement")
                 readonly property real sx: Math.max(1, scene.width - width) / Math.max(1, scene.sw - (strip.implicitWidth + preview.u(24)))
                 readonly property real sy: Math.max(1, scene.height - height) / Math.max(1, scene.sh - preview.u(d.compactHeight))
                 readonly property real px: !main ? (leftSide ? d.leftX * pod.sx : scene.width - width - d.rightX * pod.sx) : side.endsWith("Left") ? 0 : side.endsWith("Right") ? scene.width - width : (scene.width - width) / 2
@@ -105,21 +107,21 @@ Rectangle {
                 radius: Math.min(height / 2, d.customCorners ? preview.u(d.radius) : preview.m.option("shape") === "theme" ? preview.theme.borderRadius : preview.u(preview.m.option("shape") === "soft" ? 12 : open ? 25 : 32))
                 width: Math.min(preview.map ? scene.width * 0.58 : scene.width * (open ? 0.98 : main && d.designed ? 0.6 : main ? 1 : 0.18), main ? preview.u(open ? d.panelWidth : idle ? 112 : onlyTask ? 332 : d.designed || d.customSize ? d.compactWidth : preview.m.option("islandWidth")) : strip.implicitWidth + preview.u(24))
                 height: Math.min(scene.height, main ? (onlyTask ? 0 : rowHeight) +
-                    (open ? preview.u(46) : 0) + (activity ? preview.u(40) : 0) : preview.u(d.compactHeight))
+                    (open ? preview.u(46) : 0) + (activity || alert ? preview.u(40) : 0) : preview.u(d.compactHeight))
                 x: preview.map ? Math.max(0, Math.min(scene.width - width, px)) : main ? (scene.width - width) / 2 : leftSide ? 0 : scene.width - width
                 y: preview.map ? Math.max(0, Math.min(scene.height - height, py)) : (scene.height - height) / 2
                 Behavior on width {
                     NumberAnimation {
                         duration: pod.d.customMotion ? pod.d.speed : preview.m.motionMs
-                        easing.type: Easing.BezierSpline
                         easing.bezierCurve: Design.timing(pod.d)
+                        easing.type: !pod.d.customMotion && preview.m.option("motion")==="shellMotion" ? Easing.OutCubic : Easing.BezierSpline
                     }
                 }
                 Behavior on height {
                     NumberAnimation {
                         duration: pod.d.customMotion ? pod.d.speed : preview.m.motionMs
-                        easing.type: Easing.BezierSpline
                         easing.bezierCurve: Design.timing(pod.d)
+                        easing.type: !pod.d.customMotion && preview.m.option("motion")==="shellMotion" ? Easing.OutCubic : Easing.BezierSpline
                     }
                 }
                 Row {
@@ -223,6 +225,17 @@ Rectangle {
                         ms: preview.ms
                     }
                 }
+                Brief {
+                    visible: pod.alert
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: preview.u(5)
+                    width: Math.max(1,pod.width-preview.u(34))
+                    height: preview.u(28)
+                    m: preview.m
+                    plugin: preview.studio.plugin
+                    ms: preview.ms
+                }
                 LiveRow {
                     visible: pod.activity
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -244,7 +257,7 @@ Rectangle {
                     visible: !pod.normalTrack && !pod.onlyTask
                     interactive: !preview.map && pod.d.designed
                     anchors.centerIn: parent
-                    property real verticalInset: (pod.open ? preview.u(21) : 0) - (pod.activity ? preview.u(20) : 0)
+                    property real verticalInset: (pod.open ? preview.u(21) : 0) - (pod.activity || pod.alert ? preview.u(20) : 0)
                     anchors.verticalCenterOffset: verticalInset
                     Behavior on verticalInset { NumberAnimation { duration: preview.ms; easing.type: Easing.OutCubic } }
                     width: Math.max(1, pod.width - preview.u(2*(pod.open ? pod.d.panelPadding : pod.d.compactPadding)))

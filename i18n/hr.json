@@ -458,5 +458,20 @@
   "clipUnavailable": "Provjerite dozvole za međuspremnik i izvršavanje naredbi ili otvorite međuspremnik sustava.",
   "clipMore": "Učitaj više",
   "clipImage": "Slika",
-  "clipError": "Radnja nije uspjela. Pokušajte s međuspremnikom sustava."
+  "clipError": "Radnja nije uspjela. Pokušajte s međuspremnikom sustava.",
+  "control": "Kontrole",
+  "followBar": "Prati traku",
+  "hideRecording": "Sakrij tijekom snimanja i dijeljenja zaslona",
+  "activityFirst": "Prioritet događaja",
+  "displaySeconds": "Trajanje prikaza",
+  "clearAlerts": "Očisti obavijesti",
+  "clearAlertsConfirm": "Izbrisati sve obavijesti?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Svjetlina",
+  "networkPanel": "Mreža",
+  "dnd": "Ne ometaj",
+  "powerSaver": "Ušteda energije",
+  "notifications": "Obavijesti",
+  "brightnessHud": "Svjetlina · OSD",
+  "shellPlayer": "Svirač · Serpantinum"
 }

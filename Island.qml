@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import "Native.js" as Native
 import "IslandMetrics.js" as Metrics
 import "Options.js" as Options
 import "Studio.js" as Design
@@ -16,7 +17,7 @@ IslandWindow {
     readonly property var d: m.visualDesign(m.designFor(outputName))
     readonly property var barFace: m.barFor(outputName)
     readonly property bool docked: !!barFace
-    readonly property bool suppressed: docked && !expanded
+    readonly property bool suppressed: m.hidden || m.sessionLocked || (docked && !expanded)
     readonly property bool customized: d.designed
     function activatePart(key) {
         if (key==="files") { revealed=true; return; }
@@ -37,7 +38,7 @@ IslandWindow {
     readonly property bool shelfOpen: m.shelfEnabled && !configuring && (incoming || revealed || docked && expanded && m.hasFiles)
     readonly property bool showTrack: m.playerPanel
     readonly property bool showBars: showTrack && !configuring && !toolsOpen && m.playing && m.audioAllowed && m.option("spectrum")
-    readonly property bool showTask: !expanded && !m.hud.kind && !!m.live.first &&
+    readonly property bool showTask: !expanded && m.hud.primary(!!m.live.first)==="tasks" &&
         d.tabs.some(t=>t.key==="tasks" && t.mode!=="off")
     readonly property bool brief: !configuring && (!!m.hud.kind || showTask)
     readonly property bool solo: !customized && brief && !expanded && !showTrack && (!shelfOpen || showTask) && !m.hasFiles && (!m.aiVisible || showTask)
@@ -45,7 +46,8 @@ IslandWindow {
     readonly property bool small: !customized && !expanded && !showTrack && !brief && !shelfOpen && !activityOnly
     readonly property bool clockEnabled: !!m.option("idleClock") && !!m.option("idleHandle")
     readonly property bool compact: !expanded && !small && !solo && !activityOnly
-    readonly property string placement: docked ? barFace.popupSide : d.anchor==="follow" ? m.option("placement") : d.anchor
+    readonly property string placement: docked ? barFace.popupSide : d.anchor!=="follow" ? d.anchor :
+        m.option("placement")==="followBar" ? Native.placement(plugin.shell?.barPosition) : m.option("placement")
     readonly property bool bottom: placement.startsWith("bottom")
     readonly property bool left: placement.endsWith("Left")
     readonly property bool right: placement.endsWith("Right")
@@ -58,7 +60,7 @@ IslandWindow {
     readonly property int maxWidth: metrics.width
     readonly property int panelWidth: Math.min(maxWidth, u(configuring ? 460 : d.customSize ? d.panelWidth : toolsOpen ? Math.max(448, m.option("islandWidth")) : Math.max(396, m.option("islandWidth"))))
     readonly property int compactWidth: Math.min(maxWidth, u(Math.max(shelfOpen?324:0, d.customSize||customized ? d.compactWidth : m.option("islandWidth"))))
-    readonly property int padY: u(expanded ? 13 : compact || activityOnly ? 7 : 6)
+    readonly property int padY: u(expanded ? (m.inheritTheme ? 12 : 13) : compact || activityOnly ? 7 : 6)
     readonly property int primaryHeight: expanded ? panel.height : small ? handle.height : activityOnly ? aiLine.height : compact ? mini.height : 0
     readonly property int infoHeight: brief ? statusLine.height + (solo ? 0 : u(8)) : 0
     readonly property bool split: !customized && m.option("splitActivities") && !expanded && !brief && !shelfOpen
@@ -202,8 +204,8 @@ IslandWindow {
             id: sizeMotion
             target: root; property: "frameSize"
             duration: root.ms
-            easing.type: Easing.BezierSpline
             easing.bezierCurve: Design.timing(root.d)
+            easing.type: !root.d.customMotion && root.m.option("motion")==="shellMotion" ? Easing.OutCubic : Easing.BezierSpline
         }
         NumberAnimation {
             id: cornerMotion
@@ -609,10 +611,14 @@ IslandWindow {
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: root.showTask || (root.m.hud.kind === "notice" && root.m.preview && !!root.m.notification)
+                enabled: root.showTask || ["headphones","timer","brightness","volume"].includes(root.m.hud.kind) || (root.m.hud.kind === "notice" && root.m.preview && !!root.m.notification)
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     if (root.showTask) { root.m.perform("tasks",root.outputName); return; }
+                    const kind=root.m.hud.kind;
+                    if (kind==="timer") { root.m.perform("timer",root.outputName); return; }
+                    if (kind==="headphones") { root.m.nativePanel("network","bt",root.screen); return; }
+                    if (kind==="brightness" || kind==="volume") {root.m.perform("control",root.outputName);return;}
                     root.m.notice = "";
                     root.m.panelOutput = root.outputName;
                     root.m.showPage("notice");

@@ -458,5 +458,20 @@
   "clipUnavailable": "Vérifiez les autorisations du presse-papiers et d’exécution des commandes ou ouvrez le presse-papiers système.",
   "clipMore": "Charger plus",
   "clipImage": "Image",
-  "clipError": "Échec de l’action. Essayez le presse-papiers système."
+  "clipError": "Échec de l’action. Essayez le presse-papiers système.",
+  "control": "Commandes",
+  "followBar": "Suivre la barre",
+  "hideRecording": "Masquer pendant la capture et le partage d’écran",
+  "activityFirst": "Priorité des événements",
+  "displaySeconds": "Durée d’affichage",
+  "clearAlerts": "Effacer les notifications",
+  "clearAlertsConfirm": "Effacer toutes les notifications ?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Luminosité",
+  "networkPanel": "Réseau",
+  "dnd": "Ne pas déranger",
+  "powerSaver": "Économie d'énergie",
+  "notifications": "Notifications",
+  "brightnessHud": "Luminosité · OSD",
+  "shellPlayer": "Lecteur · Serpantinum"
 }

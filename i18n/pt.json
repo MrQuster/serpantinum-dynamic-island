@@ -458,5 +458,20 @@
   "clipUnavailable": "Verifique as permissões da área de transferência e de execução de comandos ou abra a área de transferência do sistema.",
   "clipMore": "Carregar mais",
   "clipImage": "Imagem",
-  "clipError": "Falha na ação. Tente a área de transferência do sistema."
+  "clipError": "Falha na ação. Tente a área de transferência do sistema.",
+  "control": "Controles",
+  "followBar": "Seguir barra",
+  "hideRecording": "Ocultar ao gravar ou compartilhar a tela",
+  "activityFirst": "Prioridade de eventos",
+  "displaySeconds": "Duração dos avisos",
+  "clearAlerts": "Limpar notificações",
+  "clearAlertsConfirm": "Limpar todas as notificações?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Brilho",
+  "networkPanel": "Rede",
+  "dnd": "Não perturbe",
+  "powerSaver": "Economia de energia",
+  "notifications": "Notificações",
+  "brightnessHud": "Brilho · OSD",
+  "shellPlayer": "Música · Serpantinum"
 }

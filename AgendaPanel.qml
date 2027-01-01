@@ -9,6 +9,7 @@ ColumnLayout {
     id: agenda
     required property var m
     required property int limit
+    required property var outputScreen
     readonly property var api: m.plugin
     readonly property var book: m.notebook
     readonly property date selected: book.selected
@@ -45,6 +46,13 @@ ColumnLayout {
             font.capitalization: Font.Capitalize
             color: agenda.m.foreground
             horizontalAlignment: Text.AlignHCenter
+        }
+        IconAction {
+            plugin: agenda.api
+            label: agenda.m.tr("calendar")
+            icon: "󰏌"
+            size: agenda.u(28)
+            onClicked: agenda.m.nativePanel("calendar","",agenda.outputScreen)
         }
         IconAction {
             id: nextMonth

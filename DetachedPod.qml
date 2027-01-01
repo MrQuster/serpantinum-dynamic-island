@@ -17,8 +17,8 @@ PluginWindow {
         left: pod.leftSide
         right: !pod.leftSide
     }
-    readonly property bool shown: !island.docked && d.designed && !island.expanded && !island.m.sessionLocked && strip.list.length > 0
-    visible: shown || background.opacity > 0
+    readonly property bool shown: !island.m.hidden && !island.docked && d.designed && !island.expanded && !island.m.sessionLocked && strip.list.length > 0
+    visible: !island.m.sessionLocked && !island.m.hidden && (shown || background.opacity > 0)
     implicitWidth: Math.min(island.screenW, strip.implicitWidth + island.u(24))
     implicitHeight: island.u(d.compactHeight)
     margins {

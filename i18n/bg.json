@@ -458,5 +458,20 @@
   "clipUnavailable": "Проверете правата за клипборда и изпълнението на команди или отворете системния клипборд.",
   "clipMore": "Зареди още",
   "clipImage": "Изображение",
-  "clipError": "Действието е неуспешно. Опитайте системния клипборд."
+  "clipError": "Действието е неуспешно. Опитайте системния клипборд.",
+  "control": "Управление",
+  "followBar": "Според лентата",
+  "hideRecording": "Скриване при запис или споделяне на екрана",
+  "activityFirst": "Приоритет на събитията",
+  "displaySeconds": "Време за показване",
+  "clearAlerts": "Изчисти известията",
+  "clearAlertsConfirm": "Изтриване на всички известия?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Яркост",
+  "networkPanel": "Мрежа",
+  "dnd": "Не безпокойте",
+  "powerSaver": "Пестене на енергия",
+  "notifications": "Известия",
+  "brightnessHud": "Яркост · OSD",
+  "shellPlayer": "Плейър · Serpantinum"
 }

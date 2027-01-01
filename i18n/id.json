@@ -458,5 +458,20 @@
   "clipUnavailable": "Periksa izin papan klip dan menjalankan perintah atau buka papan klip sistem.",
   "clipMore": "Muat lagi",
   "clipImage": "Gambar",
-  "clipError": "Tindakan gagal. Coba papan klip sistem."
+  "clipError": "Tindakan gagal. Coba papan klip sistem.",
+  "control": "Kontrol",
+  "followBar": "Ikuti bilah",
+  "hideRecording": "Sembunyikan saat merekam dan berbagi layar",
+  "activityFirst": "Prioritas aktivitas",
+  "displaySeconds": "Durasi tampilan",
+  "clearAlerts": "Hapus notifikasi",
+  "clearAlertsConfirm": "Hapus semua notifikasi?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Kecerahan",
+  "networkPanel": "Jaringan",
+  "dnd": "Jangan ganggu",
+  "powerSaver": "Hemat daya",
+  "notifications": "Notifikasi",
+  "brightnessHud": "Kecerahan · OSD",
+  "shellPlayer": "Pemutar · Serpantinum"
 }

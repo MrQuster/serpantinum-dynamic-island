@@ -458,5 +458,20 @@
   "clipUnavailable": "Kiểm tra quyền truy cập bảng nhớ tạm và chạy lệnh hoặc mở bảng nhớ tạm hệ thống.",
   "clipMore": "Tải thêm",
   "clipImage": "Hình ảnh",
-  "clipError": "Thao tác thất bại. Hãy thử bảng nhớ tạm hệ thống."
+  "clipError": "Thao tác thất bại. Hãy thử bảng nhớ tạm hệ thống.",
+  "control": "Điều khiển",
+  "followBar": "Theo thanh",
+  "hideRecording": "Ẩn khi quay hoặc chia sẻ màn hình",
+  "activityFirst": "Ưu tiên sự kiện",
+  "displaySeconds": "Thời gian hiển thị",
+  "clearAlerts": "Xóa thông báo",
+  "clearAlertsConfirm": "Xóa tất cả thông báo?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Độ sáng",
+  "networkPanel": "Mạng",
+  "dnd": "Không làm phiền",
+  "powerSaver": "Tiết kiệm pin",
+  "notifications": "Thông báo",
+  "brightnessHud": "Độ sáng · OSD",
+  "shellPlayer": "Phát nhạc · Serpantinum"
 }

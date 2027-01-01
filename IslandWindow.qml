@@ -13,7 +13,7 @@ PluginWindow {
     // after promoting it. Map the surface again with the new layer.
     function remap() { visible = true; }
     onLayerChanged: {
-        if (!Shell.Compositor.isFullscreenOn(window.screen)) return;
+        if (!(window.plugin?.shell?.isFullscreen(window.screen) ?? Shell.Compositor.isFullscreenOn(window.screen))) return;
         visible = false;
         Qt.callLater(remap);
     }

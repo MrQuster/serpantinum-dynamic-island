@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Bluetooth
 import "Activity.js" as Activity
 import qs.sdk
+import qs.reusables
 import qs as Shell
 import "Files.js" as Files
 import "CoverPath.js" as CoverPath
@@ -131,6 +132,17 @@ PluginMain {
     readonly property color foreground: design.fg || (plugin ? plugin.theme.text : "transparent")
     readonly property color buttonColor: design.button || (plugin ? plugin.theme.surface0 : "transparent")
     property string settingsStart: ""
+    function nativePanel(id,section,screen) {
+        if (sessionLocked || !plugin?.shell?.open) return false;
+        if (!plugin.shell.open(id,section,screen)) return false;
+        foldOutside();
+        return true;
+    }
+    function openBuilder() {
+        if (!ready || sessionLocked) return;
+        foldOutside();
+        if (!plugin.settingsTabs?.open("builder")) studio("arrange");
+    }
     function showSettings(fromCommand,section) {
         settingsStart=section || "";
         if (sessionLocked || !plugin) return;
@@ -170,7 +182,7 @@ PluginMain {
     Language { id: strings; plugin: root.plugin }
     function tr(key) { return strings.t(key); }
     function dateLocale() {
-        return Qt.locale(option("language") === "systemLanguage" ? Shell.I18n.qtLocaleName : tr("languageCode"));
+        return Qt.locale(option("language") === "systemLanguage" ? (plugin?.shell?.locale || Shell.I18n.qtLocaleName) : tr("languageCode"));
     }
     readonly property int motionMs: design.customMotion ? design.speed : Options.motionMs(plugin)
     readonly property int seekStep: option("seekStep")
@@ -206,9 +218,9 @@ PluginMain {
     readonly property var playingBuses: players.filter(p => p.isPlaying).map(p => p.dbusName)
     property string selected: ""
     property string recent: ""
-    readonly property var player: Players.choose(players, selected, recent, media ? media.active : null)
+    readonly property var player: Players.choose(players, selected, recent, media ? media.active : null, option("shellPlayer"))
     readonly property var stream: media && audioAllowed && !selected && !(player && player.isPlaying)
-        ? Players.musicStream(Shell.Audio.apps) : null
+        ? Players.musicStream(plugin.audio.apps) : null
     readonly property var target: stream ? null : player
     readonly property bool playing: !!stream || !!(target && target.isPlaying)
     readonly property string sourceName: stream ? stream.app : Players.name(target)
@@ -294,11 +306,14 @@ PluginMain {
         if (recent && !players.some(p => p.dbusName === recent)) recent = "";
     }
 
-    function togglePlayback() { if (canToggle) target.togglePlaying(); }
-    function nextTrack() { if (target && target.canGoNext) target.next(); }
-    function previousTrack() { if (target && target.canGoPrevious) target.previous(); }
+    function togglePlayback() { if (canToggle) { if (media?.active===target) media.playPause(); else target.togglePlaying(); } }
+    function nextTrack() { if (target && target.canGoNext) { if (media?.active===target) media.next(); else target.next(); } }
+    function previousTrack() { if (target && target.canGoPrevious) { if (media?.active===target) media.previous(); else target.previous(); } }
     function seek(seconds) {
-        if (seekable && isFinite(seconds)) target.position = Math.max(0, Math.min(duration, seconds));
+        if (!seekable || !isFinite(seconds)) return;
+        const position=Math.max(0,Math.min(duration,seconds));
+        if (media?.active===target) media.seek(position);
+        else target.position=position;
     }
 
     property var addedAt: ({})
@@ -370,7 +385,7 @@ PluginMain {
         armDelay.restart();
     }
     function showVolume() {
-        if (!ready || !output || !sink || !watchingVolume || hidden || preferencesOpen || sessionLocked) return;
+        if (!ready || !output || !sink || !watchingVolume || hud.osd==="volume" || hidden || preferencesOpen || sessionLocked) return;
         volumeVisible = true;
         dismissVolume.restart();
     }
@@ -397,6 +412,11 @@ PluginMain {
     }
     Connections {
         target: root.notices ? root.notices.model : null
+        function onModelReset() { root.clearNotice(); }
+        function onRowsRemoved() {
+            if (!root.notices?.count || !root.notification ||
+                !root.notices.list.some(row=>row.notif===root.notification)) root.clearNotice();
+        }
         function onRowsInserted(parent, first, last) {
             if (first !== 0 || !root.notices || !root.ready) return;
             if (root.hidden || root.preferencesOpen) return;
@@ -407,7 +427,7 @@ PluginMain {
             dismissNotice.restart();
         }
     }
-    Timer { id: dismissNotice; interval: root.preview ? 5500 : 3500; onTriggered: root.clearNotice() }
+    Timer { id: dismissNotice; interval: root.option("displaySeconds")*1000 + (root.preview ? 2500 : 500); onTriggered: root.clearNotice() }
 
     // A click on any output cancels both the panel and pending hover actions.
     property QtObject shelfOwner: null
@@ -424,7 +444,15 @@ PluginMain {
         keyboardRequest = false;
         preferencesOpen = false;
     }
-    readonly property bool sessionLocked: !!(plugin && Shell.ShellRouter.sessionLocked)
+    readonly property bool protectRecording: ready && option("hideRecording")
+    SubscriptionGate { target: root.protectRecording ? Shell.RecordingState : null; wanted: root.protectRecording }
+    Loader {
+        id: sharing
+        active: root.protectRecording && root.audioAllowed
+        source: active ? "ShareWatch.qml" : ""
+    }
+    readonly property bool sessionLocked: !!(plugin?.shell?.locked ?? Shell.ShellRouter.sessionLocked)
+        || (protectRecording && (Shell.RecordingState.isRecording || !!sharing.item?.sharing))
     onSessionLockedChanged: {
         if (!sessionLocked) return;
         if (plugin) plugin.windows.close("studio");
@@ -482,7 +510,7 @@ PluginMain {
     }
     onUnloading: ready = false
     function commandOutput() {
-        const focused = Shell.Compositor.focusedScreen();
+        const focused = plugin?.shell?.focusedScreen || Shell.Compositor.focusedScreen();
         return focused ? focused.name : "";
     }
     function showPage(name, fromCommand) {
@@ -527,6 +555,7 @@ PluginMain {
         function next() { root.nextTrack(); return "ok"; }
         function previous() { root.previousTrack(); return "ok"; }
         function task(source,id,state,done,total) { return root.live.receive(source,id,state,done,total); }
+        function control() { return root.showPage("control", true) ? "ok" : "disabled"; }
         function clipboard() { return root.showPage("clipboard", true) ? "ok" : "disabled"; }
         function tasks() { return root.showPage("tasks", true) ? "ok" : "disabled"; }
         function timer() { return root.showPage("timer", true) ? "ok" : "disabled"; }

@@ -458,5 +458,20 @@
   "clipUnavailable": "Pano ve komut çalıştırma izinlerini kontrol edin veya sistem panosunu açın.",
   "clipMore": "Daha fazla yükle",
   "clipImage": "Görsel",
-  "clipError": "İşlem başarısız. Sistem panosunu deneyin."
+  "clipError": "İşlem başarısız. Sistem panosunu deneyin.",
+  "control": "Denetimler",
+  "followBar": "Çubuğu izle",
+  "hideRecording": "Ekran kaydı ve paylaşımı sırasında gizle",
+  "activityFirst": "Etkinlik önceliği",
+  "displaySeconds": "Uyarı süresi",
+  "clearAlerts": "Bildirimleri temizle",
+  "clearAlertsConfirm": "Tüm bildirimler silinsin mi?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Parlaklık",
+  "networkPanel": "Ağ",
+  "dnd": "Rahatsız etmeyin",
+  "powerSaver": "Güç tasarrufu",
+  "notifications": "Bildirimler",
+  "brightnessHud": "Parlaklık · OSD",
+  "shellPlayer": "Oynatıcı · Serpantinum"
 }

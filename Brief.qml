@@ -26,7 +26,8 @@ RowLayout {
     spacing: u(10)
     PluginIcon {
         color: brief.m.tint
-        text: brief.kind === "lock" ? "󰌌" :
+        text: brief.kind==="brightness" ? "󰃠" : brief.kind==="headphones" ? "󰋋" : brief.kind==="timer" ? "󰔟" :
+            brief.kind === "lock" ? "󰌌" :
             !brief.volume ? "󰂚" : brief.m.muted ? "󰝟" : brief.m.volumePercent > 60 ? "󰕾" : "󰖀"
         font.pixelSize: brief.u(20)
     }

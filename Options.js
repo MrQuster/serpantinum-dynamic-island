@@ -9,12 +9,12 @@ const pages = [
         { key: "followTheme", initial: false },
         { key: "barMode", initial: false, hint: "barHint" },
         { key: "accent", initial: "blue", swatches: ["blue", "mauve", "teal", "peach", "green", "pink"] },
-        { key: "placement", initial: "topCenter", choices: ["topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
+        { key: "placement", initial: "topCenter", choices: ["followBar", "topLeft", "topCenter", "topRight", "bottomLeft", "bottomCenter", "bottomRight"] },
         { key: "islandWidth", initial: 324, min: 280, max: 500, step: 2, unit: "px" },
         { key: "topGap", initial: 10, min: 0, max: 150, step: 2, unit: "px" },
         { key: "shape", initial: "round", choices: ["round", "theme", "soft"] },
         { key: "background", initial: "base", choices: ["base", "mantle", "crust", "surface0"] },
-        { key: "motion", initial: "smooth", choices: ["off", "quick", "smooth", "relaxed"] },
+        { key: "motion", initial: "smooth", choices: ["shellMotion", "off", "quick", "smooth", "relaxed"] },
         { key: "idleHandle", initial: true, hint: "idleDesc" },
         { key: "splitActivities", initial: true },
         { key: "gestures", initial: true, hint: "gestureHint" },
@@ -23,6 +23,7 @@ const pages = [
         { key: "collapseDelay", initial: 2, min: 1, max: 10, step: 1, unit: "sec", when: "autoCollapse" }
     ] },
     { key: "player", fields: [
+        { key: "shellPlayer", initial: true },
         { key: "compactStyle", initial: "minimal", choices: ["minimal", "controls"] },
         { key: "showCover", initial: true },
         { key: "secondLine", initial: "artist", choices: ["artist", "sourceName", "both"] },
@@ -51,6 +52,10 @@ const pages = [
         { key: "taskPriority", initial: "build", choices: ["build","download","agent"], when: "liveActivities" },
         { key: "headphones", initial: true, hint: "headphoneHint" },
         { key: "volumeHud", initial: false, hint: "volumeDesc" },
+        { key: "brightnessHud", initial: false },
+        { key: "hideRecording", initial: false },
+        { key: "activityFirst", initial: "notice", choices: ["notice","tasks"] },
+        { key: "displaySeconds", initial: 3, min: 1, max: 15, unit: "sec" },
         { key: "capsHud", initial: true },
         { key: "clipboard", initial: false, hint: "clipHint" },
         { key: "notices", initial: false, hint: "noticesDesc" },
@@ -105,5 +110,5 @@ function read(plugin, key) {
 }
 
 function motionMs(plugin) {
-    return ({off: 0, quick: 140, smooth: 245, relaxed: 380})[read(plugin, "motion")];
+    return ({shellMotion: 250, off: 0, quick: 140, smooth: 245, relaxed: 380})[read(plugin, "motion")];
 }

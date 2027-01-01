@@ -458,5 +458,20 @@
   "clipUnavailable": "Проверьте доступ к буферу обмена и запуску команд или откройте системный буфер.",
   "clipMore": "Показать ещё",
   "clipImage": "Изображение",
-  "clipError": "Действие не удалось. Попробуйте системный буфер."
+  "clipError": "Действие не удалось. Попробуйте системный буфер.",
+  "control": "Управление",
+  "followBar": "По панели",
+  "hideRecording": "Скрывать при записи и показе экрана",
+  "activityFirst": "Приоритет событий",
+  "displaySeconds": "Время показа событий",
+  "clearAlerts": "Очистить уведомления",
+  "clearAlertsConfirm": "Удалить все уведомления?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Яркость",
+  "networkPanel": "Сеть",
+  "dnd": "Не беспокоить",
+  "powerSaver": "Экономия",
+  "notifications": "Уведомления",
+  "brightnessHud": "Яркость · OSD",
+  "shellPlayer": "Выбирать плеер как в Serpantinum"
 }

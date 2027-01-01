@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.sdk
 import qs as Shell
+import "Native.js" as Native
 import "Tasks.js" as Tasks
 
 BarFace {
@@ -9,20 +10,20 @@ BarFace {
     readonly property var m: plugin ? plugin.main : null
     readonly property string output: barWindow && barWindow.screen ? barWindow.screen.name : ""
     readonly property bool live: !isPreview && !!output && moduleActive && !!m
-    readonly property bool isFaceVisible: isPreview || (live && m.barFor(output)===face && !m.sessionLocked)
+    readonly property bool isFaceVisible: isPreview || (live && m.barFor(output)===face && !m.sessionLocked && !m.hidden)
     readonly property string popupSide: {
         const side=barWindow ? barWindow.barPosition : "top";
-        return ({left:"topLeft",right:"topRight",bottom:"bottomCenter"})[side] || "topCenter";
+        return Native.placement(side);
     }
     readonly property var d: m ? m.visualDesign(m.designFor(output)) : null
     readonly property bool music: !!m && m.visiblePlayer
-    readonly property var task: m && !m.notice && d && d.tabs.some(t=>t.key==="tasks" && t.mode!=="off") ? m.live.first : null
+    readonly property var task: m && m.hud.primary(!!m.live.first)==="tasks" && d && d.tabs.some(t=>t.key==="tasks" && t.mode!=="off") ? m.live.first : null
     readonly property string caption: !m ? "Dynamic Island" : task ? m.live.label(task)+" · "+
         (task.percent>=0 ? task.percent+"%" : m.tr(task.state)) + (m.live.rows.length>1 ? " +"+(m.live.rows.length-1) : "") :
-        m.notice || (m.clock.active ? m.clock.label :
+        m.hud.label || (m.clock.active ? m.clock.label :
         music ? m.title || m.artist || m.tr("music") : m.aiVisible ? m.ai.name(m.ai.primary || m.ai.feedbackKey,true) :
         m.option("idleClock") ? Shell.DateTime.timeShort : "Dynamic Island")
-    readonly property string glyph: task ? Tasks.icon(task) : !m ? "󰎆" : m.notice ? "󰂚" : m.clock.active ? "󰔟" :
+    readonly property string glyph: task ? Tasks.icon(task) : !m ? "󰎆" : m.hud.kind==="headphones" ? "󰋋" : m.hud.kind==="brightness" ? "󰃠" : m.hud.kind==="volume" ? "󰕾" : m.hud.kind==="notice" ? "󰂚" : m.clock.active ? "󰔟" :
         music ? (m.playing ? "󰎆" : "󰏤") : m.aiVisible ? "󰚩" : "󰥔"
     readonly property real targetLength: isFaceVisible ? (isVertical ? barHeight : implicitWidth) : 0
     property var owner: null
@@ -36,18 +37,21 @@ BarFace {
     Component.onCompleted: attach()
     Component.onDestruction: if (owner) owner.registerFace(face,false)
     padding: s(4)
-    tooltip: isVertical || title.truncated ? caption : ""
+    visible: isFaceVisible
+    tooltip: isFaceVisible && (isVertical || title.truncated) ? caption : ""
     onClicked: {
         if (!live) return;
         if (m.expanded && m.panelOutput===output) m.foldOutside();
         else if (task) m.perform("tasks",output);
+        else if (m.hud.kind==="timer") m.perform("timer",output);
+        else if (m.hud.kind==="headphones") m.nativePanel("network","bt",barWindow.screen);
         else { m.panelOutput=output; m.show(false); }
     }
     onRightClicked: if (live) { m.panelOutput=output; m.showSettings(false); }
     onMiddleClicked: if (live && m.canToggle) m.togglePlayback()
     Rectangle {
         id: capsule
-        readonly property bool custom: !face.isVertical && !!face.d && face.d.designed && !face.task && !face.m.notice
+        readonly property bool custom: !face.isVertical && !!face.d && face.d.designed && !face.task && !face.m.hud.kind
         width: face.isVertical ? height : custom ? face.s(Math.min(340,face.d.compactWidth)) : row.implicitWidth + face.s(14)
         height: Math.max(1,face.barHeight-face.s(6))
         radius: Math.min(height/2,face.plugin ? face.plugin.theme.borderRadius : 10)

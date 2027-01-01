@@ -458,5 +458,20 @@
   "clipUnavailable": "Controleer de rechten voor het klembord en het uitvoeren van opdrachten of open het systeemklembord.",
   "clipMore": "Meer laden",
   "clipImage": "Afbeelding",
-  "clipError": "Actie mislukt. Probeer het systeemklembord."
+  "clipError": "Actie mislukt. Probeer het systeemklembord.",
+  "control": "Bediening",
+  "followBar": "Balk volgen",
+  "hideRecording": "Verbergen tijdens schermopname en delen",
+  "activityFirst": "Prioriteit",
+  "displaySeconds": "Meldingsduur",
+  "clearAlerts": "Meldingen wissen",
+  "clearAlertsConfirm": "Alle meldingen wissen?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Helderheid",
+  "networkPanel": "Netwerk",
+  "dnd": "Niet storen",
+  "powerSaver": "Energiebesparing",
+  "notifications": "Meldingen",
+  "brightnessHud": "Helderheid · OSD",
+  "shellPlayer": "Speler · Serpantinum"
 }

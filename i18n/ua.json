@@ -458,5 +458,20 @@
   "clipUnavailable": "Перевірте доступ до буфера та запуску команд або відкрийте системний буфер.",
   "clipMore": "Показати ще",
   "clipImage": "Зображення",
-  "clipError": "Дія не вдалася. Спробуйте системний буфер."
+  "clipError": "Дія не вдалася. Спробуйте системний буфер.",
+  "control": "Керування",
+  "followBar": "За панеллю",
+  "hideRecording": "Ховати під час запису й показу екрана",
+  "activityFirst": "Пріоритет подій",
+  "displaySeconds": "Час показу подій",
+  "clearAlerts": "Очистити сповіщення",
+  "clearAlertsConfirm": "Видалити всі сповіщення?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Яскравість",
+  "networkPanel": "Мережа",
+  "dnd": "Не турбувати",
+  "powerSaver": "Економія",
+  "notifications": "Сповіщення",
+  "brightnessHud": "Яскравість · OSD",
+  "shellPlayer": "Плеєр · Serpantinum"
 }

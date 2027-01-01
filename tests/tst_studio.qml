@@ -9,7 +9,7 @@ TestCase {
     }
     function test_oldMonitorSnapshotInheritsSharedChanges() {
         const old=Design.clean({anchor:"bottomLeft",opacity:74,frost:6});
-        old.tabs=old.tabs.filter(t=>!["tasks","clipboard"].includes(t.key)); // legacy snapshot
+        old.tabs=old.tabs.filter(t=>!["tasks","clipboard","control"].includes(t.key)); // legacy snapshot
         const base=Design.clean({tabs:[{key:"notes",name:"Inbox",icon:"N"},
             {key:"translate",mode:"off"},{key:"calendar",mode:"off"}],
             designed:true,parts:[{key:"date",mode:"always"},{key:"clock",mode:"off"}]});
@@ -69,7 +69,7 @@ TestCase {
             verify(Design.availableTabs(d,state,"").some(t=>t.key===key));
         }
         const d=Design.clean({});
-        compare(Design.availableTabs(d,{},"").map(t=>t.key),["chat","timer","translate","notes","calendar"]);
+        compare(Design.availableTabs(d,{},"").map(t=>t.key),["chat","timer","translate","notes","calendar","control"]);
         d.tabs.forEach(t=>t.mode="always");
         const limited=Design.availableTabs(d,{aiOff:true,activities:false},"tasks");
         verify(!limited.some(t=>["tasks","chat"].includes(t.key)));

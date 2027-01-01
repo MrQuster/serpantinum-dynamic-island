@@ -458,5 +458,20 @@
   "clipUnavailable": "クリップボードとコマンド実行の権限を確認するか、システムのクリップボードを開いてください。",
   "clipMore": "さらに読み込む",
   "clipImage": "画像",
-  "clipError": "操作に失敗しました。システムのクリップボードをお試しください。"
+  "clipError": "操作に失敗しました。システムのクリップボードをお試しください。",
+  "control": "操作",
+  "followBar": "バーに従う",
+  "hideRecording": "録画中や画面共有中は隠す",
+  "activityFirst": "イベントの優先度",
+  "displaySeconds": "表示時間",
+  "clearAlerts": "通知を消去",
+  "clearAlertsConfirm": "すべての通知を消去しますか？",
+  "shellMotion": "Serpantinum",
+  "brightness": "明るさ",
+  "networkPanel": "ネットワーク",
+  "dnd": "おやすみモード",
+  "powerSaver": "省電力",
+  "notifications": "通知",
+  "brightnessHud": "明るさ · OSD",
+  "shellPlayer": "再生 · Serpantinum"
 }

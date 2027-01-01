@@ -28,7 +28,7 @@ PluginWindow {
     WlrLayershell.namespace: "serpantinum-plugin-dynamic-island-dismiss"
 
     // On another display a fullscreen client can hide the compact island.
-    readonly property bool obscured: island.suppressed || (visible && !island.expanded && Shell.Compositor.isFullscreenOn(screen))
+    readonly property bool obscured: island.suppressed || (visible && !island.expanded && (island.plugin?.shell?.isFullscreen(screen) ?? Shell.Compositor.isFullscreenOn(screen)))
     readonly property var origin: Metrics.frameOrigin(island, width, height)
 
     mask: Region {

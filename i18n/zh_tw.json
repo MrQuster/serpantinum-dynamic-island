@@ -458,5 +458,20 @@
   "clipUnavailable": "請檢查剪貼簿與執行指令的權限，或開啟系統剪貼簿。",
   "clipMore": "載入更多",
   "clipImage": "圖片",
-  "clipError": "操作失敗。請試用系統剪貼簿。"
+  "clipError": "操作失敗。請試用系統剪貼簿。",
+  "control": "控制",
+  "followBar": "跟隨面板",
+  "hideRecording": "錄影或分享螢幕時隱藏",
+  "activityFirst": "事件優先順序",
+  "displaySeconds": "顯示時間",
+  "clearAlerts": "清除通知",
+  "clearAlertsConfirm": "清除所有通知？",
+  "shellMotion": "Serpantinum",
+  "brightness": "亮度",
+  "networkPanel": "網路",
+  "dnd": "勿擾模式",
+  "powerSaver": "省電模式",
+  "notifications": "通知",
+  "brightnessHud": "亮度 · OSD",
+  "shellPlayer": "播放器 · Serpantinum"
 }

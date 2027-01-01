@@ -458,5 +458,20 @@
   "clipUnavailable": "Sprawdź uprawnienia do schowka i wykonywania poleceń lub otwórz schowek systemowy.",
   "clipMore": "Wczytaj więcej",
   "clipImage": "Obraz",
-  "clipError": "Operacja nie powiodła się. Użyj schowka systemowego."
+  "clipError": "Operacja nie powiodła się. Użyj schowka systemowego.",
+  "control": "Sterowanie",
+  "followBar": "Jak pasek",
+  "hideRecording": "Ukryj podczas nagrywania i udostępniania ekranu",
+  "activityFirst": "Priorytet zdarzeń",
+  "displaySeconds": "Czas wyświetlania",
+  "clearAlerts": "Wyczyść powiadomienia",
+  "clearAlertsConfirm": "Usunąć wszystkie powiadomienia?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Jasność",
+  "networkPanel": "Sieć",
+  "dnd": "Nie przeszkadzać",
+  "powerSaver": "Oszczędzanie energii",
+  "notifications": "Powiadomienia",
+  "brightnessHud": "Jasność · OSD",
+  "shellPlayer": "Odtwarzacz · Serpantinum"
 }

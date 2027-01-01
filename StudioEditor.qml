@@ -137,7 +137,7 @@ Item {
     }
     Component.onCompleted: {
         section = inlineMode || (m.aiOff && m.studioStart==="clients") ? "arrange" : m.studioStart;
-        const current=Shell.Compositor.focusedScreen() || screen;
+        const current=plugin.shell?.focusedScreen || Shell.Compositor.focusedScreen() || screen;
         const name=current ? current.name : "";
         // A default legacy snapshot should open the shared layout. A display
         // with its own edits should open exactly what the user sees there.

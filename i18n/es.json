@@ -458,5 +458,20 @@
   "clipUnavailable": "Comprueba los permisos del portapapeles y de ejecución de comandos o abre el portapapeles del sistema.",
   "clipMore": "Cargar más",
   "clipImage": "Imagen",
-  "clipError": "Error al realizar la acción. Prueba el portapapeles del sistema."
+  "clipError": "Error al realizar la acción. Prueba el portapapeles del sistema.",
+  "control": "Controles",
+  "followBar": "Seguir barra",
+  "hideRecording": "Ocultar al grabar o compartir pantalla",
+  "activityFirst": "Prioridad de eventos",
+  "displaySeconds": "Duración de avisos",
+  "clearAlerts": "Borrar avisos",
+  "clearAlertsConfirm": "¿Borrar todas las notificaciones?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Brillo",
+  "networkPanel": "Red",
+  "dnd": "No molestar",
+  "powerSaver": "Ahorro de energía",
+  "notifications": "Notificaciones",
+  "brightnessHud": "Brillo · OSD",
+  "shellPlayer": "Música · Serpantinum"
 }

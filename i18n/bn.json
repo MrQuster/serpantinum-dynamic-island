@@ -458,5 +458,20 @@
   "clipUnavailable": "ক্লিপবোর্ড ও কমান্ড চালানোর অনুমতি দেখুন অথবা সিস্টেম ক্লিপবোর্ড খুলুন।",
   "clipMore": "আরও লোড করুন",
   "clipImage": "ছবি",
-  "clipError": "কাজটি ব্যর্থ হয়েছে। সিস্টেম ক্লিপবোর্ড ব্যবহার করুন।"
+  "clipError": "কাজটি ব্যর্থ হয়েছে। সিস্টেম ক্লিপবোর্ড ব্যবহার করুন।",
+  "control": "নিয়ন্ত্রণ",
+  "followBar": "বার অনুসরণ করুন",
+  "hideRecording": "স্ক্রিন রেকর্ড ও শেয়ারের সময় লুকান",
+  "activityFirst": "ইভেন্টের অগ্রাধিকার",
+  "displaySeconds": "দেখানোর সময়",
+  "clearAlerts": "বিজ্ঞপ্তি মুছুন",
+  "clearAlertsConfirm": "সব বিজ্ঞপ্তি মুছবেন?",
+  "shellMotion": "Serpantinum",
+  "brightness": "উজ্জ্বলতা",
+  "networkPanel": "নেটওয়ার্ক",
+  "dnd": "ডু নট ডিস্টার্ব",
+  "powerSaver": "পাওয়ার সেভার",
+  "notifications": "নোটিফিকেশন",
+  "brightnessHud": "উজ্জ্বলতা · OSD",
+  "shellPlayer": "প্লেয়ার · Serpantinum"
 }

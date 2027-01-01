@@ -458,5 +458,20 @@
   "clipUnavailable": "Check Clipboard and Run commands permissions or open the system clipboard.",
   "clipMore": "Load more",
   "clipImage": "Image",
-  "clipError": "Action failed. Try the system clipboard."
+  "clipError": "Action failed. Try the system clipboard.",
+  "control": "Controls",
+  "followBar": "Follow bar",
+  "hideRecording": "Hide during recording and screen sharing",
+  "activityFirst": "Activity priority",
+  "displaySeconds": "Show alerts for",
+  "clearAlerts": "Clear notifications",
+  "clearAlertsConfirm": "Clear all notifications?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Brightness",
+  "networkPanel": "Network",
+  "dnd": "Do not disturb",
+  "powerSaver": "Power saver",
+  "notifications": "Notifications",
+  "brightnessHud": "Brightness · OSD",
+  "shellPlayer": "Follow Serpantinum’s player"
 }

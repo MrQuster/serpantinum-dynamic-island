@@ -2,14 +2,14 @@
   "schema": 1,
   "api": 1,
   "id": "mrquster.dynamic-island",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "name": "Dynamic Island",
   "description": "@description",
   "authors": [
     "MrQuster"
   ],
   "license": "MIT",
-  "serpantinum": ">=2.8.0",
+  "serpantinum": ">=2.8.3",
   "tags": [
     "media",
     "mpris",
@@ -21,6 +21,7 @@
   "permissions": [
     "media",
     "audio",
+    "brightness",
     "notifications",
     "clipboard",
     "exec",
@@ -48,6 +49,15 @@
   ],
   "main": "Main.qml",
   "contributes": {
+    "launcher": [
+      { "id": "island", "name": "Dynamic Island", "prefix": "island ", "icon": "󰎆", "file": "IslandLauncher.qml" }
+    ],
+    "settingsTabs": [
+      { "id": "builder", "name": "Dynamic Island", "icon": "󰎆", "file": "IslandSettings.qml" }
+    ],
+    "additions": [
+      { "id": "visibility", "place": "system.toggle", "name": "Dynamic Island", "icon": "󰎆", "file": "IslandToggle.qml" }
+    ],
     "barModules": [
       {
         "id": "island",

@@ -5,11 +5,13 @@ function name(player) {
     return String(player.identity || player.desktopEntry || String(player.dbusName || "").replace(/^org\.mpris\.MediaPlayer2\./, ""));
 }
 
-function choose(players, selected, recent, active) {
+function choose(players, selected, recent, active, followShell) {
     const list = (players || []).filter(p => p && p.dbusName);
     return list.find(p => p.dbusName === selected)
+        || (followShell && active && active.isPlaying && list.includes(active) ? active : null)
         || list.find(p => p.isPlaying && p.dbusName === recent)
         || list.find(p => p.isPlaying)
+        || (followShell && list.includes(active) ? active : null)
         || list.find(p => p.dbusName === recent)
         || (list.includes(active) ? active : null)
         || list[0] || null;

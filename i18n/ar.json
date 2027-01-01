@@ -458,5 +458,20 @@
   "clipUnavailable": "تحقق من إذني الحافظة وتشغيل الأوامر أو افتح حافظة النظام.",
   "clipMore": "تحميل المزيد",
   "clipImage": "صورة",
-  "clipError": "تعذّر تنفيذ الإجراء. جرّب حافظة النظام."
+  "clipError": "تعذّر تنفيذ الإجراء. جرّب حافظة النظام.",
+  "control": "التحكم",
+  "followBar": "اتّباع الشريط",
+  "hideRecording": "إخفاء أثناء تسجيل الشاشة ومشاركتها",
+  "activityFirst": "أولوية الأحداث",
+  "displaySeconds": "مدة التنبيه",
+  "clearAlerts": "مسح الإشعارات",
+  "clearAlertsConfirm": "مسح كل الإشعارات؟",
+  "shellMotion": "Serpantinum",
+  "brightness": "السطوع",
+  "networkPanel": "الشبكة",
+  "dnd": "عدم الإزعاج",
+  "powerSaver": "توفير الطاقة",
+  "notifications": "الإشعارات",
+  "brightnessHud": "السطوع · OSD",
+  "shellPlayer": "المشغل · Serpantinum"
 }

@@ -13,7 +13,7 @@ PluginWindow {
     implicitHeight: Math.max(1,Math.min((screen ? screen.height : 800)-plugin.s(36),plugin.s(746)))
     mask: Region { item: editor; radius: Math.round(window.plugin.s(22)) }
     Component.onCompleted: {
-        const target=Shell.Compositor.focusedScreen();
+        const target=plugin.shell?.focusedScreen || Shell.Compositor.focusedScreen();
         if (target) screen=target;
     }
     StudioEditor {

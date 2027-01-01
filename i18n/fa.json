@@ -458,5 +458,20 @@
   "clipUnavailable": "مجوزهای کلیپ‌بورد و اجرای فرمان را بررسی کنید یا کلیپ‌بورد سیستم را باز کنید.",
   "clipMore": "بارگذاری بیشتر",
   "clipImage": "تصویر",
-  "clipError": "عملیات ناموفق بود. کلیپ‌بورد سیستم را امتحان کنید."
+  "clipError": "عملیات ناموفق بود. کلیپ‌بورد سیستم را امتحان کنید.",
+  "control": "کنترل‌ها",
+  "followBar": "پیروی از نوار",
+  "hideRecording": "پنهان‌سازی هنگام ضبط و اشتراک صفحه",
+  "activityFirst": "اولویت رویداد",
+  "displaySeconds": "مدت نمایش",
+  "clearAlerts": "پاک کردن اعلان‌ها",
+  "clearAlertsConfirm": "همهٔ اعلان‌ها پاک شوند؟",
+  "shellMotion": "Serpantinum",
+  "brightness": "روشنایی",
+  "networkPanel": "شبکه",
+  "dnd": "مزاحم نشوید",
+  "powerSaver": "ذخیره انرژی",
+  "notifications": "اعلان‌ها",
+  "brightnessHud": "روشنایی · OSD",
+  "shellPlayer": "پخش‌کننده · Serpantinum"
 }

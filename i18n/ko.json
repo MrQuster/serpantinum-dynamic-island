@@ -458,5 +458,20 @@
   "clipUnavailable": "클립보드 및 명령 실행 권한을 확인하거나 시스템 클립보드를 여세요.",
   "clipMore": "더 불러오기",
   "clipImage": "이미지",
-  "clipError": "작업에 실패했습니다. 시스템 클립보드를 사용해 보세요."
+  "clipError": "작업에 실패했습니다. 시스템 클립보드를 사용해 보세요.",
+  "control": "제어",
+  "followBar": "바에 맞춤",
+  "hideRecording": "화면 녹화 및 공유 중 숨기기",
+  "activityFirst": "활동 우선순위",
+  "displaySeconds": "표시 시간",
+  "clearAlerts": "알림 지우기",
+  "clearAlertsConfirm": "모든 알림을 지울까요?",
+  "shellMotion": "Serpantinum",
+  "brightness": "밝기",
+  "networkPanel": "네트워크",
+  "dnd": "방해 금지",
+  "powerSaver": "절전",
+  "notifications": "알림",
+  "brightnessHud": "밝기 · OSD",
+  "shellPlayer": "플레이어 · Serpantinum"
 }

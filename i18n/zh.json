@@ -458,5 +458,20 @@
   "clipUnavailable": "请检查剪贴板和运行命令权限，或打开系统剪贴板。",
   "clipMore": "加载更多",
   "clipImage": "图片",
-  "clipError": "操作失败。请尝试使用系统剪贴板。"
+  "clipError": "操作失败。请尝试使用系统剪贴板。",
+  "control": "控制",
+  "followBar": "跟随面板",
+  "hideRecording": "录屏或共享屏幕时隐藏",
+  "activityFirst": "事件优先级",
+  "displaySeconds": "显示时长",
+  "clearAlerts": "清除通知",
+  "clearAlertsConfirm": "清除所有通知？",
+  "shellMotion": "Serpantinum",
+  "brightness": "亮度",
+  "networkPanel": "网络",
+  "dnd": "勿扰模式",
+  "powerSaver": "节能",
+  "notifications": "通知",
+  "brightnessHud": "亮度 · OSD",
+  "shellPlayer": "播放器 · Serpantinum"
 }

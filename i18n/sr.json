@@ -458,5 +458,20 @@
   "clipUnavailable": "Проверите дозволе за оставу и извршавање наредби или отворите системску оставу.",
   "clipMore": "Учитај још",
   "clipImage": "Слика",
-  "clipError": "Радња није успела. Покушајте са системском оставом."
+  "clipError": "Радња није успела. Покушајте са системском оставом.",
+  "control": "Контроле",
+  "followBar": "Прати траку",
+  "hideRecording": "Сакриј током снимања и дељења екрана",
+  "activityFirst": "Приоритет догађаја",
+  "displaySeconds": "Трајање приказа",
+  "clearAlerts": "Обриши обавештења",
+  "clearAlertsConfirm": "Обрисати сва обавештења?",
+  "shellMotion": "Serpantinum",
+  "brightness": "Осветљеност",
+  "networkPanel": "Мрежа",
+  "dnd": "Не ометај",
+  "powerSaver": "Уштеда енергије",
+  "notifications": "Обавештења",
+  "brightnessHud": "Осветљеност · OSD",
+  "shellPlayer": "Плејер · Serpantinum"
 }
